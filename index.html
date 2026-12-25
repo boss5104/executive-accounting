@@ -4,18 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ระบบบริหารจัดการบัญชีกองกลางและสนามยิงปืน | Executive Pro</title>
-    <meta name="app-version" content="7.0.0">
-    <meta name="theme-color" content="#0b1222">
+    <meta name="app-version" content="8.0.0">
+    <meta name="theme-color" content="#12305f">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Executive Pro">
     <meta name="application-name" content="Executive Pro">
     <meta name="description" content="ระบบบริหารจัดการบัญชีกองกลางและสนามยิงปืน — บันทึก ตรวจสอบ สรุปยอด และส่งออกรายงาน">
-    <link rel="manifest" href="manifest.webmanifest">
-    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+    <link rel="manifest" href="manifest.webmanifest?v=8">
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=8">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=8">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=8">
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -1574,39 +1574,41 @@
     <style id="v7css">
         /* =====================================================================
            Executive Pro v7 — โครงหน้าใหม่: เมนูซ้าย (คอม/แท็บเล็ต) + แถบล่าง (มือถือ)
-           กรมท่า + เส้นทองบาง พื้นอ่อน การ์ดขาว ตัวอักษร IBM Plex Sans Thai
+           สีจากตราหนุมาน: น้ำเงิน กรมท่า ทอง · กองกลาง = น้ำเงิน สนามยิงปืน = เขียว · ตัวอักษร IBM Plex Sans Thai
            ===================================================================== */
-        :root { --c-navy: #0f1b33; --c-ink: #17233b; --c-sub: #56627a; --c-line: #e1e6ee; --c-bg: #f3f5f9; --c-card: #fff; --c-soft: #f6f8fb; --c-pri: #17305f; --c-pri-h: #0f2247; --c-gold: #e3b95b; --c-link: #2f5fb3; --c-in: #1a7f55; --c-out: #b42338; --c-r: 14px;
-            --c-sh: 0 1px 2px rgba(10,17,40,.04), 0 14px 32px -24px rgba(10,17,40,.35); --nav-w: 0px; --tb-h: 60px; --lx-line: #e1e6ee; --xt-line: #e8ecf2; --xt-zebra: #fafbfd; --xt-hover: #f1f5fc; }
-        .dark { --c-navy: #0b1326; --c-ink: #edf1f8; --c-sub: #9fadc6; --c-line: #25324c; --c-bg: #0c1322; --c-card: #131d32; --c-soft: #18243d; --c-pri: #34559b; --c-pri-h: #3f64b3; --c-link: #9dbaf0; --c-in: #4ccb92; --c-out: #f58a9a; --lx-line: #25324c; --xt-line: #202c45; --xt-zebra: #16213a; --xt-hover: #1c2a47; --c-sh: none; }
+        :root { --c-navy: #14233d; --c-ink: #14233d; --c-sub: #54627c; --c-line: #e0e7f2; --c-bg: #eff4fb; --c-card: #fff; --c-soft: #f3f7fd; --c-pri: #1857b8; --c-pri-h: #12468f; --c-gold: #e9b12e; --c-link: #1857b8; --c-ac: #1857b8; --c-ac-h: #12468f; --c-ac-bg: #e6effc; --g-gen: linear-gradient(135deg, #0f2f6b 0%, #1857b8 58%, #3b82e0 125%); --g-rng: linear-gradient(135deg, #07413c 0%, #0b6e63 58%, #17a08c 125%); --ch-in: #1f66cf; --ch-out: #cc7015; --c-in: #1a7f55; --c-out: #b42338; --c-r: 18px;
+            --c-sh: 0 1px 2px rgba(20,35,61,.04), 0 18px 36px -26px rgba(24,60,120,.38); --nav-w: 0px; --tb-h: 60px; --lx-line: #e1e6ee; --xt-line: #e8ecf2; --xt-zebra: #fafbfd; --xt-hover: #f1f5fc; }
+        .dark { --c-navy: #0b1326; --c-ink: #edf1f8; --c-sub: #9fadc6; --c-line: #25324c; --c-bg: #0b1424; --c-card: #13203a; --c-soft: #1a2947; --c-pri: #2c64bd; --c-pri-h: #3a75d2; --c-ac: #2c64bd; --c-ac-h: #3a75d2; --c-ac-bg: #1c3260; --ch-in: #4a8df0; --ch-out: #d07a22; --c-link: #9dbaf0; --c-in: #4ccb92; --c-out: #f58a9a; --lx-line: #25324c; --xt-line: #202c45; --xt-zebra: #16213a; --xt-hover: #1c2a47; --c-sh: none; }
         body, button, input, select, textarea { font-family: 'IBM Plex Sans Thai', 'Prompt', 'Sarabun', sans-serif; }
+        body[data-acct=rng] { --c-pri: #0b6e63; --c-pri-h: #085349; --c-ac: #0b6e63; --c-ac-h: #085349; --c-ac-bg: #ddf3ee; } .dark body[data-acct=rng] { --c-pri: #12776b; --c-pri-h: #17907f; --c-ac: #12776b; --c-ac-bg: #123f3c; }
+        html:not(.dark) body.sh { background: radial-gradient(900px 420px at 88% -140px, #d8e7fc, transparent 70%), var(--c-bg) !important; }
         body { padding-bottom: 0; color: var(--c-ink); } b, strong { font-weight: 600; }
         .x-i { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
         .font-black, .font-extrabold { font-weight: 700; }
 
         /* ---------- เมนูซ้าย ---------- */
         #xNav, #xBar { display: none; }
-        #xNav { position: fixed; left: 0; top: 0; bottom: 0; z-index: 44; width: var(--nav-w); flex-direction: column; color: #d5dce9; background: radial-gradient(420px 220px at 110% -4%, rgba(197,160,89,.18), transparent 68%), radial-gradient(360px 300px at -30% 104%, rgba(39,70,128,.42), transparent 70%), linear-gradient(170deg, #0a1229 0%, #0f1b33 52%, #14264a 100%); }
-        #xNav::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 1px; background: linear-gradient(180deg, rgba(243,217,139,.8), rgba(197,160,89,.35) 30%, rgba(197,160,89,.12) 70%, rgba(197,160,89,.45)); pointer-events: none; }
-        .xn-brand { position: relative; display: flex; align-items: center; gap: 12px; height: 68px; padding: 0 18px; flex: none; text-align: left; } .xn-brand::after { content: ''; position: absolute; left: 16px; right: 16px; bottom: 0; height: 1px; background: linear-gradient(90deg, rgba(197,160,89,.7), rgba(197,160,89,0)); }
-        .x-logo { width: 38px; height: 38px; flex: none; display: grid; place-items: center; border-radius: 11px; font-size: 15px; color: #10203f; background: linear-gradient(180deg, #f8e7b4, #e3b95b 60%, #c5a059); }
-        .xn-brand b { display: block; font-size: 15.5px; font-weight: 700; letter-spacing: .04em; line-height: 1.25; color: #f3d98b; white-space: nowrap; } .xn-brand small { display: block; font-size: 12px; color: #a9b5cb; white-space: nowrap; }
-        .xn-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 12px 14px; scrollbar-width: thin; scrollbar-color: #33415f transparent; }
-        .xn-scroll h3 { padding: 14px 12px 4px; font-size: 12px; font-weight: 500; line-height: 1.5; color: #8d9ab4; } .xn-scroll h3:first-child { padding-top: 6px; }
-        .xn-a { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 42px; padding: 7px 12px; border-radius: 9px; font-size: 14.5px; font-weight: 500; line-height: 1.3; text-align: left; color: #d5dce9; transition: background-color .15s, color .15s; }
-        .xn-a:hover { background: rgba(197,160,89,.14); color: #f8e7b4; }
-        .xn-a.on { background: linear-gradient(180deg, rgba(212,175,96,.28), rgba(197,160,89,.13)); color: #fff6dc; font-weight: 600; box-shadow: inset 3px 0 0 var(--c-gold); } .xn-a.on .x-i { color: var(--c-gold); }
+        #xNav { position: fixed; left: 0; top: 0; bottom: 0; z-index: 44; width: var(--nav-w); flex-direction: column; color: #d7e2f5; background: radial-gradient(420px 260px at 105% -6%, rgba(96,160,245,.38), transparent 70%), linear-gradient(172deg, #112a57 0%, #10254b 46%, #0c1b38 100%); }
+        .xn-brand { position: relative; display: flex; align-items: center; gap: 12px; height: 80px; padding: 0 18px; flex: none; text-align: left; }
+        .x-logo { width: 48px; height: 48px; flex: none; display: block; } .x-logo img, .lx-crest img { display: block; width: 100%; height: 100%; } .xt-crest { width: 38px; height: 38px; }
+        .xn-brand b { display: block; font-size: 15.5px; font-weight: 700; letter-spacing: .03em; line-height: 1.3; color: #fff; white-space: nowrap; } .xn-brand small { display: block; font-size: 12.5px; color: #a9bfe3; white-space: nowrap; }
+        .xn-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 2px 12px 14px; scrollbar-width: thin; scrollbar-color: #33415f transparent; }
+        .xn-scroll h3 { padding: 14px 12px 4px; font-size: 12px; font-weight: 500; line-height: 1.5; color: #93a8cc; } .xn-scroll section:first-child h3 { padding-top: 4px; }
+        .xn-scroll section.ac { margin-top: 10px; padding: 6px; border-radius: 16px; background: rgba(255,255,255,.065); } .xn-scroll section.ac h3 { display: flex; align-items: center; gap: 10px; padding: 5px 6px 7px; font-size: 14.5px; font-weight: 600; color: #fff; } .ac .d { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 9px; color: #fff; background: #2f74d8; } .ac.rng .d { background: #0f8a7b; } .ac .d .x-i { width: 16px; height: 16px; } .xn-scroll section.ac .xn-a { min-height: 38px; }
+        .xn-a { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 42px; padding: 7px 12px; border-radius: 11px; font-size: 14.5px; font-weight: 500; line-height: 1.3; text-align: left; color: #d7e2f5; transition: background-color .15s, color .15s; }
+        .xn-a:hover { background: rgba(255,255,255,.1); color: #fff; }
+        .xn-a.on { background: #fff; color: #12305f; font-weight: 600; box-shadow: 0 8px 18px -12px rgba(0,0,0,.6); } .xn-a.on .x-i { color: #1857b8; } .rng .xn-a.on { color: #07413c; } .rng .xn-a.on .x-i { color: #0b6e63; }
         .xn-n { margin-left: auto; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; font: 700 12px/22px inherit; font-style: normal; font-size: 12px; line-height: 22px; text-align: center; color: #10203f; background: var(--c-gold); }
-        .xn-foot { flex: none; display: flex; align-items: center; border-top: 1px solid #26334f; font-size: 13px; color: #a9b5cb; } .xn-foot button { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 18px; } .xn-foot button:hover { color: #fff; } .xn-foot #xVer { margin-left: auto; font-size: 12px; }
+        .xn-foot { flex: none; display: flex; align-items: center; border-top: 1px solid rgba(255,255,255,.1); font-size: 13px; color: #a9bfe3; } .xn-foot button { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 18px; } .xn-foot button:hover { color: #fff; } .xn-foot #xVer { margin-left: auto; font-size: 12px; }
         #xNav :focus-visible { outline: 2px solid var(--c-gold); outline-offset: -2px; }
         body.sh-min .xn-brand { justify-content: center; padding: 0; } body.sh-min .xn-brand span:last-child, body.sh-min .xn-a > span, body.sh-min .xn-foot span, body.sh-min #xVer { display: none; }
-        body.sh-min .xn-scroll h3 { height: 1px; margin: 8px 8px; padding: 0; overflow: hidden; color: transparent; background: #26334f; } body.sh-min .xn-scroll h3:first-child { display: none; }
+        body.sh-min .xn-scroll section:not(.ac) h3 { height: 1px; margin: 8px 8px; padding: 0; overflow: hidden; color: transparent; background: rgba(255,255,255,.14); } body.sh-min .xn-scroll section:first-child h3 { display: none; } body.sh-min .xn-scroll section.ac { padding: 4px; } body.sh-min .xn-scroll section.ac h3 { justify-content: center; font-size: 0; gap: 0; padding: 4px 0; }
         body.sh-min .xn-a, body.sh-min .xn-foot button { justify-content: center; padding: 8px 0; width: 100%; } body.sh-min .xn-n { position: absolute; top: 2px; right: 4px; min-width: 18px; height: 18px; line-height: 18px; padding: 0 4px; }
-        @media (hover: hover) { body.sh-min .xn-a:hover::after, body.sh-min .xn-a:focus-visible::after { content: attr(data-t); position: fixed; left: 78px; z-index: 60; padding: 6px 12px; border-radius: 8px; border: 1px solid #33415f; background: #0f1b33; color: #fff; font-size: 13.5px; font-weight: 500; white-space: nowrap; pointer-events: none; } }
-        @media (min-width: 768px) { body.sh { padding-left: var(--nav-w); --nav-w: 240px; } body.sh.sh-min { --nav-w: 72px; } body.sh #xNav { display: flex; } }
+        @media (hover: hover) { body.sh-min .xn-a:hover::after, body.sh-min .xn-a:focus-visible::after { content: attr(data-t); position: fixed; left: 82px; z-index: 60; padding: 6px 12px; border-radius: 8px; border: 1px solid #2d4a7d; background: #10254b; color: #fff; font-size: 13.5px; font-weight: 500; white-space: nowrap; pointer-events: none; } }
+        @media (min-width: 768px) { body.sh { padding-left: var(--nav-w); --nav-w: 252px; } body.sh.sh-min { --nav-w: 76px; } body.sh #xNav { display: flex; } }
 
         /* ---------- แถบบน ---------- */
-        nav.glass-nav { display: none; position: sticky; top: 0; z-index: 42 !important; background: var(--c-card) !important; color: var(--c-ink); border-bottom: 1px solid var(--c-line) !important; box-shadow: 0 10px 24px -24px rgba(5,9,20,.6) !important; } body.sh nav.glass-nav { display: block; }
+        nav.glass-nav { display: none; position: sticky; top: 0; z-index: 42 !important; background: rgba(255,255,255,.86) !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: var(--c-ink); border-bottom: 1px solid var(--c-line) !important; box-shadow: none !important; } body.sh nav.glass-nav { display: block; } .dark nav.glass-nav { background: rgba(19,32,58,.9) !important; }
         nav.glass-nav > .xt-row { display: flex; align-items: center; gap: 12px; height: var(--tb-h); max-width: 1360px; margin: 0 auto; padding: 0 24px; }
         nav.glass-nav .xt-row button { border: 0; height: 40px; border-radius: 10px !important; color: var(--c-ink) !important; background: transparent !important; } nav.glass-nav .xt-row button:hover { background: var(--c-soft) !important; }
         nav.glass-nav .xb { width: 40px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; } .xt-acts { display: flex; align-items: center; gap: 4px; margin-left: auto; flex: none; }
@@ -1621,18 +1623,18 @@
 
         /* ---------- แถบล่าง + แผ่นเมนู (มือถือ) ---------- */
         #xSheet { position: fixed; inset: 0; z-index: 43; display: flex; align-items: flex-end; background: rgba(15,27,51,.5); }
-        .xs-in { width: 100%; max-height: 82vh; overflow-y: auto; padding: 8px 12px calc(80px + env(safe-area-inset-bottom)); border-radius: 20px 20px 0 0; background: var(--c-card); box-shadow: inset 0 2px 0 rgba(197,160,89,.75); animation: xsUp .2s ease-out; } @keyframes xsUp { from { transform: translateY(28px); opacity: 0; } }
+        .xs-in { width: 100%; max-height: 82vh; overflow-y: auto; padding: 8px 12px calc(100px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: var(--c-card); animation: xsUp .2s ease-out; } @keyframes xsUp { from { transform: translateY(28px); opacity: 0; } }
         .xs-h { display: flex; align-items: center; justify-content: space-between; padding: 6px 4px 2px 10px; font-size: 18px; font-weight: 600; color: var(--c-ink); } .xs-h button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; }
-        .xs-in h4 { padding: 12px 10px 4px; font-size: 13px; font-weight: 500; color: var(--c-sub); } .xs-g { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .xs-a { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--c-line); font-size: 14.5px; font-weight: 500; line-height: 1.35; text-align: left; color: var(--c-ink); background: var(--c-card); } .xs-a:active { background: var(--c-soft); } .xs-a .x-i { color: #a3803b; } .dark .xs-a .x-i { color: #e6c25b; }
+        .xs-in h4 { padding: 14px 10px 6px; font-size: 13px; font-weight: 500; color: var(--c-sub); } .xs-in h4.ac { display: flex; align-items: center; gap: 9px; padding-inline: 4px; font-size: 15px; font-weight: 600; color: var(--c-ink); } .xs-g { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .xs-a { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--c-line); font-size: 14.5px; font-weight: 500; line-height: 1.35; text-align: left; color: var(--c-ink); background: var(--c-card); } .xs-a:active { background: var(--c-soft); } .xs-a .x-i { color: var(--c-link); } .xs-a[data-k=ledger] .x-i, .xs-a[data-k=month] .x-i, .xs-a[data-k=addL] .x-i, .xs-a[data-k=addM] .x-i { color: #0b6e63; } .dark .xs-a[data-k=ledger] .x-i, .dark .xs-a[data-k=month] .x-i, .dark .xs-a[data-k=addL] .x-i, .dark .xs-a[data-k=addM] .x-i { color: #5cc9b8; }
         .xs-a small { display: block; font-size: 12.5px; font-weight: 400; color: var(--c-sub); } .xs-add { display: grid; gap: 8px; } .xs-add .xs-a { min-height: 64px; } .xs-a.out { color: var(--c-out); } .xs-a.out .x-i { color: inherit; } .xs-ver { padding: 14px 10px 0; font-size: 12.5px; color: var(--c-sub); }
         body.xs-lock { overflow: hidden; }
         @media (max-width: 767px) {
-            body.sh { padding-bottom: calc(64px + env(safe-area-inset-bottom)); } body.sh > main { padding: 14px 14px 24px !important; }
-            body.sh #xBar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 44; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); background: var(--c-card); border-top: 1px solid var(--c-line); padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -10px 26px -22px rgba(5,9,20,.7); }
-            #xBar button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 62px; font-size: 12px; font-weight: 500; line-height: 1.2; color: var(--c-sub); white-space: nowrap; } #xBar button.on { color: var(--c-ink); font-weight: 600; box-shadow: inset 0 3px 0 var(--c-gold); } #xBar .x-i { width: 23px; height: 23px; } #xBar button.on .x-i { color: #a3803b; } .dark #xBar button.on .x-i { color: var(--c-gold); }
-            #xBar .add span.c { display: grid; place-items: center; width: 42px; height: 28px; margin: -4px 0 -1px; border-radius: 11px; color: #fff; background: var(--c-pri); } #xBar .add .x-i { width: 21px; height: 21px; } #xBar .xn-n { position: absolute; top: 6px; left: calc(50% + 6px); margin: 0; min-width: 18px; height: 18px; line-height: 18px; padding: 0 4px; font-size: 11px; }
-            nav.glass-nav > .xt-row { gap: 10px; padding: 0 8px 0 12px; } .xt-crest { display: grid; } body.xt-sub .xt-crest { display: none; } body:not(.xt-sub) .xt-back { display: none !important; }
+            body.sh { padding-bottom: calc(88px + env(safe-area-inset-bottom)); } body.sh > main { padding: 14px 14px 24px !important; }
+            body.sh #xBar { position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 44; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 0 4px; background: var(--c-card); border: 1px solid var(--c-line); border-radius: 22px; box-shadow: 0 16px 36px -14px rgba(15,40,90,.42); }
+            #xBar button { position: relative; overflow: visible; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 62px; font-size: 12px; font-weight: 500; line-height: 1.2; color: var(--c-sub); white-space: nowrap; } #xBar button.on { color: var(--c-ink); font-weight: 600; } #xBar .x-i { width: 23px; height: 23px; } #xBar button > .x-i { width: 46px; height: 28px; padding: 3px 0; border-radius: 14px; } #xBar button.on > .x-i { color: #1857b8; background: #e1ecfc; } #xBar button.on[data-b=ledger] > .x-i { color: #0b6e63; background: #d9f1ec; } .dark #xBar button.on > .x-i { color: #a9c8fb; background: #1f3a6d; } .dark #xBar button.on[data-b=ledger] > .x-i { color: #7fdccb; background: #14473f; }
+            #xBar .add span.c { display: grid; place-items: center; width: 46px; height: 46px; margin: -24px 0 3px; border-radius: 16px; color: #fff; background: linear-gradient(150deg, #3b82e0, #1857b8); box-shadow: 0 10px 20px -8px rgba(24,87,184,.7); } #xBar .add .x-i { width: 24px; height: 24px; } #xBar .xn-n { position: absolute; top: 6px; left: calc(50% + 6px); margin: 0; min-width: 18px; height: 18px; line-height: 18px; padding: 0 4px; font-size: 11px; }
+            nav.glass-nav > .xt-row { gap: 10px; padding: 0 8px 0 12px; } .xt-crest { display: block; } body.xt-sub .xt-crest { display: none; } body:not(.xt-sub) .xt-back { display: none !important; }
             .xt-mid { order: 0; margin: 0; flex: 1; } #xtTitle { display: block; font-size: 16.5px; font-weight: 600; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #v4StatusBar { font-size: 12px; justify-content: flex-start; } #v4StatusBar .dot { width: 7px; height: 7px; } #v4StatusBar #v4sSyncTxt { max-width: 46vw; } #v4StatusBar .grp { gap: 6px; } #v4StatusBar .chip { gap: 5px; } #v4sPend { padding: 0 6px; font-size: 11.5px; }
             .xt-who, #logoutNavBtn, .xt-theme { display: none !important; } body[data-role=admin] .xt-find { display: inline-flex !important; }
             .xt-row .hm-search { display: none; } body.xt-finding .xt-row .hm-search { display: block; position: absolute; inset: 0; z-index: 3; max-width: none; padding: 10px 56px 10px 10px; background: var(--c-card); } body.xt-finding .xt-row .hm-search > i { top: 23px; left: 24px; } body.xt-finding .xt-fx { display: inline-flex !important; position: absolute; right: 8px; top: 10px; z-index: 4; } body.xt-finding .hm-results { left: 10px; right: 10px; top: 56px; max-height: 60vh; }
@@ -1645,40 +1647,53 @@
         #lxPageHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-bottom: 0; padding: 0; background: none; border: 0; } #lxPageHead.hidden { display: none; }
         .xh-t { display: flex; align-items: center; gap: 12px; min-width: 0; } .xh-t h2, .hm-title { font-size: 23px; font-weight: 700; line-height: 1.35; color: var(--c-ink); letter-spacing: -.005em; } .xh-t p, .hm-greet { font-size: 14px; color: var(--c-sub); }
         .xh-b { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--c-line); background: var(--c-card); color: var(--c-ink); } .xh-b:hover { border-color: #b9c4d6; }
-        .xh-tabs { display: inline-flex; padding: 4px; gap: 4px; border-radius: 11px; background: #e8ecf3; } .dark .xh-tabs { background: #18243d; } .xh-tabs button { min-height: 36px; padding: 0 16px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--c-sub); } .xh-tabs button.on { background: var(--c-card); color: var(--c-ink); font-weight: 600; box-shadow: 0 1px 3px rgba(10,17,40,.14); }
+        .xh-ic { width: 46px; height: 46px; flex: none; display: grid; place-items: center; border-radius: 14px; color: #fff; background: var(--g-gen); } [data-acct=rng] .xh-ic { background: var(--g-rng); }
+        .xh-tabs { display: inline-flex; padding: 4px; gap: 4px; border-radius: 14px; background: #e1e9f5; } .dark .xh-tabs { background: #18243d; } .xh-tabs button { min-height: 36px; padding: 0 16px; border-radius: 11px; font-size: 14px; font-weight: 500; color: var(--c-sub); } .xh-tabs button.on { background: var(--c-ac); color: #fff; font-weight: 600; }
         @media (max-width: 767px) { .xh-t p { display: none; } #lxPageHead .xh-t { display: none; } #lxPageHead:not(.tabs) { display: none; } .xh-tabs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; } .xh-tabs button { min-height: 42px; } .hm-title { display: none; } .hm-greet { font-size: 13.5px; } main > #lxPageHead:not(.tabs) ~ div, main > #lxPageHead.hidden + div { margin-top: 0 !important; padding-top: 0 !important; } }
 
         /* ---------- หน้าแรก ---------- */
         #view-home { max-width: none; } body:not(.sh) #view-home { max-width: 1040px; } .hm-grid { gap: 16px; }
         .hm-card, .hm-list, .panel-card, .kpi-card, .lx-tablecard, .hero-card, .widget-card, html .lx-tablecard, html:not(.dark) .lx-tablecard { border: 1px solid var(--c-line) !important; border-radius: var(--c-r) !important; background: var(--c-card) !important; box-shadow: var(--c-sh) !important; }
-        .hm-card { position: relative; overflow: hidden; } .hm-card header { border: 0; padding: 18px 20px 0; } .hm-ic { width: 42px; height: 42px; border-radius: 12px; font-size: 16px; background: #eaf0fa; color: #17305f; } .hm-ic.em { background: #e6f3ed; color: #1a6b4a; } .dark .hm-ic { background: #1f2f52; color: #b9cdf5; } .dark .hm-ic.em { background: #163b30; color: #8fdcb9; }
-        .hm-card h2 { font-size: 16px; font-weight: 600; } .hm-card header p { font-size: 13px; } .hm-bal { padding: 14px 20px 12px; } .hm-bal .k { font-size: 13px; } .hm-bal .v { font-size: clamp(1.75rem, 7vw, 2.2rem); letter-spacing: -.01em; } .hm-bal .home-split { font-size: 13.5px; }
-        .hm-mon { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 20px 16px; border-radius: 11px; background: var(--c-soft); } .hm-mon div { padding: 9px 12px; min-width: 0; } .hm-mon div + div { border-left: 1px solid var(--c-line); } .hm-mon span { display: block; font-size: 12.5px; color: var(--c-sub); } .hm-mon b { font-size: 14.5px; font-variant-numeric: tabular-nums; }
-        .hm-card footer { padding: 0 20px 20px; gap: 10px; } .hm-card footer .v5-tb { height: 44px; font-size: 14px; border-radius: 10px; }
+        .hm-card { overflow: hidden; display: flex; flex-direction: column; } .hc-top { margin: 8px 8px 0; border-radius: 14px; color: #fff; background: radial-gradient(260px 180px at 100% 0, rgba(255,255,255,.2), transparent 70%), var(--g-gen); } .rng .hc-top { background: radial-gradient(260px 180px at 100% 0, rgba(255,255,255,.18), transparent 70%), var(--g-rng); }
+        .hm-card header { border: 0; padding: 16px 16px 0; } .hm-card header .hm-ic { width: 44px; height: 44px; border-radius: 13px; color: #fff; background: rgba(255,255,255,.17); } .hm-ic .x-i { width: 22px; height: 22px; }
+        .hm-card h2 { font-size: 17.5px; font-weight: 600; color: #fff; } .hm-card header p { font-size: 13px; color: rgba(255,255,255,.84); }
+        .hc-top .hm-bal, .hc-top .hm-bal:hover { padding: 14px 16px 16px; background: none; } .hc-top .hm-bal .k { font-size: 13px; color: rgba(255,255,255,.84); } .hc-top .hm-bal .v { font-size: clamp(1.9rem, 8vw, 2.45rem); font-weight: 700; letter-spacing: -.015em; color: #fff; } .hc-top .hm-bal .home-split, .hc-top .hm-bal .home-split * { color: #fff; font-size: 13.5px; } .hc-top .hm-bal:focus-visible { outline: 2px solid #fff; outline-offset: -4px; border-radius: 14px; }
+        .hm-mon { display: grid; grid-template-columns: repeat(3, 1fr); padding: 14px 12px 12px; } .hm-mon div { padding: 0 8px; min-width: 0; } .hm-mon div + div { border-left: 1px solid var(--c-line); } .hm-mon span { display: block; font-size: 12.5px; color: var(--c-sub); } .hm-mon b { font-size: 15px; font-variant-numeric: tabular-nums; }
+        .hm-card footer { display: grid; grid-template-columns: 1.15fr 1.15fr .85fr; padding: 0 12px 12px; margin-top: auto; gap: 8px; } .hm-card footer .v5-tb { height: 44px; padding: 0 6px; font-size: 14px; border-radius: 12px; white-space: nowrap; } .hm-card.rng footer .primary { background: #0b6e63 !important; border-color: #0b6e63; } .hm-card.rng footer .primary:hover { background: #085349 !important; }
+        .hm-chart { padding-bottom: 14px; } .hm-list h3 small { font-size: 13px; font-weight: 400; color: var(--c-sub); } .hm-list.gen h3::before, .hm-list.rng h3::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 9px; border-radius: 3px; background: #1857b8; } .hm-list.rng h3::before { background: #0f8a7b; }
+        .hc-lg { display: flex; gap: 14px; font-size: 13px; color: var(--c-sub); } .hc-lg i, .hc-tip i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; } .hm-chart i.in { background: var(--ch-in); } .hm-chart i.out { background: var(--ch-out); }
+        .hc-plot { position: relative; height: 150px; margin: 14px 12px 0 56px; } .hc-g { position: absolute; left: 0; right: 0; border-top: 1px solid var(--c-line); } .hc-g em { position: absolute; right: calc(100% + 8px); top: -9px; font-style: normal; font-size: 12px; line-height: 18px; color: var(--c-sub); font-variant-numeric: tabular-nums; }
+        .hc-cols, .hc-x { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } .hc-cols { position: absolute; inset: 0; } .hc-c { position: relative; overflow: visible; display: flex; align-items: flex-end; justify-content: center; gap: 2px; height: 100%; border-radius: 8px 8px 0 0; } .hc-c > i { width: min(18px, 34%); border-radius: 4px 4px 0 0; } .hc-c:hover, .hc-c:focus-visible { background: var(--c-soft); outline: none; }
+        .hc-x { margin: 6px 12px 0 56px; } .hc-x span { font-size: 12px; text-align: center; color: var(--c-sub); white-space: nowrap; }
+        .hc-tip { display: none; position: absolute; z-index: 5; left: 50%; bottom: calc(100% - 46px); transform: translateX(-50%); min-width: 176px; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--c-line); background: var(--c-card); box-shadow: 0 16px 34px -16px rgba(15,40,90,.5); font-size: 13px; text-align: left; color: var(--c-sub); pointer-events: none; } .hc-tip b { display: block; margin-bottom: 3px; color: var(--c-ink); } .hc-tip span { display: flex; align-items: center; line-height: 1.7; } .hc-tip em { margin-left: auto; padding-left: 14px; font-style: normal; font-weight: 600; color: var(--c-ink); font-variant-numeric: tabular-nums; } .hc-c:hover .hc-tip, .hc-c:focus .hc-tip { display: block; } .hc-c:nth-last-child(-n+2) .hc-tip { left: auto; right: 0; transform: none; } .hc-c:first-child:not(:last-child) .hc-tip { left: 0; transform: none; }
         .hm-tools { display: none; } .hm-list { padding: 6px 8px 8px; } .hm-list header { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 6px; } .hm-list h3 { font-size: 15.5px; font-weight: 600; } .hm-list header button { min-height: 36px; padding: 0 10px; border-radius: 8px; font-size: 13.5px; font-weight: 500; color: var(--c-link); } .hm-list header button:hover { background: var(--c-soft); }
         .hm-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 56px; padding: 8px 12px; border-radius: 10px; text-align: left; } .hm-row + .hm-row { border-top: 1px solid var(--c-line); border-radius: 0; } .hm-row:hover { background: var(--c-soft); } .hm-row > span:first-child { min-width: 0; } .hm-row b { display: block; font-size: 14.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hm-row small { display: block; font-size: 12.5px; color: var(--c-sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hm-row .a { flex: none; font-weight: 600; font-size: 14.5px; font-variant-numeric: tabular-nums; }
         .in { color: var(--c-in); } .out { color: var(--c-out); } .hm-none { padding: 22px 12px; font-size: 14px; text-align: center; color: var(--c-sub); }
 
         /* ---------- การ์ดตัวเลข ปุ่ม ฟอร์ม ---------- */
         .kpi-card { padding: 14px 16px !important; } .kpi-label, .kpi-hero .kpi-label, .kpi-hero.emerald .kpi-label { font-size: 13px; } .kpi-value { font-size: clamp(1.1rem, 4.6vw, 1.55rem); } .kpi-sub, .kpi-hero .kpi-sub, .kpi-hero.emerald .kpi-sub, .kpi-tap-hint, .kpi-split span, .kpi-hero.emerald .kpi-split span, .kpi-split b { font-size: 12.5px; }
-        .kpi-hero, .dark .kpi-hero, .kpi-card.kpi-hero.emerald { background: linear-gradient(140deg, #0f1b33, #1b3564) !important; border-color: #1b3564 !important; color: #fff; } .kpi-hero .kpi-label, .kpi-hero.emerald .kpi-label, .kpi-hero .kpi-sub, .kpi-hero.emerald .kpi-sub, .kpi-hero .kpi-split span, .kpi-hero.emerald .kpi-split span, .kpi-hero .kpi-tap-hint { color: #b9c5dc !important; } .kpi-hero .kpi-value, .kpi-hero .kpi-split b, #ammoRemain { color: #fff !important; } .kpi-hero .kpi-tap-hint .go { color: #f3d98b; } .kpi-hero .kpi-split-note { color: #f3d98b !important; }
+        .kpi-hero, .dark .kpi-hero, .kpi-card.kpi-hero.emerald { background: var(--g-gen) !important; border-color: transparent !important; color: #fff; } [data-acct=rng] .kpi-hero, .dark [data-acct=rng] .kpi-hero, [data-acct=rng] .kpi-card.kpi-hero.emerald { background: var(--g-rng) !important; } .kpi-hero .kpi-label, .kpi-hero.emerald .kpi-label, .kpi-hero .kpi-sub, .kpi-hero.emerald .kpi-sub, .kpi-hero .kpi-split span, .kpi-hero.emerald .kpi-split span, .kpi-hero .kpi-tap-hint { color: #d9e6fb !important; } .kpi-hero .kpi-value, .kpi-hero .kpi-split b, #ammoRemain { color: #fff !important; } .kpi-hero .kpi-tap-hint .go { color: #f3d98b; } .kpi-hero .kpi-split-note { color: #f3d98b !important; }
         #view-range-ledger .kpi-hero .stat-cell { background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.14); color: #fff; border-radius: 10px; } #view-range-ledger .kpi-hero .stat-cell > div:first-child, #view-range-ledger .kpi-hero > button.mt-2 { color: #b9c5dc !important; font-size: 12.5px; }
-        .v5-tb, .v4-btn, .actual-btn { border-radius: 10px; font-size: 13.5px; } .v5-tb { min-height: 40px; border-color: #d3dae5; color: var(--c-ink); background: var(--c-card); } .v5-tb:hover { border-color: #aebad0; } .dark .v5-tb { border-color: #33425f; color: #edf1f8; }
+        .v5-tb, .v4-btn, .actual-btn { border-radius: 12px; font-size: 13.5px; } .v5-tb { min-height: 40px; border-color: #d3dae5; color: var(--c-ink); background: var(--c-card); } .v5-tb:hover { border-color: #aebad0; } .dark .v5-tb { border-color: #33425f; color: #edf1f8; }
         .v5-tb.primary, .v4-btn.primary, .bg-indigo-600, .f-pill.active, .lx-go, .filter-badge, #view-general-input button[type=submit], #view-shooting-input button[type=submit], #fSubmitBtn { background: var(--c-pri) !important; color: #fff !important; border-color: var(--c-pri); } .v5-tb.primary:hover, .v4-btn.primary:hover, .lx-go:hover, #fSubmitBtn:hover, #view-general-input button[type=submit]:hover, #view-shooting-input button[type=submit]:hover { background: var(--c-pri-h) !important; }
         .lx-tablecard > div:first-child { padding: 14px 18px !important; } .lx-tablecard h2 { font-size: 16px !important; font-weight: 600 !important; }
         .v4-sheet { border-radius: 18px; } .fld-input, #view-general-input input, #view-general-input select, #view-shooting-input input, #view-shooting-input select { border-radius: 10px !important; min-height: 44px; }
 
         /* ---------- ตาราง: หัวอ่อน อ่านง่าย ---------- */
-        table.xt thead th, table.xt thead th.g-in, table.xt thead th.g-out, table.xt thead th.g-ammo, table.xt thead th.g-tgt, table.xt thead th.bal, table.xt thead th.net, table.ledger-table thead th, table.ledger-table thead tr.h1 th, table.ledger-table th.grp-ammo, table.ledger-table th.grp-target, table.ledger-table th.l-acct, table.ledger-table th.l-cash, table.ledger-table th.l-tot { background: #e9eef6 !important; color: #22314f !important; border-color: #d5ddea !important; font-weight: 600; }
+        table.xt thead th, table.xt thead th.g-in, table.xt thead th.g-out, table.xt thead th.g-ammo, table.xt thead th.g-tgt, table.xt thead th.bal, table.xt thead th.net, table.ledger-table thead th, table.ledger-table thead tr.h1 th, table.ledger-table th.grp-ammo, table.ledger-table th.grp-target, table.ledger-table th.l-acct, table.ledger-table th.l-cash, table.ledger-table th.l-tot { background: var(--c-ac-bg) !important; color: #14233d !important; border-color: #d5ddea !important; font-weight: 600; }
         table.xt thead tr.r2 th, table.xt thead th.s-in, table.xt thead th.s-out, table.xt thead th.s-ammo, table.xt thead th.s-tgt, table.xt thead th.t-ammo, table.xt thead th.t-tgt, table.ledger-table thead tr.h2 th, table.ledger-table thead tr.h3 th, table.ledger-table thead tr.h3 th.sub-ammo, table.ledger-table thead tr.h3 th.sub-target { background: #f1f4f9 !important; color: #45526b !important; border-color: #dde4ee !important; font-weight: 500; }
         .dark table.xt thead th, .dark table.ledger-table thead th, .dark table.xt thead th[class], .dark table.ledger-table thead tr th[class], .dark table.ledger-table thead tr.h1 th { background: #1d2b49 !important; color: #e4eaf5 !important; border-color: #2c3b5b !important; } .dark table.xt thead tr.r2 th, .dark table.ledger-table thead tr.h2 th, .dark table.ledger-table thead tr.h3 th { background: #18243d !important; color: #b9c5dc !important; border-color: #2c3b5b !important; }
-        table.xt tfoot td, table.xt tfoot td.bal, table.ledger-table tfoot td { background: #eef2f9 !important; border-top: 2px solid #17305f !important; } .dark table.xt tfoot td, .dark table.xt tfoot td.bal, .dark table.ledger-table tfoot td { background: #1d2b49 !important; border-top-color: #e3b95b !important; }
+        table.xt tfoot td, table.xt tfoot td.bal, table.ledger-table tfoot td { background: #eef2f9 !important; border-top: 2px solid var(--c-ac) !important; } .dark table.xt tfoot td, .dark table.xt tfoot td.bal, .dark table.ledger-table tfoot td { background: #1d2b49 !important; border-top-color: #e3b95b !important; }
 
         /* ---------- เข้าสู่ระบบ ---------- */
-        body:not(.sh) { background: linear-gradient(160deg, #eef2f8, #f7f9fc 50%, #eaeff7) !important; } .dark body:not(.sh) { background: #0c1322 !important; } body:not(.sh) > main { display: flex; flex-direction: column; justify-content: center; }
-        .lx-login { background: radial-gradient(520px 320px at 100% 0, rgba(197,160,89,.22), transparent 70%), linear-gradient(165deg, #0a1229, #0f1b33 55%, #17305f); border-radius: 22px; border: 0; box-shadow: 0 34px 70px -40px rgba(10,17,40,.75); } .lx-crest { background: linear-gradient(180deg, #f8e7b4, #e3b95b 60%, #c5a059); color: #10203f; } .lx-card { border-radius: 18px; } .lx-dots .pin-dot.on { background: var(--c-pri); border-color: var(--c-pri); }
+        html:not(.dark) body:not(.sh) { background: radial-gradient(760px 520px at 18% 12%, #fff, transparent 70%), linear-gradient(165deg, #dbe9fd, #b9d4f8 55%, #8fb8f0) !important; } .dark body:not(.sh) { background: linear-gradient(165deg, #10254b, #0b1424) !important; } body:not(.sh) > main { display: flex; flex-direction: column; justify-content: center; }
+        .lx-login { background: none; border: 0; box-shadow: none; color: var(--c-ink); overflow: visible; } .lx-crest { width: 132px; height: 132px; background: none; border-radius: 0; filter: drop-shadow(0 18px 26px rgba(18,48,95,.32)); }
+        .lx-eyebrow { font-size: 14px; font-weight: 600; letter-spacing: .12em; color: #1857b8; } .lx-title { color: #14233d; } .lx-desc { color: #33435f; font-size: 14px; } .lx-feat { background: rgba(255,255,255,.62); border-color: rgba(255,255,255,.9); } .lx-feat b { color: #14233d; } .lx-feat span { color: #46556f; } .lx-feat > i { color: #fff; background: #1857b8; border-color: transparent; } .lx-feat:nth-child(2) > i { background: #0b6e63; } .lx-feat:nth-child(3) > i { background: #a06c08; } .lx-meta, .lx-meta i { color: #33435f; }
+        .dark .lx-eyebrow { color: #a9c8fb; } .dark .lx-title, .dark .lx-feat b { color: #fff; } .dark .lx-desc, .dark .lx-feat span, .dark .lx-meta, .dark .lx-meta i { color: #c2d0ea; } .dark .lx-feat { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.12); }
+        .lx-card { border-radius: 26px; box-shadow: 0 34px 70px -34px rgba(18,48,95,.6); } .lx-seg { border-radius: 16px; } .lx-seg button { border-radius: 12px; } .lx-seg button.on[data-role] > i { background: #1857b8; } .lx-seg button.on[data-role=staff] > i { background: #0b6e63; } .lx-dots .pin-dot.on { background: var(--c-pri); border-color: var(--c-pri); } .lx-pad .npad-key { border-radius: 14px; } .lx-go { min-height: 52px; border-radius: 14px; font-size: 16px; font-weight: 600; }
+        .lx-card.open :is(.lx-dots, .lx-pad, .lx-note.pin) { display: none; } .lx-card.open .lx-who { margin: 26px 0 8px; } .lx-card.open .lx-go { min-height: 60px; margin-top: 10px; background: #0b6e63 !important; font-size: 17px; } .lx-card.open .lx-go:hover { background: #085349 !important; }
         .lx-seg button.on { box-shadow: 0 1px 4px rgba(10,17,40,.16); } .lx-pad .npad-key { font-weight: 500; font-size: 20px; } .lx-pad .npad-key.fn { font-size: 14px; }
-        .field-hero { background: linear-gradient(140deg, #0f1b33, #1b3564) !important; border: 0 !important; } .field-hero .text-emerald-300 { color: #f3d98b !important; } .field-hero [class*="text-emerald-100"] { color: #b9c5dc !important; } .field-hero > .flex > .flex.shrink-0 { display: none; }
+        .field-hero { background: radial-gradient(300px 200px at 100% 0, rgba(255,255,255,.16), transparent 70%), var(--g-rng) !important; border: 0 !important; } .field-hero .text-emerald-300 { color: #f3d98b !important; } .field-hero [class*="text-emerald-100"] { color: #d5efe9 !important; } body[data-role=staff] { --c-pri: #0b6e63; --c-pri-h: #085349; } .dark body[data-role=staff] { --c-pri: #12776b; --c-pri-h: #17907f; } .field-hero > .flex > .flex.shrink-0 { display: none; }
 
         /* ---------- ตัวหนังสือเล็กให้อ่านง่าย + ตารางใช้พื้นที่เต็ม ---------- */
         main .text-\[9px\], main .text-\[9\.5px\], main .text-\[10px\], main .text-\[10\.5px\], main .text-\[11px\], main .text-\[11\.5px\], .kpi-sub, #view-range-ledger table.text-xs th, .xf-toggle, .xf-view button, .zt-hint, .f-pill, .scope-chip, .filter-label, .v5-rv-btn small, .kpi-card .v5-adj, .fld-hint { font-size: 12.5px !important; } main i[class*="text-["] { font-size: 11px !important; }
@@ -1698,18 +1713,21 @@
         .toast-close { width: 32px; height: 32px; font-size: 13px; } .toast-close:hover { color: var(--c-ink); background: var(--c-soft); } .toast-action { font-size: 13px; padding: 5px 12px; color: var(--c-link); border-color: currentColor; } .toast-bar { background: var(--c-gold); }
         @media print { html, body, html:not(.dark) body, html.dark body { background: #fff !important; } .kpi-hero, .dark .kpi-hero, .kpi-card.kpi-hero.emerald { background: #fff !important; border: 1px solid #17305f !important; } .kpi-hero .kpi-label, .kpi-hero .kpi-sub, .kpi-hero .kpi-split span { color: #56627a !important; } .kpi-hero .kpi-value, .kpi-hero .kpi-split b, #ammoRemain { color: #17233b !important; } .kpi-tap-hint .go { display: none; } }
         @media print { body main .kpi-card.kpi-hero.kpi-hero.kpi-hero *, body main #view-range-ledger .kpi-card.kpi-hero *, body main #view-range-ledger .kpi-hero .stat-cell > div:first-child, body main #view-range-ledger .kpi-hero > button.mt-2 { color: #17233b !important; } #view-range-ledger .kpi-hero .stat-cell { border-color: #cfd8e6; } }
+        @media (max-width: 767px) { #lxLoginStage { padding: .4rem .2rem !important; } #lxLoginStage .lx-crest { display: block !important; width: 96px !important; height: 96px !important; margin: 0 auto 6px !important; } #lxLoginStage .lx-title { font-size: 1.3rem !important; } #lxLoginStage .lx-brand { padding: 0 0 12px !important; text-align: center; } .hm-card footer .v5-tb i { display: none; } .hc-plot, .hc-x { margin-left: 50px; margin-right: 6px; } }
+        @media (max-width: 767px) and (max-height: 720px) { #lxLoginStage .lx-crest { width: 68px !important; height: 68px !important; } }
+        @media print { html:not(.dark) body.sh.sh, html.dark body.sh.sh { background: #fff !important; } .xh-ic { display: none; } html body[data-acct] .kpi-card.kpi-hero.kpi-hero, html.dark body[data-acct] .kpi-card.kpi-hero.kpi-hero { background: #fff !important; border: 1px solid var(--c-ac) !important; } }
     </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#f5f3ee] text-slate-800 dark:bg-[#070b14] dark:text-slate-100 selection:bg-indigo-500 selection:text-white">
 
     <!-- Executive Navigation Bar -->
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="x-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol><symbol id="x-landmark" viewBox="0 0 24 24"><path d="M10 18v-7" /> <path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" /> <path d="M14 18v-7" /> <path d="M18 18v-7" /> <path d="M3 22h18" /> <path d="M6 18v-7" /></symbol><symbol id="x-crosshair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <line x1="22" x2="18" y1="12" y2="12" /> <line x1="6" x2="2" y1="12" y2="12" /> <line x1="12" x2="12" y1="6" y2="2" /> <line x1="12" x2="12" y1="22" y2="18" /></symbol><symbol id="x-chart-column" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16" /> <path d="M18 17V9" /> <path d="M13 17V5" /> <path d="M8 17v-3" /></symbol><symbol id="x-file-down" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M12 18v-6" /> <path d="m9 15 3 3 3-3" /></symbol><symbol id="x-file-up" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M12 12v6" /> <path d="m15 15-3-3-3 3" /></symbol><symbol id="x-list-checks" viewBox="0 0 24 24"><path d="M13 5h8" /> <path d="M13 12h8" /> <path d="M13 19h8" /> <path d="m3 17 2 2 4-4" /> <path d="m3 7 2 2 4-4" /></symbol><symbol id="x-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" /></symbol><symbol id="x-database-backup" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3" /> <path d="M3 12a9 3 0 0 0 5 2.69" /> <path d="M21 9.3V5" /> <path d="M3 5v14a9 3 0 0 0 6.47 2.88" /> <path d="M12 12v4h4" /> <path d="M13 20a5 5 0 0 0 9-3 4.5 4.5 0 0 0-4.5-4.5c-1.33 0-2.54.54-3.41 1.41L12 16" /></symbol><symbol id="x-archive-restore" viewBox="0 0 24 24"><path d="M12 13v8" /> <path d="M20 8v11a2 2 0 0 1-2 2h-2" /> <path d="M4 8v11a2 2 0 0 0 2 2h2" /> <path d="m9 16 3-3 3 3" /> <rect x="2" y="3" width="20" height="5" rx="1" /></symbol><symbol id="x-key-round" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /> <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></symbol><symbol id="x-qr-code" viewBox="0 0 24 24"><rect width="5" height="5" x="3" y="3" rx="1" /> <rect width="5" height="5" x="16" y="3" rx="1" /> <rect width="5" height="5" x="3" y="16" rx="1" /> <path d="M21 16h-3a2 2 0 0 0-2 2v3" /> <path d="M21 21v.01" /> <path d="M12 7v3a2 2 0 0 1-2 2H7" /> <path d="M3 12h.01" /> <path d="M12 3h.01" /> <path d="M12 16v.01" /> <path d="M16 12h1" /> <path d="M21 12v.01" /> <path d="M12 21v-1" /></symbol><symbol id="x-smartphone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /> <path d="M12 18h.01" /></symbol><symbol id="x-clipboard-check" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="m9 14 2 2 4-4" /></symbol><symbol id="x-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol><symbol id="x-log-out" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5" /> <path d="M21 12H9" /> <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></symbol><symbol id="x-plus" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol><symbol id="x-menu" viewBox="0 0 24 24"><path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" /></symbol><symbol id="x-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol><symbol id="x-panel-left-open" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M9 3v18" /> <path d="m14 9 3 3-3 3" /></symbol><symbol id="x-panel-left-close" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M9 3v18" /> <path d="m16 15-3-3 3-3" /></symbol></svg>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="x-list" viewBox="0 0 24 24"><path d="M3 5h.01" /> <path d="M3 12h.01" /> <path d="M3 19h.01" /> <path d="M8 5h13" /> <path d="M8 12h13" /> <path d="M8 19h13" /></symbol><symbol id="x-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol><symbol id="x-landmark" viewBox="0 0 24 24"><path d="M10 18v-7" /> <path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" /> <path d="M14 18v-7" /> <path d="M18 18v-7" /> <path d="M3 22h18" /> <path d="M6 18v-7" /></symbol><symbol id="x-crosshair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <line x1="22" x2="18" y1="12" y2="12" /> <line x1="6" x2="2" y1="12" y2="12" /> <line x1="12" x2="12" y1="6" y2="2" /> <line x1="12" x2="12" y1="22" y2="18" /></symbol><symbol id="x-chart-column" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16" /> <path d="M18 17V9" /> <path d="M13 17V5" /> <path d="M8 17v-3" /></symbol><symbol id="x-file-down" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M12 18v-6" /> <path d="m9 15 3 3 3-3" /></symbol><symbol id="x-file-up" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M12 12v6" /> <path d="m15 15-3-3-3 3" /></symbol><symbol id="x-list-checks" viewBox="0 0 24 24"><path d="M13 5h8" /> <path d="M13 12h8" /> <path d="M13 19h8" /> <path d="m3 17 2 2 4-4" /> <path d="m3 7 2 2 4-4" /></symbol><symbol id="x-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" /></symbol><symbol id="x-database-backup" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3" /> <path d="M3 12a9 3 0 0 0 5 2.69" /> <path d="M21 9.3V5" /> <path d="M3 5v14a9 3 0 0 0 6.47 2.88" /> <path d="M12 12v4h4" /> <path d="M13 20a5 5 0 0 0 9-3 4.5 4.5 0 0 0-4.5-4.5c-1.33 0-2.54.54-3.41 1.41L12 16" /></symbol><symbol id="x-archive-restore" viewBox="0 0 24 24"><path d="M12 13v8" /> <path d="M20 8v11a2 2 0 0 1-2 2h-2" /> <path d="M4 8v11a2 2 0 0 0 2 2h2" /> <path d="m9 16 3-3 3 3" /> <rect x="2" y="3" width="20" height="5" rx="1" /></symbol><symbol id="x-key-round" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /> <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></symbol><symbol id="x-qr-code" viewBox="0 0 24 24"><rect width="5" height="5" x="3" y="3" rx="1" /> <rect width="5" height="5" x="16" y="3" rx="1" /> <rect width="5" height="5" x="3" y="16" rx="1" /> <path d="M21 16h-3a2 2 0 0 0-2 2v3" /> <path d="M21 21v.01" /> <path d="M12 7v3a2 2 0 0 1-2 2H7" /> <path d="M3 12h.01" /> <path d="M12 3h.01" /> <path d="M12 16v.01" /> <path d="M16 12h1" /> <path d="M21 12v.01" /> <path d="M12 21v-1" /></symbol><symbol id="x-smartphone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /> <path d="M12 18h.01" /></symbol><symbol id="x-clipboard-check" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="m9 14 2 2 4-4" /></symbol><symbol id="x-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol><symbol id="x-log-out" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5" /> <path d="M21 12H9" /> <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></symbol><symbol id="x-plus" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol><symbol id="x-menu" viewBox="0 0 24 24"><path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" /></symbol><symbol id="x-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol><symbol id="x-panel-left-open" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M9 3v18" /> <path d="m14 9 3 3-3 3" /></symbol><symbol id="x-panel-left-close" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M9 3v18" /> <path d="m16 15-3-3 3-3" /></symbol></svg>
     <nav id="xNav" class="no-print" aria-label="เมนูหลัก"></nav>
     <nav id="xBar" class="no-print" aria-label="เมนูด้านล่าง"></nav>
     <nav class="glass-nav" aria-label="แถบบน">
         <div class="xt-row">
             <button type="button" class="xb xt-back" onclick="goBack()" aria-label="ย้อนกลับ"><i class="fas fa-arrow-left"></i></button>
-            <span class="x-logo xt-crest" aria-hidden="true"><i class="fas fa-crown"></i></span>
+            <span class="x-logo xt-crest" aria-hidden="true"><img src="icons/icon-192.png?v=8" alt=""></span>
             <div id="homeSearchWrap" class="hm-search hidden">
                     <i class="fas fa-search"></i>
                     <input type="search" id="globalSearchInput" oninput="handleGlobalSearch(this.value)" placeholder="ค้นหารายการ หมายเหตุ เดือน หรือยอดเงิน" aria-label="ค้นหาทุกรายการ" autocomplete="off">
@@ -1744,16 +1762,16 @@
             <div id="homeGuestSection" class="space-y-5">
                 <section id="lxLoginStage" class="lx-login max-w-5xl mx-auto">
                     <div class="lx-brand">
-                        <div class="lx-crest"><i class="fas fa-crown"></i></div>
-                        <div class="lx-eyebrow">Executive Pro · Financial Suite</div>
-                        <h1 class="lx-title">ระบบบริหารจัดการ<br><span class="gold-shimmer whitespace-nowrap">บัญชีกองกลาง</span> <span class="whitespace-nowrap">และสนามยิงปืน</span></h1>
+                        <div class="lx-crest"><img src="icons/icon-192.png?v=8" alt=""></div>
+                        <div class="lx-eyebrow">EXECUTIVE PRO</div>
+                        <h1 class="lx-title">ระบบบริหารจัดการ<br><span class="whitespace-nowrap">บัญชีกองกลาง</span> <span class="whitespace-nowrap">และสนามยิงปืน</span></h1>
                         <p class="lx-desc">บันทึก ตรวจสอบ และสรุปยอดการเงินได้ครบในที่เดียว ข้อมูลซิงก์กับ Google Sheet แบบเรียลไทม์ ใช้งานได้ทั้งมือถือ แท็บเล็ต และคอมพิวเตอร์</p>
                         <div class="lx-feats">
                             <div class="lx-feat"><i class="fas fa-landmark"></i><div><b>บัญชีกองกลาง</b><span>รายรับ–รายจ่าย แยกเงินสด / โอนบัญชี พร้อมแนบสลิป</span></div></div>
-                            <div class="lx-feat"><i class="fas fa-crosshairs"></i><div><b>สนามยิงปืน</b><span>ยอดขายกระสุนและเป้า เงินที่สนาม กระสุนคงเหลือ</span></div></div>
+                            <div class="lx-feat"><i class="fas fa-crosshairs"></i><div><b>บัญชีสนามยิงปืน</b><span>ยอดขายกระสุนและเป้า เงินที่สนาม กระสุนคงเหลือ</span></div></div>
                             <div class="lx-feat"><i class="fas fa-file-export"></i><div><b>รายงานมืออาชีพ</b><span>ส่งออก PNG / PDF / Excel และส่งสรุปเข้า LINE ได้ทันที</span></div></div>
                         </div>
-                        <div class="lx-meta"><span><i class="far fa-calendar"></i><span id="lxToday">-</span></span><span><i class="fas fa-shield-halved"></i>เข้าสู่ระบบด้วยรหัส PIN</span><span><i class="fas fa-cloud"></i>ซิงก์ Google Sheet</span></div>
+                        <div class="lx-meta"><span><i class="far fa-calendar"></i><span id="lxToday">-</span></span><span><i class="fas fa-cloud"></i>ซิงก์ Google Sheet</span></div>
                     </div>
 
                     <div id="loginCard" class="lx-card" aria-label="เข้าสู่ระบบ">
@@ -1779,7 +1797,7 @@
                             <button type="button" class="npad-key fn" data-lk="back" aria-label="ลบ"><i class="fas fa-delete-left text-base"></i></button>
                         </div>
                         <button type="button" id="loginGo" class="lx-go" data-lk="ok"><i class="fas fa-right-to-bracket"></i> เข้าสู่ระบบ</button>
-                        <p class="lx-note"><i class="fas fa-lock mr-1"></i>ต้องกรอกรหัสทุกครั้งที่เปิดแอปใหม่ · กดรหัสครบแล้วเข้าสู่ระบบอัตโนมัติ · พิมพ์จากแป้นพิมพ์ได้</p>
+                        <p class="lx-note pin"><i class="fas fa-lock mr-1"></i>ต้องกรอกรหัสทุกครั้งที่เปิดแอปใหม่ · กดรหัสครบแล้วเข้าสู่ระบบอัตโนมัติ · พิมพ์จากแป้นพิมพ์ได้</p>
                     </div>
                 </section>
             </div>
@@ -1787,19 +1805,19 @@
             <div id="homeAdminSection" class="hidden space-y-5">
             <!-- ยอดคงเหลือ + ทางเข้าหลัก -->
             <div class="hm-grid">
-                <section class="hm-card" aria-label="บัญชีกองกลาง">
-                    <header><span class="hm-ic"><i class="fas fa-landmark"></i></span><div><h2>บัญชีกองกลาง</h2><p>รายรับ–รายจ่าย แยกเงินสดและโอนบัญชี</p></div></header>
+                <section class="hm-card gen" aria-label="บัญชีกองกลาง">
+                    <div class="hc-top"><header><span class="hm-ic"><svg class="x-i" aria-hidden="true"><use href="#x-landmark"/></svg></span><div><h2>บัญชีกองกลาง</h2><p>รายรับ–รายจ่าย แยกเงินสดและโอนบัญชี</p></div></header>
                     <button type="button" class="hm-bal" onclick="V5.openBalance('general')" title="ดูที่มาของยอด">
                         <span class="k">ยอดเงินคงเหลือ</span><span id="homeGenNet" class="v">0.00 ฿</span><span id="homeGenSplit" class="home-split">-</span>
-                    </button>
-                    <footer><button type="button" class="v5-tb primary" onclick="showGeneralSummary()"><i class="fas fa-table-list"></i> เปิดบัญชี</button><button type="button" class="v5-tb" onclick="showGeneralInput()"><i class="fas fa-plus"></i> เพิ่มรายการ</button></footer>
+                    </button></div>
+                    <footer><button type="button" class="v5-tb primary" onclick="setGeneralViewMode('detail'); showGeneralSummary()"><i class="fas fa-table-list"></i> ดูรายการ</button><button type="button" class="v5-tb" onclick="setGeneralViewMode('summary'); showGeneralSummary()"><i class="fas fa-chart-pie"></i> รายเดือน</button><button type="button" class="v5-tb" onclick="showGeneralInput()"><i class="fas fa-plus"></i> เพิ่ม</button></footer>
                 </section>
-                <section class="hm-card" aria-label="สนามยิงปืน">
-                    <header><span class="hm-ic em"><i class="fas fa-crosshairs"></i></span><div><h2>สนามยิงปืน</h2><p>ยอดขาย เงินที่สนาม และกระสุนคงเหลือ</p></div></header>
+                <section class="hm-card rng" aria-label="บัญชีสนามยิงปืน">
+                    <div class="hc-top"><header><span class="hm-ic"><svg class="x-i" aria-hidden="true"><use href="#x-crosshair"/></svg></span><div><h2>บัญชีสนามยิงปืน</h2><p>ยอดขาย เงินที่สนาม และกระสุนคงเหลือ</p></div></header>
                     <button type="button" class="hm-bal" onclick="V5.openBalance('shooting')" title="ดูที่มาของยอด">
                         <span class="k">ยอดเงินคงเหลือ</span><span id="homeShootNet" class="v">0.00 ฿</span><span id="homeShootSplit" class="home-split">-</span>
-                    </button>
-                    <footer><button type="button" class="v5-tb primary" onclick="showRangeLedger()"><i class="fas fa-table-list"></i> รายการรายวัน</button><button type="button" class="v5-tb" onclick="showShootingRange()"><i class="fas fa-chart-pie"></i> สรุปรายเดือน</button></footer>
+                    </button></div>
+                    <footer><button type="button" class="v5-tb primary" onclick="showRangeLedger()"><i class="fas fa-table-list"></i> ดูรายการ</button><button type="button" class="v5-tb" onclick="showShootingRange()"><i class="fas fa-chart-pie"></i> รายเดือน</button><button type="button" class="v5-tb" onclick="showRangeLedger(); openLedgerEdit(null)"><i class="fas fa-plus"></i> เพิ่ม</button></footer>
                 </section>
             </div>
 
@@ -3743,11 +3761,12 @@
         // แสดงข้อมูลที่เก็บไว้ในเครื่องทันทีตอนเปิดแอป แล้วค่อยอัปเดตจากคลาวด์เบื้องหลัง
         async function loadCachedCloud() {
             const [c] = await Promise.all([cloudCacheGet(), Store.ready]);
-            if (!c || !c.text || cloudLoaded || lastCloudText !== null || isSaving) return false;
+            if (!c || !c.text || cloudLoaded || fieldLoaded || lastCloudText !== null || isSaving) return false;
             let json; try { json = JSON.parse(c.text); } catch (e) { return false; }
             if (!isCloudPayload(json)) return false;
             applyCloudPayload(json, true);
             lastCloudText = c.text;
+            if (session && session.role === 'staff') applyFieldCache();
             const s = document.getElementById('syncStatusUI');
             if (s && syncInFlight) s.innerHTML = `<i class="fas fa-spinner fa-spin text-amber-400"></i> แสดงข้อมูลในเครื่อง · กำลังซิงก์ล่าสุด...`;
             else if (s) s.innerHTML = `<i class="fas fa-triangle-exclamation text-amber-400"></i> โหมดออฟไลน์ — แสดงข้อมูลที่เก็บในเครื่อง`;
@@ -3767,8 +3786,8 @@
                 setReadAuth(true);
             }
             const who = session; if (!who) throw fail('LOGIN', 'กรุณาเข้าสู่ระบบ');
-            const have = lastCloudText, tag = have ? (/"tag":"(\w+)"\}$/.exec(have.slice(-60)) || [])[1] : undefined;
-            const text = await read(SHEETS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'load', auth: { role: who.role, pin: who.pin }, tag }) }), j = short(text);
+            const staff = who.role === 'staff', have = staff && fieldLoaded ? fieldText : lastCloudText, tag = have ? (/"tag":"(\w+)"\}$/.exec(have.slice(-60)) || [])[1] : undefined;
+            const text = await read(SHEETS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'load', auth: { role: who.role, pin: who.pin }, view: staff ? 'field' : undefined, tag }) }), j = short(text);
             if (j && j.ok && j.same && tag) return have;
             if (j && j.code === 'UNKNOWN_ACTION') { setReadAuth(false); return read(SHEETS_API_URL + '?t=' + Date.now()); }
             if (j && j.code === 'AUTH') { if (session === who) handleAuthLost(); throw fail('AUTH', 'รหัสไม่ถูกต้องหรือถูกเปลี่ยนแล้ว'); }
@@ -3789,11 +3808,32 @@
             syncInFlight = entry;
             return entry.promise;
         }
+        // คลาวด์รุ่น 6 ส่งให้เจ้าหน้าที่เฉพาะยอดขายล่าสุด ราคา และบัญชีรับเงิน (ไม่มีบัญชี)
+        // ชุดนี้ห้ามใช้เป็นข้อมูลตั้งต้นของบัญชี และห้ามทับสำเนาในเครื่อง
+        const FIELD_CACHE = 'execpro_field_cache_v1';
+        let fieldLoaded = false, fieldUsed = false, fieldText = null, fieldPay = null, fieldDays = 0;
+        function applyFieldPayload(json) {
+            fieldUsed = true; fieldPay = json.payment || null; fieldDays = Number(json.days) || 0;
+            return applyCloudExtras(json);
+        }
+        function ingestField(r, json, forSave) {
+            if (forSave) throw new Error('LIMITED');
+            if (r.seq !== cloudWriteSeq || !session || session.role !== 'staff') return false;   // คำตอบที่มาถึงหลังเปลี่ยนผู้ใช้: ไม่ใช้
+            const x = applyFieldPayload(json), first = !fieldLoaded; fieldLoaded = true; lastSyncOkAt = Date.now(); updateLastSyncTime();
+            if (r.text !== fieldText) { fieldText = r.text; try { localStorage.setItem(FIELD_CACHE, r.text); } catch (e) { } }
+            if (!x && !first) return false;
+            refreshCurrentView(); onCloudDataLoaded(false); hookDue = true; return true;
+        }
+        function applyFieldCache() {
+            if (fieldLoaded || cloudLoaded) return;
+            try { const j = JSON.parse(localStorage.getItem(FIELD_CACHE) || 'null'); if (j && j.limited) { applyFieldPayload(j); onCloudDataLoaded(true); } } catch (e) { }
+        }
         // รับข้อมูลจากคลาวด์เข้าหน้าจอ (ตรวจความครบถ้วนก่อนเสมอ) — คืน true เมื่อมีการวาดหน้าจอใหม่
         async function ingestCloud(r, forSave) {
             await Store.ready;
             if (cloudLoaded && r.text === lastCloudText) return false;
-            let json = JSON.parse(r.text), v = Store.validate(json);
+            let json = JSON.parse(r.text); if (json && json.limited) return ingestField(r, json, forSave);
+            let v = Store.validate(json);
             if (v.missing.length || v.shrunk.length) {
                 // ข้อมูลขาดหายผิดปกติ: ถามคลาวด์ซ้ำให้แน่ใจก่อน (กันกรณีเซิร์ฟเวอร์ตอบไม่ครบชั่วคราว)
                 await sleep(900); syncInFlight = null;
@@ -3846,7 +3886,7 @@
 
         // ต้องมีข้อมูลตั้งต้น (จากคลาวด์หรือที่เก็บในเครื่อง) ก่อนแก้ไข/ลบ
         async function ensureCloudReady() {
-            if (cloudLoaded || Store.known) return true;
+            if (cloudLoaded || Store.known || (fieldLoaded && session && session.role === 'staff')) return true;
             setSaving(true, 'กำลังเชื่อมต่อระบบคลาวด์...');
             await syncWithCloud(false);
             setSaving(false);
@@ -5534,6 +5574,7 @@
     }
     function handleAuthLost() {
         if (!session) return;
+        if (session.open) { openProbe = null; setStaffOpen(false); }
         session = null; try { sessionStorage.removeItem(SESSION_KEY); } catch (e) { }
         applyRole(); navigationHistory = ['view-home']; navigateTo('view-home');
         showToast('error', 'กรุณาเข้าสู่ระบบใหม่', 'รหัสไม่ถูกต้องหรือถูกเปลี่ยนแล้ว', { duration: 6000 });
@@ -5557,6 +5598,14 @@
     }
 
     let loginRole = 'staff', loginBuf = '', loginBusy = false, loginAutoT = null;
+    // เจ้าหน้าที่ไม่ต้องใส่รหัส: เปิดเมื่อคลาวด์รุ่น 6 แจ้งว่าอนุญาต ถ้าไม่ใช่ ใช้รหัสตามเดิม
+    const OPEN_KEY = 'execpro_staff_open';
+    let staffOpen = lsGet(OPEN_KEY, false) === true, openProbe = null;
+    const openNow = () => staffOpen && loginRole === 'staff';
+    function setStaffOpen(v) { if (staffOpen === v) return; staffOpen = v; lsSet(OPEN_KEY, v); if (!session && !loginBusy) openLogin(loginRole); }
+    function probeOpen() {
+        return openProbe || (openProbe = fetch(SHEETS_API_URL + '?ping=1&t=' + Date.now()).then(r => r.json()).then(j => { if (j && j.scriptVersion) { backendVersion = Number(j.scriptVersion) || 0; setStaffOpen(j.staffOpen === true); } }).catch(() => { openProbe = null; }));
+    }
     // v5.1: จำ "จำนวนหลัก" ของรหัสแต่ละประเภทผู้ใช้ (ไม่เก็บตัวรหัส) เพื่อเข้าสู่ระบบอัตโนมัติเมื่อกดครบ
     const PINLEN_KEY = 'execpro_pinlen_v1';
     function pinLenGet(role) { try { const m = JSON.parse(localStorage.getItem(PINLEN_KEY) || '{}'); const n = +m[role]; return n >= 4 && n <= 8 ? n : 0; } catch (e) { return 0; } }
@@ -5568,7 +5617,9 @@
     // เลือกประเภทผู้ใช้บนการ์ดเข้าสู่ระบบ (คงชื่อฟังก์ชันเดิมไว้)
     function openLogin(role) {
         loginRole = role === 'admin' ? 'admin' : 'staff'; loginBuf = ''; loginBusy = false; clearTimeout(loginAutoT); loginAutoT = null;
-        const t = LOGIN_TEXT[loginRole];
+        const open = openNow(), t = open ? { title: 'เจ้าหน้าที่สนามยิงปืน', sub: 'ไม่ต้องใส่รหัส กดปุ่มด้านล่างเพื่อเริ่มบันทึกยอดขาย', icon: 'fa-user-shield' } : LOGIN_TEXT[loginRole];
+        $('loginCard').classList.toggle('open', open);
+        $('loginGo').innerHTML = open ? '<i class="fas fa-arrow-right-to-bracket"></i> เข้าใช้งาน' : '<i class="fas fa-right-to-bracket"></i> เข้าสู่ระบบ';
         $('loginTitle').textContent = t.title; $('loginSub').textContent = t.sub;
         $('loginIcon').className = 'lx-who-ic ' + loginRole;
         $('loginIcon').innerHTML = `<i class="fas ${t.icon}"></i>`;
@@ -5598,6 +5649,7 @@
         if (loginBusy) return;
         clearTimeout(loginAutoT); loginAutoT = null;
         $('loginError').classList.add('hidden');
+        if (openNow()) return k === 'ok' ? submitLogin() : undefined;
         if (/^\d$/.test(k)) { if (loginBuf.length < 8) loginBuf += k; }
         else if (k === 'back') loginBuf = loginBuf.slice(0, -1);
         else if (k === 'clear') loginBuf = '';
@@ -5612,6 +5664,7 @@
     async function submitLogin() {
         clearTimeout(loginAutoT); loginAutoT = null;
         if (loginBusy) return;
+        if (openNow()) return enterOpen();
         if (loginBuf.length < 4) { loginError('กรุณากรอกรหัสอย่างน้อย 4 หลัก'); return; }
         loginBusy = true; $('loginBusy').classList.remove('hidden'); $('loginGo').disabled = true;
         try {
@@ -5620,6 +5673,7 @@
             session = { role: loginRole, pin: loginBuf };
             pinLenSet(loginRole, loginBuf.length);
             try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (e) { }
+            if (fieldUsed && loginRole === 'admin') { location.reload(); return new Promise(() => { }); }   // เปลี่ยนจากหน้าเจ้าหน้าที่: เริ่มใหม่ด้วยข้อมูลเต็มเสมอ
             closeLogin(); applyRole();
             showToast('success', 'เข้าสู่ระบบสำเร็จ', session.role === 'admin' ? 'ยินดีต้อนรับผู้ดูแลระบบ' : 'พร้อมบันทึกรายการขายหน้าสนาม');
             afterLogin();
@@ -5627,6 +5681,15 @@
             loginBuf = ''; loginRender();
             loginError(e.code === 'AUTH' ? 'รหัสไม่ถูกต้อง กรุณาลองใหม่' : e.message);
         } finally { loginBusy = false; $('loginBusy').classList.add('hidden'); $('loginGo').disabled = false; }
+    }
+    async function enterOpen() {
+        loginBusy = true; $('loginGo').disabled = true;
+        await Promise.race([probeOpen(), sleep(2500)]);
+        loginBusy = false; $('loginGo').disabled = false;
+        if (!openNow()) return openLogin('staff');
+        session = { role: 'staff', pin: '', open: true };
+        try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (e) { }
+        closeLogin(); applyRole(); applyFieldCache(); afterLogin();
     }
     function afterLogin() {
         navigationHistory = [session.role === 'staff' ? 'view-field' : 'view-home'];
@@ -5645,7 +5708,9 @@
     }
 
     /* ---- ตั้งค่ารหัส / นำเข้าไฟล์สำรอง (ผู้ดูแล) ---- */
-    function openPinSettings() { $('psNew').value = ''; $('psNew2').value = ''; $('psError').classList.add('hidden'); $('pinSettingsModal').classList.remove('hidden'); }
+    function openPinSettings() {
+        const so = $('psTarget').querySelector('[value=staff]'); so.disabled = so.hidden = staffOpen; $('psTarget').value = staffOpen ? 'admin' : 'staff';
+        $('psNew').value = ''; $('psNew2').value = ''; $('psError').classList.add('hidden'); $('pinSettingsModal').classList.remove('hidden'); }
     function closePinSettings() { $('pinSettingsModal').classList.add('hidden'); }
     async function savePinSettings() {
         const a = $('psNew').value.trim(), b = $('psNew2').value.trim(), err = $('psError');
@@ -5991,7 +6056,7 @@
             const today = todayISO(), td = appData.fieldOrders.filter(o => o.saleDate === today);
             const sum = td.reduce((s, o) => s + orderTotals(o).total, 0);
             await confirmDialog({ title: 'ตรวจสอบยอดในระบบแล้ว', msg: pendingOrders.length ? `ยังมี ${pendingOrders.length} รายการที่ยังไม่ถูกส่งเข้าระบบ` : 'ทุกรายการที่ส่งไว้ถูกบันทึกในระบบเรียบร้อย', okText: 'ตกลง', variant: 'info',
-                detailHtml: detailRows([['รายการทั้งหมดในระบบ', appData.fieldOrders.length + ' รายการ'], ['ขายวันนี้', td.length + ' รายการ'], ['ยอดขายวันนี้', fm(sum) + ' ฿'], ['รอส่ง (ในเครื่อง)', pendingOrders.length + ' รายการ']]) });
+                detailHtml: detailRows([[fieldLoaded && fieldDays ? `รายการ ${fieldDays} วันล่าสุด` : 'รายการทั้งหมดในระบบ', appData.fieldOrders.length + ' รายการ'], ['ขายวันนี้', td.length + ' รายการ'], ['ยอดขายวันนี้', fm(sum) + ' ฿'], ['รอส่ง (ในเครื่อง)', pendingOrders.length + ' รายการ']]) });
         } catch (e) { showToast('warning', 'ตรวจสอบไม่สำเร็จ', 'เชื่อมต่อระบบคลาวด์ไม่ได้ กรุณาลองใหม่'); } finally { setSaving(false); }
     }
     function findOrder(id) { return pendingOrders.find(o => o.id === id) || appData.fieldOrders.find(o => o.id === id); }
@@ -6519,9 +6584,10 @@
     function bootV3() {
         loadLocalState();
         const ui = lsGet(LEDGER_UI_KEY, null); if (ui) { ledgerState.years = ui.years || []; ledgerState.months = ui.months || []; }
-        try { const s = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'); if (s && (s.role === 'staff' || s.role === 'admin') && s.pin) session = s; } catch (e) { }
+        try { const s = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'); if (s && (s.role === 'staff' || s.role === 'admin') && (s.pin || (s.open && s.role === 'staff'))) session = s; } catch (e) { }
         applyRole();
-        if (session && session.role === 'staff') { navigationHistory = ['view-field']; initFieldView(); navigateTo('view-field'); }
+        if (!session) probeOpen();
+        if (session && session.role === 'staff') { navigationHistory = ['view-field']; initFieldView(); navigateTo('view-field'); applyFieldCache(); }
         else if (session) { updateRangeMenuInfo(); }
     }
     </script>
@@ -6531,7 +6597,7 @@
     /* ==========================================================================
        Executive Pro v4 — ชั้นเสริมใหม่ (ส่วน A: แกนหลัก / ป๊อปอัพ / แถบสถานะ / ตรวจอัปเดต)
        ========================================================================== */
-    const V4 = window.V4 = { version: "7.0.0", sec: null };
+    const V4 = window.V4 = { version: "8.0.0", sec: null };
     const q = (sel, root) => (root || document).querySelector(sel);
     const esc = v => escapeHtml(v);
     const money = fmt, moneyS = n => (money2(n) > 0 ? '+' : '') + fmt(n), int0 = fmtQty;
@@ -6725,11 +6791,11 @@
 
     /* ----------------------------- แจ้งเตือนอัปเดต + บังคับรีเฟรช ----------------------------- */
     const WHATS_NEW = [
-        ['fa-shield-halved', 'ข้อมูลไม่หาย', 'บันทึกในเครื่องก่อนเสมอ แล้วส่งขึ้นคลาวด์ให้เอง แม้เน็ตหลุดหรือปิดแอป และใช้หลายเครื่องพร้อมกันได้โดยไม่ทับกัน'],
-        ['fa-clock-rotate-left', 'ประวัติการแก้ไขและเรียกคืน', 'ดูสิ่งที่เพิ่ม แก้ไข หรือลบจากเครื่องนี้ และเรียกคืนได้ พร้อมสำรองข้อมูลอัตโนมัติทุกวัน'],
-        ['fa-calculator', 'ยอดแม่นยำขึ้น', 'ยอดคงเหลือ ณ สิ้นช่วงที่เลือกถูกต้องแม้ช่วงนั้นไม่มีรายการ และรวมยอดขายราคาพิเศษครบ'],
-        ['fa-table-columns', 'หน้าตาใหม่ เมนูหาง่าย', 'คอมพิวเตอร์มีเมนูด้านซ้าย มือถือมีเมนูด้านล่าง หน้าแรกเห็นยอดและรายการล่าสุดทันที'],
-        ['fa-bolt', 'ตอบสนองทันที', 'กดบันทึกแล้วเห็นรายการทันที ไม่ต้องรอคลาวด์']
+        ['fa-table-columns', 'แยก 2 บัญชีชัดเจน', 'เมนูและหน้าแรกแยกบัญชีกองกลาง (สีน้ำเงิน) กับบัญชีสนามยิงปืน (สีเขียว) แต่ละบัญชีมีรายการและสรุปรายเดือนของตัวเอง'],
+        ['fa-chart-column', 'หน้าแรกเห็นภาพรวม', 'ยอดคงเหลือ รับ–จ่ายเดือนนี้ และกราฟ 6 เดือนล่าสุดของแต่ละบัญชี'],
+        ['fa-user-shield', 'เจ้าหน้าที่ไม่ต้องใส่รหัส', 'กดเข้าใช้งานแล้วบันทึกยอดขายได้เลย เห็นเฉพาะงานหน้าสนาม (เริ่มใช้เมื่อผู้ดูแลเปิดในระบบหลังบ้าน)'],
+        ['fa-image', 'ไอคอนและหน้าตาใหม่', 'ใช้ตราหนุมานเป็นไอคอนแอป ปรับสีและการจัดวางใหม่ทั้งระบบ'],
+        ['fa-rotate', 'อัปเดตเองอัตโนมัติ', 'มีเวอร์ชันใหม่เมื่อไร แอปรีเฟรชให้เอง โดยรอให้กรอกข้อมูลเสร็จก่อน']
     ];
     let updShown = false;
     function showForcedUpdate(newVer) {
@@ -6744,7 +6810,9 @@
             <p class="mt-2" style="font-size:10.5px">หากไม่ได้ผล ให้ปิดแอปแล้วเปิดใหม่อีกครั้ง</p>
         </div>`;
         el.classList.add('on');
-        q('#v4UpdGo', el).onclick = async () => {
+        const go = q('#v4UpdGo', el);
+        go.onclick = async () => {
+            go.disabled = true;
             q('#v4UpdGo', el).innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> กำลังอัปเดต...';
             try { if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.filter(k => !/^execpro-libs/.test(k)).map(k => caches.delete(k))); } } catch (e) { }
             try { if (navigator.serviceWorker) { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.unregister())); } } catch (e) { }
@@ -6752,11 +6820,17 @@
             const u = new URL(location.href); u.searchParams.set('_v', String(newVer || Date.now())); u.hash = '';
             location.replace(u.toString());
         };
+        // รีเฟรชให้เองครั้งเดียวต่อเวอร์ชัน (ถ้าเซิร์ฟเวอร์ยังส่งชุดเก่ามา จะไม่วนซ้ำ เหลือปุ่มให้กด)
+        const once = 'execpro_upd_' + newVer; let done = true; try { done = !!sessionStorage.getItem(once); sessionStorage.setItem(once, '1'); } catch (e) { }
+        if (done) return;
+        let n = 5; const tick = () => { if (go.disabled) return; if (n <= 0) return go.click(); go.innerHTML = `<i class="fas fa-rotate"></i> กำลังรีเฟรชใน ${n--} วินาที`; setTimeout(tick, 1000); }; tick();
     }
     // กำลังกรอกข้อมูล / มีหน้าต่างเปิดอยู่ / มีรายการกำลังส่ง — รอรอบถัดไป
+    // เจ้าหน้าที่กำลังกรอกยอดค้างอยู่: รอให้ส่งก่อนจึงรีเฟรช
+    const fieldDirty = () => !!session && session.role === 'staff' && (fieldState.sending || !!fieldState.id || Object.values(fieldState.q).some(v => toNum(v)) || !!document.getElementById('fIssue').value.trim());
     function busyEditing() {
         const seen = id => { const e = document.getElementById(id); return e && !e.classList.contains('hidden'); };
-        return seen('view-general-input') || seen('view-shooting-input') || !!document.querySelector('.v4-sheet-bg') || Store.status.saving || (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
+        return seen('view-general-input') || seen('view-shooting-input') || !!document.querySelector('.v4-sheet-bg') || Store.status.saving || fieldDirty() || (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
     }
     V4.checkUpdate = async function (manual) {
         if (!/^https?:/.test(location.protocol)) { if (manual) V4.popup({ type: 'info', title: 'ตรวจอัปเดตไม่ได้', msg: 'เปิดไฟล์จากเครื่องโดยตรง (file://) — ระบบตรวจอัปเดตทำงานเมื่อเปิดผ่านเว็บไซต์' }); return; }
@@ -7503,7 +7577,7 @@
 
     /* ---------- ค่าปัจจุบัน: คลาวด์ > แคชในเครื่อง > ค่าเริ่มต้น ---------- */
     function cfg() {
-        const cloud = (typeof appData !== 'undefined' && appData.rangeMeta && typeof appData.rangeMeta.payment === 'object') ? appData.rangeMeta.payment : null;
+        const cloud = fieldPay || ((typeof appData !== 'undefined' && appData.rangeMeta && typeof appData.rangeMeta.payment === 'object') ? appData.rangeMeta.payment : null);
         if (cloud) V4.lsS(KEY, cloud);
         return Object.assign({}, DEF, cloud || V4.lsJ(KEY, null) || {});
     }
@@ -9324,7 +9398,7 @@
         guide(true);
     };
     function guide(autoShare) {
-        const icon = '<img src="icons/apple-touch-icon.png" alt="" class="v5-ins-icon">';
+        const icon = '<img src="icons/icon-192.png?v=8" alt="" class="v5-ins-icon">';
         let steps, title, primary = '';
         if (isIOS) {
             title = isSafari ? 'เพิ่ม Executive Pro ลงหน้าจอโฮม' : 'เพิ่มลงหน้าจอโฮม (iPhone / iPad)';
@@ -9368,7 +9442,7 @@
         const card = document.getElementById('loginCard');
         if (card && !document.getElementById('v5InstallCard')) {
             const c = document.createElement('button'); c.type = 'button'; c.id = 'v5InstallCard'; c.dataset.install = '1'; c.className = 'v5-ins-card';
-            c.innerHTML = '<img src="icons/icon-192.png" alt=""><span><b>ติดตั้งแอปบนหน้าจอ</b><small>กดครั้งเดียว · ใช้ได้ทั้งมือถือ iPad และคอมพิวเตอร์</small></span><i class="fas fa-download"></i>';
+            c.innerHTML = '<img src="icons/icon-192.png?v=8" alt=""><span><b>ติดตั้งแอปบนหน้าจอ</b><small>กดครั้งเดียว · ใช้ได้ทั้งมือถือ iPad และคอมพิวเตอร์</small></span><i class="fas fa-download"></i>';
             c.onclick = () => V5.install();
             card.appendChild(c);
         }
@@ -9628,8 +9702,9 @@
     const ic = n => `<svg class="x-i" aria-hidden="true"><use href="#x-${n}"/></svg>`;
     const M = {
         home: { t: 'หน้าแรก', ic: 'house', go: () => goHome(), pg: ['view-home'] },
-        general: { t: 'บัญชีกองกลาง', ic: 'landmark', go: () => showGeneralSummary(), pg: ['view-general-summary', 'view-general-input'] },
-        ledger: { t: 'รายการรายวัน', ic: 'crosshair', go: () => showRangeLedger(), pg: ['view-range-ledger', 'view-range-menu'] },
+        general: { t: 'รายการรับ–จ่าย', ic: 'list', go: () => { setGeneralViewMode('detail'); showGeneralSummary(); }, pg: ['view-general-summary', 'view-general-input'], ok: () => page() !== 'view-general-summary' || generalViewMode !== 'summary' },
+        gsum: { t: 'สรุปรายเดือน', ic: 'chart-column', go: () => { setGeneralViewMode('summary'); showGeneralSummary(); }, pg: ['view-general-summary'], ok: () => generalViewMode === 'summary' },
+        ledger: { t: 'รายการรายวัน', ic: 'list', go: () => showRangeLedger(), pg: ['view-range-ledger', 'view-range-menu'] },
         month: { t: 'สรุปรายเดือน', ic: 'chart-column', go: () => showShootingRange(), pg: ['view-shooting-app', 'view-shooting-input'] },
         exp: { t: 'ส่งออกรายงาน', ic: 'file-down', go: () => V4.openExport('all') },
         imp: { t: 'นำเข้าจาก Excel', ic: 'file-up', go: () => V5.openImport('general') },
@@ -9644,14 +9719,14 @@
         sent: { t: 'ยอดที่ส่งแล้ว', ic: 'clipboard-check', go: () => V5.openOrderReview() },
         qr: { t: 'QR รับเงิน', ic: 'qr-code', go: () => V4.openPay() },
         addG: { t: 'บัญชีกองกลาง', s: 'รายรับหรือรายจ่าย', ic: 'landmark', go: () => showGeneralInput() },
-        addL: { t: 'สนามยิงปืน รายวัน', s: 'ยอดขายหรือรายจ่ายของวัน', ic: 'crosshair', go: () => { showRangeLedger(); openLedgerEdit(null); } },
-        addM: { t: 'สนามยิงปืน รายเดือน', s: 'ยอดยกมา รายรับพิเศษ หรือรายจ่าย', ic: 'chart-column', go: () => showShootingInput() },
+        addL: { t: 'บัญชีสนามยิงปืน — รายวัน', s: 'ยอดขายหรือรายจ่ายของวัน', ic: 'crosshair', go: () => { showRangeLedger(); openLedgerEdit(null); } },
+        addM: { t: 'บัญชีสนามยิงปืน — รายเดือน', s: 'ยอดยกมา รายรับพิเศษ หรือรายจ่าย', ic: 'chart-column', go: () => showShootingInput() },
         theme: { t: 'โหมดมืด / สว่าง', ic: 'moon', go: () => toggleDarkMode() },
         out: { t: 'ออกจากระบบ', ic: 'log-out', go: () => logoutNow(), cls: 'out' }
     };
-    const MENU = { admin: [['ภาพรวม', ['home']], ['บัญชี', ['general']], ['สนามยิงปืน', ['ledger', 'month']], ['รายงาน', ['exp', 'imp', 'check']], ['ระบบ', ['hist', 'vault', 'restore', 'pin', 'pay', 'install']]], staff: [['เมนู', ['sale', 'sent', 'qr', 'install']]] };
-    const BAR = { admin: [['home', 'หน้าแรก'], ['general', 'กองกลาง'], ['+', 'เพิ่ม'], ['ledger', 'สนาม'], ['more', 'เมนู']], staff: [['sale', 'ขาย'], ['sent', 'ยอดที่ส่ง'], ['qr', 'QR รับเงิน'], ['more', 'เมนู']] };
-    const TITLE = { 'view-home': 'ภาพรวมการเงิน', 'view-general-summary': 'บัญชีกองกลาง', 'view-general-input': 'บันทึกบัญชีกองกลาง', 'view-range-menu': 'สนามยิงปืน', 'view-shooting-app': 'สนามยิงปืน', 'view-shooting-input': 'บันทึกสรุปรายเดือน', 'view-range-ledger': 'สนามยิงปืน', 'view-field': 'ขายหน้าสนาม' };
+    const MENU = { admin: [['ภาพรวม', ['home']], ['บัญชีกองกลาง', ['general', 'gsum'], 'gen', 'landmark'], ['บัญชีสนามยิงปืน', ['ledger', 'month'], 'rng', 'crosshair'], ['รายงาน', ['exp', 'imp', 'check']], ['ระบบ', ['hist', 'vault', 'restore', 'pin', 'pay', 'install']]], staff: [['เมนู', ['sale', 'sent', 'qr', 'install']]] };
+    const BAR = { admin: [['home', 'หน้าแรก'], ['general', 'กองกลาง'], ['+', 'เพิ่ม'], ['ledger', 'สนามยิงปืน'], ['more', 'เมนู']], staff: [['sale', 'ขาย'], ['sent', 'ยอดที่ส่ง'], ['qr', 'QR รับเงิน'], ['more', 'เมนู']] };
+    const TITLE = { 'view-home': 'ภาพรวมการเงิน', 'view-general-summary': 'บัญชีกองกลาง', 'view-general-input': 'บันทึกบัญชีกองกลาง', 'view-range-menu': 'บัญชีสนามยิงปืน', 'view-shooting-app': 'บัญชีสนามยิงปืน', 'view-shooting-input': 'บันทึกบัญชีสนามยิงปืน', 'view-range-ledger': 'บัญชีสนามยิงปืน', 'view-field': 'ขายหน้าสนาม' };
     const SUB = { 'view-general-summary': 'รายรับ–รายจ่าย แยกเงินสดและโอนบัญชี', 'view-general-input': 'เพิ่มหรือแก้ไขรายการ แนบสลิปได้', 'view-shooting-app': 'ยอดขาย รายรับ และรายจ่ายของแต่ละเดือน', 'view-shooting-input': 'ยอดขายรายเดือน ยอดยกมา และรายจ่าย', 'view-range-ledger': 'ยอดขาย เงินในบัญชี เงินที่สนาม และกระสุนคงเหลือ' };
     const isInput = p => /-input$/.test(p);
     let min = !!V4.lsJ(KEY, false), nav, bar, sheetK = '', from = null;
@@ -9659,29 +9734,32 @@
     const wide = window.matchMedia('(min-width: 1200px)');
     const run = k => { closeSheet(); const m = M[k]; if (m) m.go(); };
     const pend = () => (typeof pendingOrders !== 'undefined' ? pendingOrders.length : 0);
-    const on = k => (M[k].pg || []).includes(page());
+    const on = k => (M[k].pg || []).includes(page()) && (!M[k].ok || M[k].ok());
+    // กลุ่มบัญชีของหน้านี้: gen = กองกลาง, rng = สนามยิงปืน (ใช้กำหนดสี)
+    const PAIR = { gen: ['general', 'gsum'], rng: ['ledger', 'month'] }, acct = () => page().startsWith('view-general') ? 'gen' : /^view-(range|shooting)/.test(page()) ? 'rng' : '', onBar = k => on(k) || (acct() && PAIR[acct()][0] === k);
+    const logo = '<img src="icons/icon-192.png?v=8" alt="">';
 
     function paintNav() {
-        const r = role(); document.body.classList.toggle('sh', !!r); document.body.classList.toggle('sh-min', !!r && (min || !wide.matches)); document.body.classList.toggle('xt-sub', isInput(page()));
+        const r = role(); document.body.classList.toggle('sh', !!r); document.body.classList.toggle('sh-min', !!r && (min || !wide.matches)); document.body.classList.toggle('xt-sub', isInput(page())); document.body.dataset.acct = r ? acct() : '';
         if (!r) { nav.innerHTML = bar.innerHTML = ''; closeSheet(); return; }
         const small = min || !wide.matches, n = pend();
-        nav.innerHTML = `<button type="button" class="xn-brand" data-k="${r === 'admin' ? 'home' : 'sale'}" aria-label="Executive Pro ไปหน้าแรก"><span class="x-logo"><i class="fas fa-crown"></i></span><span><b>EXECUTIVE PRO</b><small>ระบบบัญชีและสนามยิงปืน</small></span></button>
-            <div class="xn-scroll">${MENU[r].map(([t, ks]) => `<h3>${t}</h3>` + ks.filter(k => !(M[k].hide && M[k].hide())).map(k => `<button type="button" class="xn-a${on(k) ? ' on' : ''}" data-k="${k}" data-t="${M[k].t}"${on(k) ? ' aria-current="page"' : ''}${small ? ` aria-label="${M[k].t}"` : ''}>${ic(M[k].ic)}<span>${M[k].t}</span>${k === 'sale' && n ? `<em class="xn-n">${n}</em>` : ''}</button>`).join('')).join('')}</div>
+        nav.innerHTML = `<button type="button" class="xn-brand" data-k="${r === 'admin' ? 'home' : 'sale'}" aria-label="Executive Pro ไปหน้าแรก"><span class="x-logo">${logo}</span><span><b>EXECUTIVE PRO</b><small>ระบบบัญชี หนุมาน</small></span></button>
+            <div class="xn-scroll">${MENU[r].map(([t, ks, c, i]) => `<section${c ? ` class="ac ${c}"` : ''} aria-label="${t}"><h3>${i ? `<i class="d">${ic(i)}</i>` : ''}${t}</h3>` + ks.filter(k => !(M[k].hide && M[k].hide())).map(k => `<button type="button" class="xn-a${on(k) ? ' on' : ''}" data-k="${k}" data-t="${c ? t + ' · ' : ''}${M[k].t}"${on(k) ? ' aria-current="page"' : ''}${small ? ` aria-label="${c ? t + ' ' : ''}${M[k].t}"` : ''}>${ic(M[k].ic)}<span>${M[k].t}</span>${k === 'sale' && n ? `<em class="xn-n">${n}</em>` : ''}</button>`).join('') + '</section>').join('')}</div>
             <div class="xn-foot">${wide.matches ? `<button type="button" data-min aria-label="${min ? 'ขยายเมนู' : 'ย่อเมนู'}">${ic(min ? 'panel-left-open' : 'panel-left-close')}<span>ย่อเมนู</span></button>` : ''}<button type="button" id="xVer" data-ver title="ตรวจสอบการอัปเดต">v${esc(V4.version)}</button></div>`;
-        const known = BAR[r].some(([k]) => M[k] && (on(k) || (k === 'ledger' && on('month'))));
+        const known = BAR[r].some(([k]) => M[k] && onBar(k));
         bar.innerHTML = BAR[r].map(([k, t]) => {
-            const a = sheetK === 'more' ? k === 'more' : k === 'more' ? !known : k === '+' ? false : on(k) || (k === 'ledger' && on('month'));
-            return `<button type="button" class="${k === '+' ? 'add' : ''}${a ? ' on' : ''}" data-b="${k}"${a && k !== 'more' ? ' aria-current="page"' : ''}${k === '+' || k === 'more' ? ' aria-haspopup="dialog"' : ''}>${k === '+' ? `<span class="c">${ic('plus')}</span>` : ic(k === 'more' ? 'menu' : M[k].ic)}<span>${t}</span>${k === 'sale' && n ? `<em class="xn-n">${n}</em>` : ''}</button>`;
+            const a = sheetK === 'more' ? k === 'more' : k === 'more' ? !known : k === '+' ? false : onBar(k);
+            return `<button type="button" class="${k === '+' ? 'add' : ''}${a ? ' on' : ''}" data-b="${k}"${a && k !== 'more' ? ' aria-current="page"' : ''}${k === '+' || k === 'more' ? ' aria-haspopup="dialog"' : ''}>${k === '+' ? `<span class="c">${ic('plus')}</span>` : ic(k === 'more' ? 'menu' : { general: 'landmark', ledger: 'crosshair' }[k] || M[k].ic)}<span>${t}</span>${k === 'sale' && n ? `<em class="xn-n">${n}</em>` : ''}</button>`;
         }).join('');
         el('xtTitle').textContent = r === 'staff' && page() === 'view-home' ? 'ขายหน้าสนาม' : TITLE[page()] || 'Executive Pro';
         el('xtWho').innerHTML = `<i class="fas ${r === 'admin' ? 'fa-user-tie' : 'fa-user-shield'}"></i><span>${r === 'admin' ? 'ผู้ดูแลระบบ' : 'เจ้าหน้าที่สนาม'}</span>`;
     }
     function paintHead() {
         const box = el('lxPageHead'), p = page(); if (!box || !TITLE[p] || p === 'view-home' || p === 'view-field' || !session) return;
-        const tabs = p === 'view-range-ledger' || p === 'view-shooting-app';
+        const tabs = !isInput(p) && PAIR[acct()];
         box.className = 'lx-pagehead' + (tabs ? ' tabs' : '');
-        box.innerHTML = `<div class="xh-t">${isInput(p) ? '<button type="button" class="xh-b no-print" onclick="goBack()" aria-label="ย้อนกลับ"><i class="fas fa-arrow-left"></i></button>' : ''}<div><h2>${esc(TITLE[p])}</h2><p>${esc(SUB[p] || '')}</p></div></div>
-            ${tabs ? `<div class="xh-tabs no-print" role="group" aria-label="มุมมองสนามยิงปืน">${['ledger', 'month'].map(k => `<button type="button" data-k="${k}" class="${on(k) ? 'on' : ''}" aria-pressed="${on(k)}">${M[k].t}</button>`).join('')}</div>` : ''}`;
+        box.innerHTML = `<div class="xh-t">${isInput(p) ? '<button type="button" class="xh-b no-print" onclick="goBack()" aria-label="ย้อนกลับ"><i class="fas fa-arrow-left"></i></button>' : `<span class="xh-ic no-print">${ic(acct() === 'gen' ? 'landmark' : 'crosshair')}</span>`}<div><h2>${esc(TITLE[p])}</h2><p>${esc(SUB[p] || '')}</p></div></div>
+            ${tabs ? `<div class="xh-tabs no-print" role="group" aria-label="มุมมองบัญชี">${tabs.map(k => `<button type="button" data-k="${k}" class="${on(k) ? 'on' : ''}" aria-pressed="${on(k)}">${M[k].t}</button>`).join('')}</div>` : ''}`;
     }
 
     /* ---------- แผ่นเมนูมือถือ ---------- */
@@ -9689,9 +9767,9 @@
     function openSheet(k) {
         const was = sheetK; closeSheet(); if (was === k) return;
         const add = k === '+', s = document.createElement('div'); s.id = 'xSheet'; s.className = 'no-print';
-        const groups = MENU[role()].filter(([t]) => t === 'รายงาน' || t === 'ระบบ');
+        const groups = MENU[role()].filter(([t]) => t !== 'ภาพรวม' && t !== 'เมนู');
         s.innerHTML = `<div class="xs-in" role="dialog" aria-modal="true" aria-label="${add ? 'เพิ่มรายการ' : 'เมนู'}"><div class="xs-h"><span>${add ? 'เพิ่มรายการ' : 'เมนู'}</span><button type="button" data-x aria-label="ปิด">${ic('x')}</button></div>
-            ${add ? `<div class="xs-add">${['addG', 'addL', 'addM'].map(row).join('')}</div>` : groups.map(([t, ks]) => `<h4>${t}</h4><div class="xs-g">${ks.map(row).join('')}</div>`).join('') + `<h4>บัญชีผู้ใช้</h4><div class="xs-g">${(role() === 'staff' ? ['install'] : []).concat('theme', 'out').map(row).join('')}</div><p class="xs-ver">Executive Pro v${esc(V4.version)}</p>`}</div>`;
+            ${add ? `<div class="xs-add">${['addG', 'addL', 'addM'].map(row).join('')}</div>` : groups.map(([t, ks, c, i]) => `<h4${c ? ` class="ac ${c}"` : ''}>${i ? `<i class="d">${ic(i)}</i>` : ''}${t}</h4><div class="xs-g">${ks.map(row).join('')}</div>`).join('') + `<h4>บัญชีผู้ใช้</h4><div class="xs-g">${(role() === 'staff' ? ['install'] : []).concat('theme', 'out').map(row).join('')}</div><p class="xs-ver">Executive Pro v${esc(V4.version)}</p>`}</div>`;
         s.onclick = e => { if (e.target === s || e.target.closest('[data-x]')) closeSheet(); };
         from = document.activeElement; sheetK = k; document.body.appendChild(s); document.body.classList.add('xs-lock'); document.querySelector('main').inert = true; paintNav();
         const f = s.querySelector('.xs-a'); if (f) f.focus({ preventScroll: true });
@@ -9703,6 +9781,13 @@
 
     /* ---------- หน้าแรก: เดือนนี้ + รายการล่าสุด ---------- */
     const total = l => money2(l.reduce((s, v) => money2(s + v), 0));
+    const nice = v => { if (!(v > 0)) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); return [1, 2, 4, 6, 10].map(k => k * p).find(k => k >= v); };
+    // 6 เดือนล่าสุดที่มีรายการ ใช้การรวมยอดรายเดือนชุดเดียวกับหน้าบัญชี
+    function paintChart(id, groups) {
+        const g = groups.slice(-6), box = el(id); if (!g.length) { box.innerHTML = '<p class="hm-none">ยังไม่มีรายการ</p>'; return; }
+        const top = nice(Math.max(...g.map(x => Math.max(x.inV, x.outV)))), h = v => v > 0 ? `max(${(v / top * 100).toFixed(2)}%, 3px)` : '0';
+        box.innerHTML = `<div class="hc-plot">${[1, .5, 0].map(k => `<span class="hc-g" style="bottom:${k * 100}%"><em>${fmtCompact(top * k).replace(/^\+|\.0(?=K|M)/g, '')}</em></span>`).join('')}<div class="hc-cols">${g.map((x, i) => `<button type="button" class="hc-c${i === g.length - 1 ? ' last' : ''}" aria-label="${esc(`${x.label} รับ ${fmt(x.inV)} จ่าย ${fmt(x.outV)}`)}"><i class="in" style="height:${h(x.inV)}"></i><i class="out" style="height:${h(x.outV)}"></i><span class="hc-tip"><b>${esc(x.label)}</b><span><i class="in"></i>รับ<em>${fmt(x.inV)}</em></span><span><i class="out"></i>จ่าย<em>${fmt(x.outV)}</em></span><span class="n">สุทธิ<em>${fmtSigned(money2(x.inV - x.outV))}</em></span></span></button>`).join('')}</div></div><div class="hc-x">${g.map(x => `<span>${esc(x.short)}</span>`).join('')}</div>`;
+    }
     function paintHome() {
         if (role() !== 'admin' || page() !== 'view-home' || !el('hmGenMon')) return;
         const d = new Date(), ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, cell = (l, v, c) => `<div><span>${l}</span><b class="${c || ''}">${v}</b></div>`;
@@ -9711,6 +9796,8 @@
         el('hmGenMon').innerHTML = cell('รับเดือนนี้', fmt(gi), gi ? 'in' : '') + cell('จ่ายเดือนนี้', fmt(go), go ? 'out' : '') + cell('รายการ', gm.length.toLocaleString());
         const L = Array.isArray(appData.rangeLedger) ? buildLedgerRows() : [], lm = L.filter(r => String(r.entry.date || '').startsWith(ym));
         el('hmShMon').innerHTML = cell('กระสุนเดือนนี้', fmtQty(total(lm.map(r => r.v.bTr + r.v.bCash))) + ' กล่อง') + cell('เป้าเดือนนี้', fmtQty(total(lm.map(r => r.v.tTr + r.v.tCash))) + ' ใบ') + cell('รายการ', lm.length.toLocaleString());
+        paintChart('hmGenChart', groupGeneralByMonth(enrichGeneral().filter(r => r.monthNum)).filter(x => x.short !== '-'));
+        paintChart('hmShChart', groupShootingByMonth(enrichShooting().filter(r => r.month !== 'ยกยอดมา')));
         const line = (id, t, s, v, k) => `<button type="button" class="hm-row" data-${k}="${esc(id)}"><span><b>${esc(t)}</b><small>${esc(s)}</small></span><span class="a ${v > 0 ? 'in' : v < 0 ? 'out' : ''}">${v ? fmtSigned(v) : fmt(0)}</span></button>`, none = '<p class="hm-none">ยังไม่มีรายการ</p>';
         const gl = G.slice().sort((a, b) => a.d === b.d ? String(b.r.id).localeCompare(String(a.r.id), undefined, { numeric: true }) : a.d < b.d ? 1 : -1).slice(0, 5);
         el('hmGenLast').innerHTML = gl.map(x => line(x.r.id, x.r.desc || '(ไม่มีรายละเอียด)', [formatDateThaiShort(x.r.date), x.r.note].filter(Boolean).join(' · '), money2(x.i - x.o), 'g')).join('') || none;
@@ -9719,9 +9806,11 @@
 
     function init() {
         nav = el('xNav'); bar = el('xBar'); const sb = el('v4StatusBar'); if (sb) el('xtSync').appendChild(sb);
-        const cards = document.querySelectorAll('.hm-card'), after = (c, id) => c.querySelector('.hm-bal').insertAdjacentHTML('afterend', `<div class="hm-mon" id="${id}"></div>`);
+        const cards = document.querySelectorAll('.hm-card'), after = (c, id) => c.querySelector('.hc-top').insertAdjacentHTML('afterend', `<div class="hm-mon" id="${id}"></div>`);
         after(cards[0], 'hmGenMon'); after(cards[1], 'hmShMon');
-        cards[0].parentElement.insertAdjacentHTML('afterend', `<div class="hm-grid"><section class="hm-list"><header><h3>กองกลาง ล่าสุด</h3><button type="button" data-k="general">ดูทั้งหมด</button></header><div id="hmGenLast"></div></section><section class="hm-list"><header><h3>สนามยิงปืน ล่าสุด</h3><button type="button" data-k="ledger">ดูทั้งหมด</button></header><div id="hmShLast"></div></section></div>`);
+        const chart = (t, c, id) => `<section class="hm-list hm-chart ${c}"><header><h3>${t} <small>รับ–จ่าย รายเดือน</small></h3><div class="hc-lg"><span><i class="in"></i>รับ</span><span><i class="out"></i>จ่าย</span></div></header><div id="${id}"></div></section>`;
+        const old = el('genModeDetailBtn'); if (old) old.parentElement.style.display = 'none';   // ย้ายไปเป็นแท็บบนหัวหน้า
+        cards[0].parentElement.insertAdjacentHTML('afterend', `<div class="hm-grid">${chart('บัญชีกองกลาง', 'gen', 'hmGenChart')}${chart('บัญชีสนามยิงปืน', 'rng', 'hmShChart')}</div><div class="hm-grid"><section class="hm-list gen"><header><h3>บัญชีกองกลาง <small>รายการล่าสุด</small></h3><button type="button" data-k="general">ดูทั้งหมด</button></header><div id="hmGenLast"></div></section><section class="hm-list rng"><header><h3>บัญชีสนามยิงปืน <small>รายการล่าสุด</small></h3><button type="button" data-k="ledger">ดูทั้งหมด</button></header><div id="hmShLast"></div></section></div>`);
         document.addEventListener('click', e => {
             const t = e.target.closest('[data-k],[data-b],[data-min],[data-ver],.hm-row[data-g],.hm-row[data-l]'); if (!t || !(nav.contains(t) || bar.contains(t) || t.closest('#xSheet,#lxPageHead,#view-home'))) return;
             if (t.dataset.b !== undefined) return t.dataset.b === '+' || t.dataset.b === 'more' ? openSheet(t.dataset.b) : run(t.dataset.b);
@@ -9733,7 +9822,7 @@
         });
         document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheet(); find(false); } });
         const wrap = (n, f) => { const o = window[n]; window[n] = function () { const r = o.apply(this, arguments); try { f(); } catch (e) { console.warn('v7', n, e); } return r; }; };
-        wrap('navigateTo', () => { closeSheet(); find(false); paintNav(); paintHead(); if (page() === 'view-home') paintHome(); }); wrap('applyRole', () => { paintNav(); paintHead(); }); wrap('updateHomeSummaryCards', paintHome);
+        wrap('navigateTo', () => { closeSheet(); find(false); paintNav(); paintHead(); if (page() === 'view-home') paintHome(); }); wrap('applyRole', () => { paintNav(); paintHead(); }); wrap('updateHomeSummaryCards', paintHome); wrap('setGeneralViewMode', () => { if (acct() === 'gen') { paintNav(); paintHead(); } });
         const pb = V4.paintBar; let last = -1; if (pb) V4.paintBar = function () { const r = pb.apply(this, arguments); if (pend() !== last) { last = pend(); paintNav(); } return r; };
         const re = () => { closeSheet(); paintNav(); setTimeout(() => V5.zoomRefresh(), 30); }; wide.addEventListener ? wide.addEventListener('change', re) : wide.addListener(re);
         paintNav(); paintHead(); paintHome();
