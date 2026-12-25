@@ -1,19 +1,19 @@
 {
-  "name": "Executive Pro — บัญชีกองกลางและสนามยิงปืน",
+  "name": "Executive Pro — บัญชีกองกลางและบัญชีสนามยิงปืน",
   "short_name": "Executive Pro",
-  "description": "ระบบบริหารจัดการบัญชีกองกลางและสนามยิงปืน",
+  "description": "ระบบบริหารจัดการบัญชีกองกลางและบัญชีสนามยิงปืน",
   "id": "./index.html",
   "start_url": "./index.html?source=app",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0b1222",
-  "theme_color": "#0b1222",
+  "background_color": "#12305f",
+  "theme_color": "#12305f",
   "lang": "th",
   "categories": ["finance", "business", "productivity"],
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icons/icon-192.png?v=8", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png?v=8", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png?v=8", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
