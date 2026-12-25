@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ระบบบริหารจัดการบัญชีกองกลางและสนามยิงปืน | Executive Pro</title>
-    <meta name="app-version" content="6.0.0">
+    <meta name="app-version" content="7.0.0">
     <meta name="theme-color" content="#0b1222">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,7 +16,7 @@
     <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
-    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         body { font-family: 'Prompt', sans-serif; transition: background-color 0.3s ease, color 0.3s ease; -webkit-tap-highlight-color: transparent; }
@@ -1556,7 +1556,7 @@
         }
         /* ---------- มุมมองรายการ (มือถือ) ---------- */
         .ml-seg, .ml-list { display: none; }
-        @media (max-width: 640px) {
+        @media (max-width: 1023px) {
             .ml-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; margin: 0 0 .6rem; border-radius: 9px; background: var(--c-soft); border: 1px solid var(--c-line); }
             #view-range-ledger .ml-seg { margin: .7rem 1rem .6rem; }
             .ml-seg button { height: 36px; border-radius: 7px; font-size: 13px; font-weight: 500; color: var(--c-sub); } .ml-seg button.on { background: var(--c-card); color: var(--c-ink); font-weight: 600; border: 1px solid var(--c-line); }
@@ -1571,38 +1571,160 @@
         }
         @media print { #view-home .hm-tools { display: none; } table.xt thead th, table.ledger-table thead th { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
     </style>
+    <style id="v7css">
+        /* =====================================================================
+           Executive Pro v7 — โครงหน้าใหม่: เมนูซ้าย (คอม/แท็บเล็ต) + แถบล่าง (มือถือ)
+           กรมท่า + เส้นทองบาง พื้นอ่อน การ์ดขาว ตัวอักษร IBM Plex Sans Thai
+           ===================================================================== */
+        :root { --c-navy: #0f1b33; --c-ink: #17233b; --c-sub: #56627a; --c-line: #e1e6ee; --c-bg: #f3f5f9; --c-card: #fff; --c-soft: #f6f8fb; --c-pri: #17305f; --c-pri-h: #0f2247; --c-gold: #e3b95b; --c-link: #2f5fb3; --c-in: #1a7f55; --c-out: #b42338; --c-r: 14px;
+            --c-sh: 0 1px 2px rgba(10,17,40,.04), 0 14px 32px -24px rgba(10,17,40,.35); --nav-w: 0px; --tb-h: 60px; --lx-line: #e1e6ee; --xt-line: #e8ecf2; --xt-zebra: #fafbfd; --xt-hover: #f1f5fc; }
+        .dark { --c-navy: #0b1326; --c-ink: #edf1f8; --c-sub: #9fadc6; --c-line: #25324c; --c-bg: #0c1322; --c-card: #131d32; --c-soft: #18243d; --c-pri: #34559b; --c-pri-h: #3f64b3; --c-link: #9dbaf0; --c-in: #4ccb92; --c-out: #f58a9a; --lx-line: #25324c; --xt-line: #202c45; --xt-zebra: #16213a; --xt-hover: #1c2a47; --c-sh: none; }
+        body, button, input, select, textarea { font-family: 'IBM Plex Sans Thai', 'Prompt', 'Sarabun', sans-serif; }
+        body { padding-bottom: 0; color: var(--c-ink); } b, strong { font-weight: 600; }
+        .x-i { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+        .font-black, .font-extrabold { font-weight: 700; }
+
+        /* ---------- เมนูซ้าย ---------- */
+        #xNav, #xBar { display: none; }
+        #xNav { position: fixed; left: 0; top: 0; bottom: 0; z-index: 44; width: var(--nav-w); flex-direction: column; color: #d5dce9; background: radial-gradient(420px 220px at 110% -4%, rgba(197,160,89,.18), transparent 68%), radial-gradient(360px 300px at -30% 104%, rgba(39,70,128,.42), transparent 70%), linear-gradient(170deg, #0a1229 0%, #0f1b33 52%, #14264a 100%); }
+        #xNav::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 1px; background: linear-gradient(180deg, rgba(243,217,139,.8), rgba(197,160,89,.35) 30%, rgba(197,160,89,.12) 70%, rgba(197,160,89,.45)); pointer-events: none; }
+        .xn-brand { position: relative; display: flex; align-items: center; gap: 12px; height: 68px; padding: 0 18px; flex: none; text-align: left; } .xn-brand::after { content: ''; position: absolute; left: 16px; right: 16px; bottom: 0; height: 1px; background: linear-gradient(90deg, rgba(197,160,89,.7), rgba(197,160,89,0)); }
+        .x-logo { width: 38px; height: 38px; flex: none; display: grid; place-items: center; border-radius: 11px; font-size: 15px; color: #10203f; background: linear-gradient(180deg, #f8e7b4, #e3b95b 60%, #c5a059); }
+        .xn-brand b { display: block; font-size: 15.5px; font-weight: 700; letter-spacing: .04em; line-height: 1.25; color: #f3d98b; white-space: nowrap; } .xn-brand small { display: block; font-size: 12px; color: #a9b5cb; white-space: nowrap; }
+        .xn-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 12px 14px; scrollbar-width: thin; scrollbar-color: #33415f transparent; }
+        .xn-scroll h3 { padding: 14px 12px 4px; font-size: 12px; font-weight: 500; line-height: 1.5; color: #8d9ab4; } .xn-scroll h3:first-child { padding-top: 6px; }
+        .xn-a { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 42px; padding: 7px 12px; border-radius: 9px; font-size: 14.5px; font-weight: 500; line-height: 1.3; text-align: left; color: #d5dce9; transition: background-color .15s, color .15s; }
+        .xn-a:hover { background: rgba(197,160,89,.14); color: #f8e7b4; }
+        .xn-a.on { background: linear-gradient(180deg, rgba(212,175,96,.28), rgba(197,160,89,.13)); color: #fff6dc; font-weight: 600; box-shadow: inset 3px 0 0 var(--c-gold); } .xn-a.on .x-i { color: var(--c-gold); }
+        .xn-n { margin-left: auto; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; font: 700 12px/22px inherit; font-style: normal; font-size: 12px; line-height: 22px; text-align: center; color: #10203f; background: var(--c-gold); }
+        .xn-foot { flex: none; display: flex; align-items: center; border-top: 1px solid #26334f; font-size: 13px; color: #a9b5cb; } .xn-foot button { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 18px; } .xn-foot button:hover { color: #fff; } .xn-foot #xVer { margin-left: auto; font-size: 12px; }
+        #xNav :focus-visible { outline: 2px solid var(--c-gold); outline-offset: -2px; }
+        body.sh-min .xn-brand { justify-content: center; padding: 0; } body.sh-min .xn-brand span:last-child, body.sh-min .xn-a > span, body.sh-min .xn-foot span, body.sh-min #xVer { display: none; }
+        body.sh-min .xn-scroll h3 { height: 1px; margin: 8px 8px; padding: 0; overflow: hidden; color: transparent; background: #26334f; } body.sh-min .xn-scroll h3:first-child { display: none; }
+        body.sh-min .xn-a, body.sh-min .xn-foot button { justify-content: center; padding: 8px 0; width: 100%; } body.sh-min .xn-n { position: absolute; top: 2px; right: 4px; min-width: 18px; height: 18px; line-height: 18px; padding: 0 4px; }
+        @media (hover: hover) { body.sh-min .xn-a:hover::after, body.sh-min .xn-a:focus-visible::after { content: attr(data-t); position: fixed; left: 78px; z-index: 60; padding: 6px 12px; border-radius: 8px; border: 1px solid #33415f; background: #0f1b33; color: #fff; font-size: 13.5px; font-weight: 500; white-space: nowrap; pointer-events: none; } }
+        @media (min-width: 768px) { body.sh { padding-left: var(--nav-w); --nav-w: 240px; } body.sh.sh-min { --nav-w: 72px; } body.sh #xNav { display: flex; } }
+
+        /* ---------- แถบบน ---------- */
+        nav.glass-nav { display: none; position: sticky; top: 0; z-index: 42 !important; background: var(--c-card) !important; color: var(--c-ink); border-bottom: 1px solid var(--c-line) !important; box-shadow: 0 10px 24px -24px rgba(5,9,20,.6) !important; } body.sh nav.glass-nav { display: block; }
+        nav.glass-nav > .xt-row { display: flex; align-items: center; gap: 12px; height: var(--tb-h); max-width: 1360px; margin: 0 auto; padding: 0 24px; }
+        nav.glass-nav .xt-row button { border: 0; height: 40px; border-radius: 10px !important; color: var(--c-ink) !important; background: transparent !important; } nav.glass-nav .xt-row button:hover { background: var(--c-soft) !important; }
+        nav.glass-nav .xb { width: 40px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; } .xt-acts { display: flex; align-items: center; gap: 4px; margin-left: auto; flex: none; }
+        .xt-crest, #xtTitle { display: none; } .xt-mid { order: 2; min-width: 0; margin-left: auto; } .xt-mid + .xt-acts { order: 3; margin-left: 0; }
+        .xt-row .hm-search { flex: 1 1 auto; max-width: 460px; min-width: 0; } .xt-row .hm-search input { height: 40px; font-size: 14px; border-radius: 10px; background: var(--c-soft); padding-left: 38px; } .xt-row .hm-search input:focus { outline: none; border-color: var(--c-link); box-shadow: 0 0 0 1px var(--c-link); background: var(--c-card); }
+        .xt-row .hm-search > i { top: 13px; left: 14px; } .hm-results { box-shadow: 0 18px 40px -18px rgba(15,27,51,.45); border-radius: 12px; }
+        .xt-who { display: flex; align-items: center; gap: 9px; padding: 0 10px 0 4px; font-size: 13px; font-weight: 500; white-space: nowrap; } .xt-who i { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; font-size: 13px; color: var(--c-pri); background: var(--c-soft); border: 1px solid var(--c-line); } .dark .xt-who i { color: #9dbaf0; }
+        .xt-find, .xt-fx { display: none !important; } #logoutNavBtn.need-login { font-weight: 500; font-size: 13px; padding: 0 12px; }
+        #v4StatusBar { position: static; height: auto; padding: 0 !important; gap: 0; background: none !important; border: 0; box-shadow: none; color: var(--c-sub); font-size: 13px; } #v4StatusBar .grp + .grp { display: none; } #v4StatusBar .grp { gap: 10px; } #v4StatusBar .dot.ok { background: #2a9d6a; } #v4StatusBar #v4sSyncTxt { max-width: 340px; }
+        #v4sPend { padding: 2px 9px; border-radius: 7px; color: #7a5a14; background: #fcf5e4; } .dark #v4sPend { color: #f3d98b; background: #3a3018; }
+        body.sh > main { max-width: 1360px; padding: 20px 24px 40px !important; } body:not(.sh) > #v4StatusBar { display: none; }
+
+        /* ---------- แถบล่าง + แผ่นเมนู (มือถือ) ---------- */
+        #xSheet { position: fixed; inset: 0; z-index: 43; display: flex; align-items: flex-end; background: rgba(15,27,51,.5); }
+        .xs-in { width: 100%; max-height: 82vh; overflow-y: auto; padding: 8px 12px calc(80px + env(safe-area-inset-bottom)); border-radius: 20px 20px 0 0; background: var(--c-card); box-shadow: inset 0 2px 0 rgba(197,160,89,.75); animation: xsUp .2s ease-out; } @keyframes xsUp { from { transform: translateY(28px); opacity: 0; } }
+        .xs-h { display: flex; align-items: center; justify-content: space-between; padding: 6px 4px 2px 10px; font-size: 18px; font-weight: 600; color: var(--c-ink); } .xs-h button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; }
+        .xs-in h4 { padding: 12px 10px 4px; font-size: 13px; font-weight: 500; color: var(--c-sub); } .xs-g { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .xs-a { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--c-line); font-size: 14.5px; font-weight: 500; line-height: 1.35; text-align: left; color: var(--c-ink); background: var(--c-card); } .xs-a:active { background: var(--c-soft); } .xs-a .x-i { color: #a3803b; } .dark .xs-a .x-i { color: #e6c25b; }
+        .xs-a small { display: block; font-size: 12.5px; font-weight: 400; color: var(--c-sub); } .xs-add { display: grid; gap: 8px; } .xs-add .xs-a { min-height: 64px; } .xs-a.out { color: var(--c-out); } .xs-a.out .x-i { color: inherit; } .xs-ver { padding: 14px 10px 0; font-size: 12.5px; color: var(--c-sub); }
+        body.xs-lock { overflow: hidden; }
+        @media (max-width: 767px) {
+            body.sh { padding-bottom: calc(64px + env(safe-area-inset-bottom)); } body.sh > main { padding: 14px 14px 24px !important; }
+            body.sh #xBar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 44; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); background: var(--c-card); border-top: 1px solid var(--c-line); padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -10px 26px -22px rgba(5,9,20,.7); }
+            #xBar button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 62px; font-size: 12px; font-weight: 500; line-height: 1.2; color: var(--c-sub); white-space: nowrap; } #xBar button.on { color: var(--c-ink); font-weight: 600; box-shadow: inset 0 3px 0 var(--c-gold); } #xBar .x-i { width: 23px; height: 23px; } #xBar button.on .x-i { color: #a3803b; } .dark #xBar button.on .x-i { color: var(--c-gold); }
+            #xBar .add span.c { display: grid; place-items: center; width: 42px; height: 28px; margin: -4px 0 -1px; border-radius: 11px; color: #fff; background: var(--c-pri); } #xBar .add .x-i { width: 21px; height: 21px; } #xBar .xn-n { position: absolute; top: 6px; left: calc(50% + 6px); margin: 0; min-width: 18px; height: 18px; line-height: 18px; padding: 0 4px; font-size: 11px; }
+            nav.glass-nav > .xt-row { gap: 10px; padding: 0 8px 0 12px; } .xt-crest { display: grid; } body.xt-sub .xt-crest { display: none; } body:not(.xt-sub) .xt-back { display: none !important; }
+            .xt-mid { order: 0; margin: 0; flex: 1; } #xtTitle { display: block; font-size: 16.5px; font-weight: 600; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #v4StatusBar { font-size: 12px; justify-content: flex-start; } #v4StatusBar .dot { width: 7px; height: 7px; } #v4StatusBar #v4sSyncTxt { max-width: 46vw; } #v4StatusBar .grp { gap: 6px; } #v4StatusBar .chip { gap: 5px; } #v4sPend { padding: 0 6px; font-size: 11.5px; }
+            .xt-who, #logoutNavBtn, .xt-theme { display: none !important; } body[data-role=admin] .xt-find { display: inline-flex !important; }
+            .xt-row .hm-search { display: none; } body.xt-finding .xt-row .hm-search { display: block; position: absolute; inset: 0; z-index: 3; max-width: none; padding: 10px 56px 10px 10px; background: var(--c-card); } body.xt-finding .xt-row .hm-search > i { top: 23px; left: 24px; } body.xt-finding .xt-fx { display: inline-flex !important; position: absolute; right: 8px; top: 10px; z-index: 4; } body.xt-finding .hm-results { left: 10px; right: 10px; top: 56px; max-height: 60vh; }
+        }
+        @media (min-width: 768px) { #xSheet { display: none; } .xt-back { display: none !important; } body.xt-sub .xt-back { display: none !important; } }
+        @media (min-width: 768px) and (max-width: 1100px) { .xt-who span, #logoutNavBtn span { display: none; } .xt-who { padding: 0 4px; } }
+        @media print { #xNav, #xBar, #xSheet, nav.glass-nav { display: none !important; } body.sh { padding: 0 !important; } }
+
+        /* ---------- หัวหน้า + แท็บ ---------- */
+        #lxPageHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-bottom: 0; padding: 0; background: none; border: 0; } #lxPageHead.hidden { display: none; }
+        .xh-t { display: flex; align-items: center; gap: 12px; min-width: 0; } .xh-t h2, .hm-title { font-size: 23px; font-weight: 700; line-height: 1.35; color: var(--c-ink); letter-spacing: -.005em; } .xh-t p, .hm-greet { font-size: 14px; color: var(--c-sub); }
+        .xh-b { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--c-line); background: var(--c-card); color: var(--c-ink); } .xh-b:hover { border-color: #b9c4d6; }
+        .xh-tabs { display: inline-flex; padding: 4px; gap: 4px; border-radius: 11px; background: #e8ecf3; } .dark .xh-tabs { background: #18243d; } .xh-tabs button { min-height: 36px; padding: 0 16px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--c-sub); } .xh-tabs button.on { background: var(--c-card); color: var(--c-ink); font-weight: 600; box-shadow: 0 1px 3px rgba(10,17,40,.14); }
+        @media (max-width: 767px) { .xh-t p { display: none; } #lxPageHead .xh-t { display: none; } #lxPageHead:not(.tabs) { display: none; } .xh-tabs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; } .xh-tabs button { min-height: 42px; } .hm-title { display: none; } .hm-greet { font-size: 13.5px; } main > #lxPageHead:not(.tabs) ~ div, main > #lxPageHead.hidden + div { margin-top: 0 !important; padding-top: 0 !important; } }
+
+        /* ---------- หน้าแรก ---------- */
+        #view-home { max-width: none; } body:not(.sh) #view-home { max-width: 1040px; } .hm-grid { gap: 16px; }
+        .hm-card, .hm-list, .panel-card, .kpi-card, .lx-tablecard, .hero-card, .widget-card, html .lx-tablecard, html:not(.dark) .lx-tablecard { border: 1px solid var(--c-line) !important; border-radius: var(--c-r) !important; background: var(--c-card) !important; box-shadow: var(--c-sh) !important; }
+        .hm-card { position: relative; overflow: hidden; } .hm-card header { border: 0; padding: 18px 20px 0; } .hm-ic { width: 42px; height: 42px; border-radius: 12px; font-size: 16px; background: #eaf0fa; color: #17305f; } .hm-ic.em { background: #e6f3ed; color: #1a6b4a; } .dark .hm-ic { background: #1f2f52; color: #b9cdf5; } .dark .hm-ic.em { background: #163b30; color: #8fdcb9; }
+        .hm-card h2 { font-size: 16px; font-weight: 600; } .hm-card header p { font-size: 13px; } .hm-bal { padding: 14px 20px 12px; } .hm-bal .k { font-size: 13px; } .hm-bal .v { font-size: clamp(1.75rem, 7vw, 2.2rem); letter-spacing: -.01em; } .hm-bal .home-split { font-size: 13.5px; }
+        .hm-mon { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 20px 16px; border-radius: 11px; background: var(--c-soft); } .hm-mon div { padding: 9px 12px; min-width: 0; } .hm-mon div + div { border-left: 1px solid var(--c-line); } .hm-mon span { display: block; font-size: 12.5px; color: var(--c-sub); } .hm-mon b { font-size: 14.5px; font-variant-numeric: tabular-nums; }
+        .hm-card footer { padding: 0 20px 20px; gap: 10px; } .hm-card footer .v5-tb { height: 44px; font-size: 14px; border-radius: 10px; }
+        .hm-tools { display: none; } .hm-list { padding: 6px 8px 8px; } .hm-list header { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 6px; } .hm-list h3 { font-size: 15.5px; font-weight: 600; } .hm-list header button { min-height: 36px; padding: 0 10px; border-radius: 8px; font-size: 13.5px; font-weight: 500; color: var(--c-link); } .hm-list header button:hover { background: var(--c-soft); }
+        .hm-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 56px; padding: 8px 12px; border-radius: 10px; text-align: left; } .hm-row + .hm-row { border-top: 1px solid var(--c-line); border-radius: 0; } .hm-row:hover { background: var(--c-soft); } .hm-row > span:first-child { min-width: 0; } .hm-row b { display: block; font-size: 14.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hm-row small { display: block; font-size: 12.5px; color: var(--c-sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hm-row .a { flex: none; font-weight: 600; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+        .in { color: var(--c-in); } .out { color: var(--c-out); } .hm-none { padding: 22px 12px; font-size: 14px; text-align: center; color: var(--c-sub); }
+
+        /* ---------- การ์ดตัวเลข ปุ่ม ฟอร์ม ---------- */
+        .kpi-card { padding: 14px 16px !important; } .kpi-label, .kpi-hero .kpi-label, .kpi-hero.emerald .kpi-label { font-size: 13px; } .kpi-value { font-size: clamp(1.1rem, 4.6vw, 1.55rem); } .kpi-sub, .kpi-hero .kpi-sub, .kpi-hero.emerald .kpi-sub, .kpi-tap-hint, .kpi-split span, .kpi-hero.emerald .kpi-split span, .kpi-split b { font-size: 12.5px; }
+        .kpi-hero, .dark .kpi-hero, .kpi-card.kpi-hero.emerald { background: linear-gradient(140deg, #0f1b33, #1b3564) !important; border-color: #1b3564 !important; color: #fff; } .kpi-hero .kpi-label, .kpi-hero.emerald .kpi-label, .kpi-hero .kpi-sub, .kpi-hero.emerald .kpi-sub, .kpi-hero .kpi-split span, .kpi-hero.emerald .kpi-split span, .kpi-hero .kpi-tap-hint { color: #b9c5dc !important; } .kpi-hero .kpi-value, .kpi-hero .kpi-split b, #ammoRemain { color: #fff !important; } .kpi-hero .kpi-tap-hint .go { color: #f3d98b; } .kpi-hero .kpi-split-note { color: #f3d98b !important; }
+        #view-range-ledger .kpi-hero .stat-cell { background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.14); color: #fff; border-radius: 10px; } #view-range-ledger .kpi-hero .stat-cell > div:first-child, #view-range-ledger .kpi-hero > button.mt-2 { color: #b9c5dc !important; font-size: 12.5px; }
+        .v5-tb, .v4-btn, .actual-btn { border-radius: 10px; font-size: 13.5px; } .v5-tb { min-height: 40px; border-color: #d3dae5; color: var(--c-ink); background: var(--c-card); } .v5-tb:hover { border-color: #aebad0; } .dark .v5-tb { border-color: #33425f; color: #edf1f8; }
+        .v5-tb.primary, .v4-btn.primary, .bg-indigo-600, .f-pill.active, .lx-go, .filter-badge, #view-general-input button[type=submit], #view-shooting-input button[type=submit], #fSubmitBtn { background: var(--c-pri) !important; color: #fff !important; border-color: var(--c-pri); } .v5-tb.primary:hover, .v4-btn.primary:hover, .lx-go:hover, #fSubmitBtn:hover, #view-general-input button[type=submit]:hover, #view-shooting-input button[type=submit]:hover { background: var(--c-pri-h) !important; }
+        .lx-tablecard > div:first-child { padding: 14px 18px !important; } .lx-tablecard h2 { font-size: 16px !important; font-weight: 600 !important; }
+        .v4-sheet { border-radius: 18px; } .fld-input, #view-general-input input, #view-general-input select, #view-shooting-input input, #view-shooting-input select { border-radius: 10px !important; min-height: 44px; }
+
+        /* ---------- ตาราง: หัวอ่อน อ่านง่าย ---------- */
+        table.xt thead th, table.xt thead th.g-in, table.xt thead th.g-out, table.xt thead th.g-ammo, table.xt thead th.g-tgt, table.xt thead th.bal, table.xt thead th.net, table.ledger-table thead th, table.ledger-table thead tr.h1 th, table.ledger-table th.grp-ammo, table.ledger-table th.grp-target, table.ledger-table th.l-acct, table.ledger-table th.l-cash, table.ledger-table th.l-tot { background: #e9eef6 !important; color: #22314f !important; border-color: #d5ddea !important; font-weight: 600; }
+        table.xt thead tr.r2 th, table.xt thead th.s-in, table.xt thead th.s-out, table.xt thead th.s-ammo, table.xt thead th.s-tgt, table.xt thead th.t-ammo, table.xt thead th.t-tgt, table.ledger-table thead tr.h2 th, table.ledger-table thead tr.h3 th, table.ledger-table thead tr.h3 th.sub-ammo, table.ledger-table thead tr.h3 th.sub-target { background: #f1f4f9 !important; color: #45526b !important; border-color: #dde4ee !important; font-weight: 500; }
+        .dark table.xt thead th, .dark table.ledger-table thead th, .dark table.xt thead th[class], .dark table.ledger-table thead tr th[class], .dark table.ledger-table thead tr.h1 th { background: #1d2b49 !important; color: #e4eaf5 !important; border-color: #2c3b5b !important; } .dark table.xt thead tr.r2 th, .dark table.ledger-table thead tr.h2 th, .dark table.ledger-table thead tr.h3 th { background: #18243d !important; color: #b9c5dc !important; border-color: #2c3b5b !important; }
+        table.xt tfoot td, table.xt tfoot td.bal, table.ledger-table tfoot td { background: #eef2f9 !important; border-top: 2px solid #17305f !important; } .dark table.xt tfoot td, .dark table.xt tfoot td.bal, .dark table.ledger-table tfoot td { background: #1d2b49 !important; border-top-color: #e3b95b !important; }
+
+        /* ---------- เข้าสู่ระบบ ---------- */
+        body:not(.sh) { background: linear-gradient(160deg, #eef2f8, #f7f9fc 50%, #eaeff7) !important; } .dark body:not(.sh) { background: #0c1322 !important; } body:not(.sh) > main { display: flex; flex-direction: column; justify-content: center; }
+        .lx-login { background: radial-gradient(520px 320px at 100% 0, rgba(197,160,89,.22), transparent 70%), linear-gradient(165deg, #0a1229, #0f1b33 55%, #17305f); border-radius: 22px; border: 0; box-shadow: 0 34px 70px -40px rgba(10,17,40,.75); } .lx-crest { background: linear-gradient(180deg, #f8e7b4, #e3b95b 60%, #c5a059); color: #10203f; } .lx-card { border-radius: 18px; } .lx-dots .pin-dot.on { background: var(--c-pri); border-color: var(--c-pri); }
+        .lx-seg button.on { box-shadow: 0 1px 4px rgba(10,17,40,.16); } .lx-pad .npad-key { font-weight: 500; font-size: 20px; } .lx-pad .npad-key.fn { font-size: 14px; }
+        .field-hero { background: linear-gradient(140deg, #0f1b33, #1b3564) !important; border: 0 !important; } .field-hero .text-emerald-300 { color: #f3d98b !important; } .field-hero [class*="text-emerald-100"] { color: #b9c5dc !important; } .field-hero > .flex > .flex.shrink-0 { display: none; }
+
+        /* ---------- ตัวหนังสือเล็กให้อ่านง่าย + ตารางใช้พื้นที่เต็ม ---------- */
+        main .text-\[9px\], main .text-\[9\.5px\], main .text-\[10px\], main .text-\[10\.5px\], main .text-\[11px\], main .text-\[11\.5px\], .kpi-sub, #view-range-ledger table.text-xs th, .xf-toggle, .xf-view button, .zt-hint, .f-pill, .scope-chip, .filter-label, .v5-rv-btn small, .kpi-card .v5-adj, .fld-hint { font-size: 12.5px !important; } main i[class*="text-["] { font-size: 11px !important; }
+        #v4StatusBar #v4sSync, #v4StatusBar .chip { font-size: inherit; } #view-range-ledger table.text-xs td { font-size: 14px; } .lx-seg small, .lx-note, .lx-feat span, .lx-meta { font-size: 12.5px !important; }
+        table.xt td, table.xt th { padding-left: 7px; padding-right: 7px; } table.xt td.tl { padding-left: 9px; } table.xt td.note { max-width: 150px; } table.xt td, table.ledger-table td { font-size: 13.5px; }
+        #view-general-summary .lx-tablecard .table-luxury-wrapper, #view-shooting-app .lx-tablecard .table-luxury-wrapper { border-left: 0; border-right: 0; border-radius: 0; }
+        @media (max-height: 800px) and (min-width: 768px) { .xn-a { min-height: 37px; padding-block: 5px; } .xn-scroll h3 { padding-top: 8px; } }
+        main > div > .print-only + * { margin-top: 0 !important; }
+        @media (max-width: 640px) { .kpi-grid .kpi-card:not(.kpi-hero) { padding: 11px 11px !important; } .kpi-grid .kpi-card:not(.kpi-hero) .kpi-label { font-size: 12.5px; } .kpi-grid .kpi-card:not(.kpi-hero) .kpi-sub { display: block; font-size: 11.5px !important; line-height: 1.45; overflow: visible; }
+            #view-range-ledger table.text-xs th { font-size: 12px !important; } #view-range-ledger table.text-xs td:first-child { white-space: nowrap; font-size: 13.5px; } #view-range-ledger table.text-xs th:last-child { white-space: nowrap; } #view-range-ledger table.text-xs :is(td, th) { padding-left: 4px; padding-right: 4px; } }
+        @media print { main { max-width: none !important; } .lx-tablecard, .kpi-card, .panel-card { box-shadow: none !important; } }
+        #v4StatusBar #v4sSync { padding: 0 !important; background: none !important; }
+        /* ---------- แจ้งเตือน: การ์ดขาว ---------- */
+        .toast { background: var(--c-card) !important; color: var(--c-ink) !important; border: 1px solid var(--c-line) !important; border-radius: 12px !important; box-shadow: 0 20px 44px -22px rgba(10,17,40,.5) !important; backdrop-filter: none; -webkit-backdrop-filter: none; }
+        .toast .text-slate-300 { color: var(--c-sub); font-size: 12.5px; } .toast .font-bold { font-size: 14px; font-weight: 600; } .toast-icon { background: var(--c-soft); } .toast .text-emerald-400 { color: #1a7f55; } .toast .text-sky-400 { color: #2f5fb3; } .toast .text-amber-400 { color: #a9730f; } .toast .text-rose-400 { color: #b42338; }
+        .dark .toast .text-emerald-400 { color: #4ccb92; } .dark .toast .text-sky-400 { color: #9dbaf0; } .dark .toast .text-amber-400 { color: #e6c25b; } .dark .toast .text-rose-400 { color: #f58a9a; }
+        .toast-close { width: 32px; height: 32px; font-size: 13px; } .toast-close:hover { color: var(--c-ink); background: var(--c-soft); } .toast-action { font-size: 13px; padding: 5px 12px; color: var(--c-link); border-color: currentColor; } .toast-bar { background: var(--c-gold); }
+        @media print { html, body, html:not(.dark) body, html.dark body { background: #fff !important; } .kpi-hero, .dark .kpi-hero, .kpi-card.kpi-hero.emerald { background: #fff !important; border: 1px solid #17305f !important; } .kpi-hero .kpi-label, .kpi-hero .kpi-sub, .kpi-hero .kpi-split span { color: #56627a !important; } .kpi-hero .kpi-value, .kpi-hero .kpi-split b, #ammoRemain { color: #17233b !important; } .kpi-tap-hint .go { display: none; } }
+        @media print { body main .kpi-card.kpi-hero.kpi-hero.kpi-hero *, body main #view-range-ledger .kpi-card.kpi-hero *, body main #view-range-ledger .kpi-hero .stat-cell > div:first-child, body main #view-range-ledger .kpi-hero > button.mt-2 { color: #17233b !important; } #view-range-ledger .kpi-hero .stat-cell { border-color: #cfd8e6; } }
+    </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#f5f3ee] text-slate-800 dark:bg-[#070b14] dark:text-slate-100 selection:bg-indigo-500 selection:text-white">
 
     <!-- Executive Navigation Bar -->
-    <nav class="glass-nav bg-[#0c1322]/95 text-white sticky top-0 z-50 shadow-lg border-b border-slate-800/80">
-        <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 sm:gap-3">
-                <button onclick="goHome()" class="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 transition text-xs sm:text-sm" title="หน้าแรก"><i class="fas fa-home"></i></button>
-                <button onclick="goBack()" class="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 transition text-xs sm:text-sm" title="ย้อนกลับ"><i class="fas fa-arrow-left"></i></button>
-                <div class="border-l border-white/15 pl-2.5 sm:pl-3 flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-300 via-amber-400 to-amber-500 flex items-center justify-center text-slate-950 shadow-md shadow-amber-500/20">
-                        <i class="fas fa-crown text-xs"></i>
-                    </div>
-                    <div>
-                        <span class="font-extrabold text-xs sm:text-sm tracking-wider block leading-tight text-white">EXECUTIVE<br class="sm:hidden"> PRO</span>
-                        <span class="text-[9px] text-slate-400 tracking-widest uppercase hidden sm:block mt-0.5">Financial Suite</span>
-                    </div>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="x-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol><symbol id="x-landmark" viewBox="0 0 24 24"><path d="M10 18v-7" /> <path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" /> <path d="M14 18v-7" /> <path d="M18 18v-7" /> <path d="M3 22h18" /> <path d="M6 18v-7" /></symbol><symbol id="x-crosshair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <line x1="22" x2="18" y1="12" y2="12" /> <line x1="6" x2="2" y1="12" y2="12" /> <line x1="12" x2="12" y1="6" y2="2" /> <line x1="12" x2="12" y1="22" y2="18" /></symbol><symbol id="x-chart-column" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16" /> <path d="M18 17V9" /> <path d="M13 17V5" /> <path d="M8 17v-3" /></symbol><symbol id="x-file-down" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M12 18v-6" /> <path d="m9 15 3 3 3-3" /></symbol><symbol id="x-file-up" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M12 12v6" /> <path d="m15 15-3-3-3 3" /></symbol><symbol id="x-list-checks" viewBox="0 0 24 24"><path d="M13 5h8" /> <path d="M13 12h8" /> <path d="M13 19h8" /> <path d="m3 17 2 2 4-4" /> <path d="m3 7 2 2 4-4" /></symbol><symbol id="x-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" /></symbol><symbol id="x-database-backup" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3" /> <path d="M3 12a9 3 0 0 0 5 2.69" /> <path d="M21 9.3V5" /> <path d="M3 5v14a9 3 0 0 0 6.47 2.88" /> <path d="M12 12v4h4" /> <path d="M13 20a5 5 0 0 0 9-3 4.5 4.5 0 0 0-4.5-4.5c-1.33 0-2.54.54-3.41 1.41L12 16" /></symbol><symbol id="x-archive-restore" viewBox="0 0 24 24"><path d="M12 13v8" /> <path d="M20 8v11a2 2 0 0 1-2 2h-2" /> <path d="M4 8v11a2 2 0 0 0 2 2h2" /> <path d="m9 16 3-3 3 3" /> <rect x="2" y="3" width="20" height="5" rx="1" /></symbol><symbol id="x-key-round" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /> <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></symbol><symbol id="x-qr-code" viewBox="0 0 24 24"><rect width="5" height="5" x="3" y="3" rx="1" /> <rect width="5" height="5" x="16" y="3" rx="1" /> <rect width="5" height="5" x="3" y="16" rx="1" /> <path d="M21 16h-3a2 2 0 0 0-2 2v3" /> <path d="M21 21v.01" /> <path d="M12 7v3a2 2 0 0 1-2 2H7" /> <path d="M3 12h.01" /> <path d="M12 3h.01" /> <path d="M12 16v.01" /> <path d="M16 12h1" /> <path d="M21 12v.01" /> <path d="M12 21v-1" /></symbol><symbol id="x-smartphone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /> <path d="M12 18h.01" /></symbol><symbol id="x-clipboard-check" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="m9 14 2 2 4-4" /></symbol><symbol id="x-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol><symbol id="x-log-out" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5" /> <path d="M21 12H9" /> <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></symbol><symbol id="x-plus" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol><symbol id="x-menu" viewBox="0 0 24 24"><path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" /></symbol><symbol id="x-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol><symbol id="x-panel-left-open" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M9 3v18" /> <path d="m14 9 3 3-3 3" /></symbol><symbol id="x-panel-left-close" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M9 3v18" /> <path d="m16 15-3-3 3-3" /></symbol></svg>
+    <nav id="xNav" class="no-print" aria-label="เมนูหลัก"></nav>
+    <nav id="xBar" class="no-print" aria-label="เมนูด้านล่าง"></nav>
+    <nav class="glass-nav" aria-label="แถบบน">
+        <div class="xt-row">
+            <button type="button" class="xb xt-back" onclick="goBack()" aria-label="ย้อนกลับ"><i class="fas fa-arrow-left"></i></button>
+            <span class="x-logo xt-crest" aria-hidden="true"><i class="fas fa-crown"></i></span>
+            <div id="homeSearchWrap" class="hm-search hidden">
+                    <i class="fas fa-search"></i>
+                    <input type="search" id="globalSearchInput" oninput="handleGlobalSearch(this.value)" placeholder="ค้นหารายการ หมายเหตุ เดือน หรือยอดเงิน" aria-label="ค้นหาทุกรายการ" autocomplete="off">
+                    <div id="searchResultsDropdown" class="hm-results hidden"></div>
                 </div>
-            </div>
-
-            <div class="flex items-center gap-1.5 sm:gap-2.5">
-                <button onclick="toggleDarkMode()" class="w-9 h-9 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition text-amber-300" title="สลับโหมดมืด/สว่าง">
-                    <i id="themeIcon" class="fas fa-moon text-xs"></i>
-                </button>
-                <button onclick="refreshAllData(true)" id="refreshNavBtn" class="w-9 h-9 sm:w-auto sm:h-auto justify-center sm:px-3.5 sm:py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 transition text-[11px] font-bold flex items-center gap-1.5 text-white shadow-md shadow-emerald-500/20" title="รีเฟรชข้อมูลล่าสุด">
-                    <i class="fas fa-sync-alt" id="refreshNavIcon"></i><span class="hidden sm:inline">รีเฟรช</span>
-                </button>
-                <button id="logoutNavBtn" onclick="logoutNow()" class="need-login h-9 px-3 rounded-full bg-white/10 hover:bg-white/20 transition text-[11px] font-bold flex items-center gap-1.5 text-white" title="ออกจากระบบ"><i class="fas fa-right-from-bracket"></i><span class="hidden sm:inline">ออกจากระบบ</span></button>
-                <button onclick="exportBackupJSON()" class="admin-only hidden sm:flex w-9 h-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition text-sky-300" title="ดาวน์โหลดไฟล์สำรองข้อมูล (JSON)"><i class="fas fa-cloud-arrow-down text-xs"></i></button>
+            <button type="button" class="xb xt-fx" onclick="V7.find(false)" aria-label="ปิดการค้นหา"><i class="fas fa-xmark"></i></button>
+            <div class="xt-mid"><b id="xtTitle"></b><div id="xtSync"></div></div>
+            <div class="xt-acts">
+                <button type="button" class="xb xt-find" onclick="V7.find(true)" aria-label="ค้นหา"><i class="fas fa-search"></i></button>
+                <button type="button" class="xb" id="refreshNavBtn" onclick="refreshAllData(true)" aria-label="รีเฟรชข้อมูล" title="รีเฟรชข้อมูล"><i class="fas fa-sync-alt" id="refreshNavIcon"></i></button>
+                <button type="button" class="xb xt-theme" onclick="toggleDarkMode()" aria-label="สลับโหมดมืด/สว่าง" title="โหมดมืด / สว่าง"><i id="themeIcon" class="fas fa-moon text-xs"></i></button>
+                <span id="xtWho" class="xt-who"></span>
+                <button type="button" id="logoutNavBtn" class="need-login" onclick="logoutNow()" title="ออกจากระบบ"><i class="fas fa-right-from-bracket"></i> <span>ออกจากระบบ</span></button>
             </div>
         </div>
-        <!-- สถานะระบบแสดงที่แถบล่างจุดเดียว (ส่วนนี้เก็บค่าให้โค้ดเดิมใช้งาน) -->
         <div class="hidden" aria-hidden="true"><span id="syncStatusUI"></span><span id="roleChip" class="need-login"></span><span id="lastUpdatedUI"></span></div>
     </nav>
     <div id="backendBanner" class="hidden text-white text-[11px] font-bold text-center px-3 py-2"></div>
@@ -1615,11 +1737,7 @@
             <!-- Hero Banner -->
             <div id="homeHero" class="hm-head">
                 <div class="min-w-0"><h1 class="hm-title">ภาพรวมการเงิน</h1><p id="homeGreet" class="hm-greet"></p></div>
-                <div id="homeSearchWrap" class="hm-search hidden">
-                    <i class="fas fa-search"></i>
-                    <input type="search" id="globalSearchInput" oninput="handleGlobalSearch(this.value)" placeholder="ค้นหารายการ หมายเหตุ เดือน หรือยอดเงิน" aria-label="ค้นหาทุกรายการ" autocomplete="off">
-                    <div id="searchResultsDropdown" class="hm-results hidden"></div>
-                </div>
+                
             </div>
 
             <!-- v5: หน้าเข้าสู่ระบบ (แสดงเมื่อยังไม่เข้าสู่ระบบ) -->
@@ -3635,17 +3753,37 @@
             else if (s) s.innerHTML = `<i class="fas fa-triangle-exclamation text-amber-400"></i> โหมดออฟไลน์ — แสดงข้อมูลที่เก็บในเครื่อง`;
             return true;
         }
+        // คลาวด์รุ่น 5 ขึ้นไปส่งข้อมูลให้เฉพาะผู้ที่มีรหัส ส่วนรุ่น 4 ลงมายังอ่านแบบเดิม (แอปสลับให้เอง)
+        const READ_AUTH_KEY = 'execpro_read_auth';
+        let readNeedsLogin = false; try { readNeedsLogin = localStorage.getItem(READ_AUTH_KEY) === '1'; } catch (e) { }
+        function setReadAuth(on) { readNeedsLogin = on; try { on ? localStorage.setItem(READ_AUTH_KEY, '1') : localStorage.removeItem(READ_AUTH_KEY); } catch (e) { } }
+        async function downloadCloud(signal) {
+            const fail = (code, msg) => Object.assign(new Error(msg || code), { code });
+            const short = t => { if (t.length > 2000) return null; try { return JSON.parse(t); } catch (e) { return null; } };
+            const read = async (url, o) => { const res = await fetch(url, Object.assign({ cache: 'no-store', signal }, o)); if (!res.ok) throw new Error('HTTP ' + res.status); return res.text(); };
+            if (!readNeedsLogin) {
+                const text = await read(SHEETS_API_URL + '?t=' + Date.now()), j = short(text);
+                if (!j || j.code !== 'LOGIN') return text;
+                setReadAuth(true);
+            }
+            const who = session; if (!who) throw fail('LOGIN', 'กรุณาเข้าสู่ระบบ');
+            const have = lastCloudText, tag = have ? (/"tag":"(\w+)"\}$/.exec(have.slice(-60)) || [])[1] : undefined;
+            const text = await read(SHEETS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'load', auth: { role: who.role, pin: who.pin }, tag }) }), j = short(text);
+            if (j && j.ok && j.same && tag) return have;
+            if (j && j.code === 'UNKNOWN_ACTION') { setReadAuth(false); return read(SHEETS_API_URL + '?t=' + Date.now()); }
+            if (j && j.code === 'AUTH') { if (session === who) handleAuthLost(); throw fail('AUTH', 'รหัสไม่ถูกต้องหรือถูกเปลี่ยนแล้ว'); }
+            if (j && j.ok === false) throw fail(j.code || 'ERROR', j.error || 'คลาวด์ปฏิเสธคำขอ');
+            return text;
+        }
         // ดาวน์โหลดจากคลาวด์ครั้งเดียว แล้วใช้ผลร่วมกันทุกคำขอที่เข้ามาระหว่างนั้น
         function fetchCloudShared() {
-            if (syncInFlight && syncInFlight.seq === cloudWriteSeq) return syncInFlight.promise;
+            if (syncInFlight && syncInFlight.seq === cloudWriteSeq && syncInFlight.who === session) return syncInFlight.promise;
             const seq = cloudWriteSeq;
-            const entry = { seq };
+            const entry = { seq, who: session };
             entry.promise = (async () => {
                 const ac = window.AbortController ? new AbortController() : null, to = setTimeout(() => ac && ac.abort(), 60000);
                 try {
-                    const res = await fetch(SHEETS_API_URL + '?t=' + Date.now(), { cache: 'no-store', signal: ac ? ac.signal : undefined });
-                    if (!res.ok) throw new Error('HTTP ' + res.status);
-                    return { text: await res.text(), seq };
+                    return { text: await downloadCloud(ac ? ac.signal : undefined), seq };
                 } finally { clearTimeout(to); }
             })().finally(() => { if (syncInFlight === entry) syncInFlight = null; });
             syncInFlight = entry;
@@ -3693,11 +3831,12 @@
                 updateLastSyncTime();
             } catch (e) {
                 if (refreshIcon) refreshIcon.classList.remove('fa-spin');
+                if (e && (e.code === 'LOGIN' || e.code === 'AUTH')) { syncStatusUI.innerHTML = 'เข้าสู่ระบบเพื่อโหลดข้อมูล'; return; }
                 const bad = e && (e.message === 'BAD_DATA' || e instanceof SyntaxError);
                 syncStatusUI.innerHTML = Store.known
                     ? `<i class="fas fa-triangle-exclamation text-amber-400"></i> โหมดออฟไลน์ — แสดงข้อมูลที่เก็บในเครื่อง`
                     : `<i class="fas fa-triangle-exclamation text-amber-400"></i> โหมดออฟไลน์ — ยังเชื่อมต่อคลาวด์ไม่ได้`;
-                if (isUIAction) showToast('warning', bad ? 'คลาวด์ตอบข้อมูลไม่ครบ' : 'เชื่อมต่อคลาวด์ไม่สำเร็จ', bad ? 'ระบบยังแสดงข้อมูลชุดเดิมที่ถูกต้องไว้ กรุณากดรีเฟรชอีกครั้ง' : 'กรุณาตรวจสอบอินเทอร์เน็ต แล้วกดรีเฟรชอีกครั้ง');
+                if (isUIAction) showToast('warning', bad ? 'คลาวด์ตอบข้อมูลไม่ครบ' : 'เชื่อมต่อคลาวด์ไม่สำเร็จ', e && e.code ? e.message : bad ? 'ระบบยังแสดงข้อมูลชุดเดิมที่ถูกต้องไว้ กรุณากดรีเฟรชอีกครั้ง' : 'กรุณาตรวจสอบอินเทอร์เน็ต แล้วกดรีเฟรชอีกครั้ง');
             }
         }
 
@@ -5236,7 +5375,6 @@
     /* ==========================================================================
        Executive Pro v3 — เข้าสู่ระบบด้วยรหัส / เจ้าหน้าที่สนาม / ตารางรายการสนามยิงปืน
        ========================================================================== */
-    const RANGE_SEED = [["","ยอดยกมา",0,0,0,0,106331,7032,null,"ยอดยกมาจากไฟล์เดิม"],["2023-06-03","",1,0,0,0,1000,0,null,""],["2023-06-13","",1,0,0,1,1000,0,null,""],["2023-06-14","",0,1,0,1,0,1015,null,""],["2023-06-15","",2,0,0,25,2000,375,null,""],["2023-06-16","",0,1,0,30,0,1450,null,""],["2023-06-22","",0,0,0,6,0,90,null,""],["2023-06-23","",0,1,0,0,0,1000,null,""],["2023-06-27","",1,0,0,8,1000,120,null,""],["2023-06-28","",1,2,1,6,1015,2090,null,""],["2023-06-29","",1,0,2,0,1030,0,null,""],["2023-06-30","",1,1,0,3,1000,1045,null,""],["2023-07-01","",0,0,0,2,0,30,null,""],["2023-07-02","",2,0,0,0,2000,0,null,""],["2023-07-05","",2,0,0,0,2000,0,null,""],["2023-07-07","",0,1,0,2,0,1030,null,""],["2023-07-10","",1,0,2,0,1030,0,null,""],["2023-07-21","",2,0,2,0,2030,0,null,""],["2023-07-23","",3,4,3,4,3045,4060,null,""],["2023-07-25","",0,1,3,0,45,1000,null,""],["2023-07-26","",2,1,3,2,2045,1030,null,""],["2023-07-28","",0,3,9,0,135,3000,null,""],["2023-07-30","",0,0,1,0,15,0,null,""],["2023-08-03","",3,0,0,0,3000,0,null,""],["2023-08-09","",0,3,0,7,0,3105,null,""],["2023-08-11","",0,2,0,4,0,2060,null,""],["2023-08-13","",0,0,1,0,15,0,null,""],["2023-08-14","",1,0,0,0,1000,0,null,""],["2023-08-15","",0,0,0,1,0,15,null,""],["2023-08-16","",0,0,0,2,0,30,null,""],["2023-08-18","ซื้อกระสุนไทยอาร์ม 9มม.",0,0,0,0,-71000,0,null,"4,000 นัด"],["2023-08-22","",4,0,0,0,4000,0,null,""],["2023-08-24","",1,0,0,0,1000,0,null,""],["2023-08-25","",5,0,0,0,5000,0,null,""],["2023-08-26","",3,0,0,0,3000,0,null,""],["2023-08-28","ฝากเงินเข้าบัญชี",0,0,0,0,28500,-27500,null,"ล้างปืน (100x10)"],["2023-08-29","",0,0,0,0,1200,0,null,"ล้างปืน (100x12)"],["2023-08-29","",3,0,0,0,3000,0,null,""],["2023-08-30","",0,0,0,0,200,0,null,"ล้างปืน (100x2)"],["2023-08-31","",0,0,0,0,500,0,null,"ล้างปืน (100x5)"],["2023-09-01","กระสุน NRC",0,0,0,0,-88700,0,null,"ล้างปืน (100x13) · 10,000 นัด"],["2023-09-03","",1,0,0,0,1000,0,null,""],["2023-09-04","",0,0,0,0,200,0,null,"ล้างปืน (100x2)"],["2023-09-05","",0,0,0,0,1500,0,null,"ล้างปืน (100x15)"],["2023-09-05","",4,0,0,0,4000,0,null,""],["2023-09-06","",0,0,0,0,400,0,null,"ล้างปืน"],["2023-09-07","",0,1,0,3,0,1045,null,""],["2023-09-09","",1,0,3,0,1045,0,null,""],["2023-09-09","",0,0,0,0,500,0,null,"ล้างปืน"],["2023-09-11","",0,1,0,0,0,1000,null,""],["2023-09-12","",0,1,0,0,0,1000,null,""],["2023-09-12","",0,0,0,0,200,0,null,"ล้างปืน"],["","โอนเข้าสนาม",0,0,0,0,1045,-1045,null,""],["2023-09-13","",1,0,0,0,1000,0,null,""],["2023-09-13","",0,0,0,0,200,0,null,"ล้างปืน"],["2023-09-15","",0,0,0,0,620,0,null,"ล้างปืน"],["2023-09-25","",0,0,0,0,1400,0,null,"ล้างปืน"],["2023-09-26","",0,0,0,0,900,0,null,"ล้างปืน"],["2023-09-27","",0,0,0,0,500,0,null,"ล้างปืน"],["2023-09-28","",0,4,0,3,0,4045,null,""],["2023-09-29","",0,0,0,28,0,420,null,""],["2023-09-30","",0,0,0,1,0,15,null,""],["2023-10-03","",1,0,3,0,1045,0,null,""],["2023-10-04","",0,1,0,4,0,1060,null,""],["2023-10-09","",19,0,95,0,20425,0,null,"จ่ายแล้ว 27 พ.ย.66"],["2023-10-11","",2,0,5,0,2075,0,null,""],["2023-10-12","",0,0,0,0,-11541,0,null,"เบิกเงิน ล้างปืน"],["2023-10-16","",1,0,0,0,1000,0,null,""],["2023-10-17","",0,0,0,4,0,60,null,""],["2023-10-19","",0,1,0,1,0,1015,null,""],["2023-10-21","",2,0,2,2,2030,30,null,""],["2023-10-24","ป้ายห้องน้ำ",0,0,0,0,-210,0,null,""],["2023-10-24","",0,0,0,1,0,15,null,""],["2023-10-26","",0,1,0,6,0,1090,null,""],["2023-10-30","",0,2,0,2,0,2030,null,""],["2023-10-28","หักค่าธรรมเนียมบัตร",0,0,0,0,-200,0,null,""],["2023-11-01","",0,1,2,0,30,1000,null,""],["2023-11-02","",1,0,1,0,1015,0,null,""],["2023-11-03","",0,0,1,0,15,0,null,""],["2023-11-04","",0,3,5,0,75,3000,null,""],["2023-11-17","",20,0,50,0,20750,0,null,"YPO"],["2023-11-20","",2,2,0,0,2000,2000,null,""],["2023-11-20","",0,0,5,0,75,0,null,""],["2023-11-22","",0,5,0,14,0,5210,null,""],["2023-11-23","",0,0,0,6,0,90,null,""],["2023-11-24","",1,0,3,0,1045,0,null,""],["2023-11-25","",1,0,0,0,1000,0,null,""],["2023-11-27","",2,0,0,2,2000,30,null,""],["2023-11-28","",0,0,0,5,0,75,null,""],["2023-11-29","",2,2,3,0,2045,2000,null,""],["2023-11-05","",1,0,0,0,1000,0,null,""],["2023-11-06","",1,0,0,0,1000,0,null,""],["2023-11-07","",0,1,0,1,0,1015,null,""],["2023-11-07","โอนเข้า บช",0,0,0,0,26000,-26000,null,""],["2023-12-08","",0,0,0,2,0,30,null,""],["2023-12-14","โอนเกิน",0,0,0,0,0,0,null,"โอนคืนโจ้ 300"],["2023-12-14","",2,0,3,1,2045,15,null,""],["2023-12-16","**กระสุนเหลือ 150**",0,0,0,0,0,0,null,""],["2023-12-19","",0,1,0,4,0,1060,null,""],["2023-12-25","กระสุนเหลือ 149",0,0,0,0,0,0,null,"เงินสนาม 5542"],["2023-12-26","",3,1,0,10,3000,1150,null,""],["2023-12-27","",0,0,0,1,0,15,null,""],["2024-01-02","",1,0,0,0,1000,0,null,""],["2024-01-06","กระสุนเหลือ 144",0,0,0,0,0,0,null,"เงินสนาม 6692"],["2024-01-14","",0,2,0,4,0,2060,null,""],["2024-01-17","ถอนเงินช่วยงานโบว์",0,0,0,0,-10000,0,null,""],["2024-01-19","",0,3,0,10,0,3150,null,""],["2024-01-22","",3,0,3,0,3045,0,null,""],["2024-01-23","",0,0,0,4,0,60,null,""],["2024-01-24","",0,2,0,4,0,2060,null,""],["2024-01-26","",0,1,0,8,0,1120,null,""],["2024-01-27","",1,0,1,0,1015,0,null,""],["2024-01-30","กระสุนเหลือ 130",0,0,0,0,0,0,null,"เงินสนาม 15287"],["2024-02-03","",0,3,0,6,0,3090,null,""],["2024-02-05","",1,0,0,0,1000,0,null,""],["2024-02-07","",0,5,0,0,0,5000,null,""],["2024-02-08","",0,1,0,2,0,1030,null,""],["2024-02-09","",0,1,0,0,0,1000,null,""],["2024-02-10","",0,0,0,3,0,45,null,""],["2024-02-12","",0,1,0,1,0,1015,null,""],["2024-02-13","เบิกเงินเสื้อบอล",0,0,0,0,-10000,0,null,""],["2024-02-17","",1,0,0,2,1000,30,null,""],["2024-02-19","",0,0,0,5,0,75,null,""],["2024-02-22","",0,1,0,1,0,1015,null,""],["2024-02-23","",2,0,4,0,2060,0,null,""],["2024-02-23","NRC 79 / Th 25 รวม 104",0,0,0,0,0,0,null,"เงินสนาม 27632"],["2024-02-26","",0,3,0,0,0,3000,null,""],["2024-02-26","",8,0,16,0,8240,0,null,""],["2024-02-28","",0,0,1,0,15,0,null,""],["2024-03-01","",2,0,0,0,2000,0,null,""],["2024-03-02","",1,3,0,2,1000,3030,null,""],["2024-03-03","",0,0,0,3,0,45,null,""],["2024-03-12","",0,0,0,1,0,15,null,""],["2024-03-14","",2,0,6,0,2090,0,null,""],["2024-03-22","",4,0,5,0,4075,0,null,""],["2024-03-24","",1,0,0,0,1000,0,null,""],["2024-03-29","",4,0,0,0,4000,0,null,""],["2024-04-04","",2,0,0,0,2000,0,null,""],["2024-04-05","เงินเข้าบัญชี",0,0,0,0,30000,-30000,null,"เงินสนาม 1732"],["2024-04-07","",0,2,0,5,0,2075,null,""],["2024-04-18","",0,0,0,2,0,30,null,""],["2024-04-19","",12,0,60,0,12900,0,null,"PADA"],["2024-04-20","",1,0,0,0,1000,0,null,""],["2024-04-21","",0,0,4,0,60,0,null,""],["2024-04-26","",0,4,12,6,180,4090,null,""],["2024-04-29","",0,0,0,4,0,60,null,""],["2024-05-04","",2,0,0,0,2000,0,null,""],["2024-05-09","",1,0,0,0,1000,0,null,""],["2024-05-13","",0,1,0,0,0,1000,null,""],["2024-05-15","",0,3,2,5,30,3075,null,""],["2024-05-20","NRC 28 / TH 14 รวม 42",0,0,0,0,0,0,null,"เงินสนาม 11067"],["2024-05-20","",1,1,0,0,1000,1000,null,""],["2024-05-24","",1,0,1,0,1015,0,null,""],["2024-05-30","",0,0,2,0,30,0,null,""],["2024-06-01","",5,1,8,0,5120,1000,null,""],["2024-06-01","โอนเงินเข้า บช.",0,0,0,0,10000,-10000,null,""],["2024-06-04","",3,0,0,0,3000,0,null,""],["2024-06-06","",0,0,1,0,15,0,null,""],["2024-06-14","ผช.67",0,0,0,0,0,0,null,"19 กล่อง (ยืมคลัง 10 กล่อง)"],["2024-06-16","",4,0,2,0,4030,0,null,""],["2024-06-07","",0,0,0,0,0,0,null,""],["2024-06-18","",0,0,0,9,0,135,null,""],["2024-06-19","NRC 3 / TH 7 รวม 10",0,0,0,0,0,0,null,""],["2024-06-21","ซื้อกระสุน",0,0,0,0,-162500,0,null,""],["2024-06-22","รับกระสุน 10,000 นัด(10 ลัง)",0,0,0,0,0,0,null,""],["2024-06-20","",0,0,0,15,0,225,null,""],["2024-07-01","",0,0,0,1,0,15,null,""],["2024-07-03","",0,2,0,2,0,2030,null,""],["2024-07-04","",0,1,0,0,0,1000,null,""],["2024-07-05","",1,0,2,0,1030,0,null,""],["2024-07-11","",0,1,0,0,0,1000,null,""],["2024-07-12","",4,1,3,0,4045,1000,null,""],["2024-07-17","",5,0,4,0,5060,0,null,""],["2024-07-18","",1,0,0,0,1000,0,null,""],["2024-07-22","",0,0,4,0,60,0,null,""],["2024-08-01","",0,4,0,0,0,4000,null,""],["2024-08-02","",0,0,1,1,15,15,null,""],["2024-08-04","",2,0,3,0,2045,0,null,""],["2024-08-06","",1,0,1,0,1015,0,null,"ไม่ได้ลงระบบ"],["2024-08-08","",1,0,1,0,1015,0,null,""],["2024-08-10","",0,2,0,1,0,2015,null,""],["2024-08-17","",0,0,0,2,0,30,null,""],["2024-08-18","",1,0,0,0,1000,0,null,"ไม่ได้ลงระบบ"],["2024-08-20","",1,1,0,0,1000,1000,null,""],["2024-08-21","",1,2,1,3,1015,2045,null,""],["2024-08-25","",0,0,0,5,0,75,null,""],["2024-08-31","",2,0,3,0,2045,0,null,""],["2024-09-09","",1,0,0,0,1000,0,null,"กอส.4 กล่องยืมคลัง (ยังไม่ได้จ่าย)"],["2024-09-10","",0,1,0,0,0,1000,null,""],["2024-09-10","",0,1,0,5,0,1075,null,""],["2024-09-10","กระสุน 173 กล่อง",0,0,0,0,0,0,null,""],["2024-09-11","",1,0,2,0,1030,0,null,""],["2024-09-12","",1,0,0,0,1000,0,null,""],["2024-09-14","",1,0,1,0,1015,0,null,""],["2024-09-16","กระสุน 160 กล่อง",0,0,0,0,0,0,null,"คืนคลัง (กอส.) 4 กล่อง"],["2024-09-16","",0,0,0,4,0,60,null,""],["2024-09-18","",1,0,3,0,1045,0,null,""],["2024-09-19","",0,0,0,2,0,30,null,""],["2024-09-22","",0,0,0,1,0,15,null,""],["2024-09-24","",0,1,0,1,0,1015,null,""],["2024-09-27","",0,1,0,0,0,1000,null,""],["2024-10-03","",2,0,4,0,2060,0,null,""],["2024-10-04","",0,0,0,2,0,30,null,""],["2024-10-06","",1,0,3,0,1045,0,null,""],["2024-10-08","เติม 10 ขาย 2 เหลือ 8",4,0,3,0,4045,0,null,""],["2024-10-09","เงินเข้าบัญชี",0,0,0,0,22000,-22000,null,"23,549"],["2024-10-10","",1,0,2,0,1030,0,null,""],["2024-10-11","",0,20,0,0,0,20000,null,""],["2024-10-11","",0,0,0,0,0,0,null,""],["2024-10-11","ส่วนต่าง 3000",0,0,0,0,3000,0,null,""],["2024-10-11","เหลือ 7",0,0,0,0,0,0,null,""],["2024-10-17","เหลืือ 5",2,0,4,0,2060,0,null,""],["2024-10-16","อคิลิคป้ายปืน 465 บาท",0,0,0,0,-465,0,null,""],["2024-10-22","งานเลี้ยงมิว",0,0,0,0,-8000,0,null,""],["2024-10-23","เหลือ 4",1,0,1,0,1015,0,null,""],["2024-10-24","เติม 10 เหลือ 13",1,0,2,0,1030,0,null,""],["2024-10-24","อคิลิคป้ายปืน 155 บาท",0,0,0,0,-155,0,null,""],["2024-10-25","PADA",12,0,60,0,12900,0,null,""],["2024-10-25","เหลือ 11",2,0,0,0,2000,0,null,""],["2024-10-25","กาแฟ",0,0,0,0,-315,0,null,""],["2024-10-25","ค่ายกเก้าอี้",0,0,0,0,2000,0,null,""],["2024-10-28","ค่าเครื่องหมายผ้า",0,0,0,0,-3180,0,null,""],["2024-10-26","",0,0,6,0,90,0,null,""],["2024-11-08","",0,0,0,0,22000,-22000,null,""],["2024-11-07","เหลือ 9",2,0,0,0,2000,0,null,""],["2024-11-10","ใช้เงินสดซื้อของ / รับโอน",0,0,0,0,308,-308,null,""],["2024-11-10","เงินเข้าบัญชี",0,0,0,0,21000,0,null,"รับเงินค้าง"],["2024-11-11","เติม 4 เหลือ 10",3,0,6,0,3090,0,null,""],["2024-11-12","",0,0,0,3,0,45,null,""],["2024-11-13","",0,0,2,0,30,0,null,""],["2024-11-20","ซื้อหลอดไฟ",0,0,0,0,-971,0,null,""],["2024-11-22","",0,0,0,1,0,15,null,""],["2024-11-24","",8,0,0,5,8000,75,null,""],["2024-11-26","เติม 20 เหลือ 19",0,3,0,4,0,3060,null,"ต้องแลก ปคบ. 1"],["2024-11-29","ค่ากระสุน(พี่แซนด์)",0,0,0,0,-7000,0,null,"ลูกซอง burst shot"],["2024-11-27","",0,0,4,1,60,15,null,""],["2024-11-28","ยอดซื้อของ",0,0,0,0,-1984,0,null,""],["2024-12-06","",0,0,0,0,0,0,null,"6,532"],["2024-12-07","ค่ากระสุนฝึก ปคบ.",0,0,0,0,158810,0,null,"ต้องเหลือกระสุน 160-72=88"],["2024-12-08","ซื้อกระสุน 200 กล่อง",0,0,0,0,-165000,0,null,"ต้องมีกระสุน 288 กล่อง"],["2024-12-09","",0,1,2,0,30,1000,null,""],["2024-12-11","",0,2,0,0,0,2000,null,""],["2024-12-12","",0,2,0,2,0,2030,null,""],["2024-12-13","ค่า Texus Star",0,0,0,0,0,0,null,""],["2024-12-15","",0,6,5,0,75,6000,null,""],["2024-12-16","",0,2,0,3,0,2045,null,""],["2024-12-18","กระสุนตู้ขาย 50",0,0,0,0,0,0,null,"84+50"],["2024-12-19","ค่าอุปกรณ์รถยนต์",0,0,0,2,-1223,30,null,""],["2024-12-21","",8,0,13,0,8195,0,null,""],["2024-12-20","อุปกรณ์ BB Gun",0,0,0,0,-7000,0,null,""],["2024-12-22","",0,0,0,0,0,0,null,""],["2024-12-23","",0,3,0,2,0,3030,null,""],["2024-12-27","",1,0,1,3,1015,45,null,""],["2025-01-03","",1,0,1,1,1015,15,null,""],["2025-01-07","",1,0,0,0,1000,0,null,""],["2025-01-08","ค่า Texus star",0,0,0,0,-15000,0,null,""],["2025-01-09","",4,0,0,0,4000,0,null,""],["2025-01-11","",2,0,8,0,2120,0,null,""],["2025-01-20","",1,0,1,0,1015,0,null,""],["2025-01-21","",0,6,12,0,180,6000,null,""],["2025-01-24","",17,0,75,0,18125,0,null,""],["2025-01-29","",1,3,0,0,1000,3000,null,""],["2025-02-05","",3,0,4,0,3060,0,null,""],["2025-02-06","",0,0,0,13,0,195,null,""],["2025-02-10","",12,0,30,0,12450,0,null,"YPO"],["2025-02-14","",0,2,0,6,0,2090,null,""],["2025-02-28","",0,0,0,0,0,0,null,""],["2025-03-01","",0,0,6,0,90,0,null,""],["2025-03-08","",0,1,0,0,0,1000,null,""],["2025-03-15","",0,0,0,0,0,0,null,"VIP CP 5 กล่อง / นกฬ 10 กล่อง"],["2025-03-17","",0,4,0,9,0,4135,null,""],["2025-03-19","",7,2,21,10,7315,2150,null,""],["2025-03-25","",2,0,4,2,2060,30,null,"ต้องเหลือกระสุน 288-94-158=36"],["2025-03-26","ค่ากระสุน 10,000 นัด",0,0,0,0,-170000,0,null,""],["2025-03-27","ซื้อกระสุน 200 กล่อง",0,0,0,0,0,0,null,"ต้องมีกระสุน 200+36=236"],["2025-04-27","",0,1,0,1,0,1015,null,""],["2025-05-01","",0,0,0,1,0,15,null,""],["2025-05-03","",0,1,0,2,0,1030,null,""],["2025-05-04","",1,0,0,0,1000,0,null,""],["2025-05-15","",1,0,1,0,1015,0,null,""],["2025-05-17","",1,0,4,0,1060,0,null,""],["2025-05-18","",0,0,2,0,30,0,null,""],["2025-05-19","กระสุน 180",0,0,0,0,0,0,null,"เงินสนาม 10507"],["2025-05-19","โอนเข้าบัญชี",0,0,0,0,27000,-27000,null,"ยอดตรวจสอบ"],["2025-05-19","ขายกระสุนไม่ลงบัญชี",31,0,31,0,31465,0,82510,"ยอดตรวจสอบ"],["2025-05-20","",7,0,6,0,7090,0,null,""],["2025-06-06","",0,3,0,0,0,3000,null,""],["2025-06-11","",0,1,0,0,0,1000,null,""],["2025-06-11","",0,2,0,0,0,2000,null,""],["2025-06-18","",0,1,0,1,0,1015,null,""],["2025-06-20","",0,0,20,0,300,0,null,""],["2025-06-25","",1,0,1,0,1015,0,null,""],["2025-06-29","",0,8,0,24,0,8360,null,""],["2025-07-08","",0,1,10,0,150,1000,null,""],["2025-07-09","",1,0,0,0,1000,0,null,""],["2025-07-15","",12,0,53,0,12795,0,null,""],["2025-07-16","",0,2,0,21,0,2315,null,""],["2025-07-23","",2,0,6,0,2090,0,null,""],["2025-07-28","",1,0,0,3,1000,45,null,""],["2025-07-31","",2,0,3,0,2045,0,null,""],["2025-08-07","",0,1,0,0,0,1000,null,""],["2025-08-09","",0,0,0,5,0,75,null,""],["2025-09-03","",0,1,0,3,0,1045,null,""],["2025-09-04","",0,1,0,0,0,1000,null,""],["2025-09-09","",0,0,8,0,120,0,null,""],["2025-09-15","",0,3,2,4,30,3060,null,""],["2025-09-16","",0,0,5,0,75,0,null,""],["2025-09-18","",1,2,0,3,1000,2045,null,""],["2025-09-24","",2,0,4,0,2060,0,null,""],["2025-10-10","",14,0,60,0,14900,0,null,"PADA"],["2025-10-28","",0,1,0,0,0,1000,null,""],["2025-10-30","ค่ากระจก",0,0,0,0,-13000,0,null,""],["2025-10-30","เข้า บช.จากกองกลาง",0,0,0,0,4000,0,null,""],["2025-10-30","คืนค่ากระจก",0,0,0,0,500,0,null,""],["2025-11-03","",2,0,0,0,2000,0,null,""],["2025-11-07","",0,0,5,0,75,0,null,""],["2025-11-15","",1,0,0,0,1000,0,null,""],["2025-11-19","",0,2,2,6,30,2090,null,""],["2025-11-22","",0,1,0,0,0,1000,null,""],["2025-11-25","",0,1,0,0,0,1000,null,""],["2025-11-28","",1,0,6,1,1090,15,null,""],["2025-12-08","",0,0,0,2,0,30,null,""],["2025-12-09","",0,0,0,2,0,30,null,""],["2025-12-22","เงินเข้าสนาม 40000",0,0,0,0,40000,-40000,null,""],["2025-12-22","ไม่ได้ลงบัญชี 36 กล่อง",30,6,0,0,30000,6000,null,""],["2025-12-20","",0,4,0,6,0,4090,null,""],["2025-12-21","",0,0,0,6,0,90,null,""],["2025-12-23","",1,0,2,0,1030,0,null,""],["2025-12-25","",0,0,0,2,0,30,null,""],["2025-12-26","",0,2,0,33,0,2495,null,""],["2025-12-29","",0,0,8,0,120,0,null,""],["2026-01-04","",0,0,0,0,0,0,null,"พี่ก้อง 5 กล่อง"],["2026-01-08","",0,1,0,0,0,1000,null,""],["2026-01-09","",0,1,0,0,0,1000,null,""],["2026-01-09","ซื้อกระสุน 10000 นัด",0,0,0,0,-167000,0,null,""],["2026-01-12","",2,0,0,0,2000,0,null,""],["2026-01-16","",1,0,0,2,1000,30,null,""],["2026-01-20","",0,0,0,2,0,30,null,""],["2026-01-21","",2,0,0,0,2000,0,null,""],["2026-01-29","",1,0,3,0,1045,0,null,""],["2026-02-12","",1,0,3,0,1045,0,null,""],["2026-03-26","",0,1,4,0,60,1000,null,""],["2026-03-30","",2,0,0,0,2000,0,null,""],["2026-04-03","",4,0,0,0,4000,0,null,""],["2026-04-10","",3,0,3,0,3045,0,null,""],["2026-04-17","",0,0,5,0,75,0,null,""],["2026-04-29","",17,0,82,0,18230,0,null,"มาเล กระสุน 17 กล่อง เป้า 82"],["2026-05-01","",3,0,10,0,3150,0,null,""],["2026-05-08","",1,0,2,0,1030,0,null,"กระสุน 1 เป้า 2 แขกผกก.โฟล์ก เก็บกับพี่แซนด์"],["2026-05-20","",0,3,0,1,0,3015,null,""],["2026-05-12","",0,1,3,0,45,1000,null,""],["2026-05-26","",0,0,0,1,0,15,null,""],["2026-05-31","",0,1,0,0,0,1000,null,""],["2026-06-01","",2,0,0,0,2000,0,null,""],["2026-06-03","",3,0,6,0,3090,0,null,""],["2026-06-06","",7,0,7,0,7105,0,null,"เงินอยู่รองแซน"],["2026-06-11","ไม่ได้ลงยอด",14,0,3,1,14045,15,null,"11 มิ.ย.69"],["2026-09-08","",0,1,0,2,0,1030,null,""],["2026-06-12","",19,0,85,0,20275,0,null,"ไม่มีจ๊ะ"],["2026-06-12","เงินเข้าบัญชี",0,0,0,0,19000,-19000,null,""],["2026-06-21","",1,0,0,0,1000,0,null,"กระสุน 9 กล่อง 9 พัลลล"],["2026-06-21","",9,0,0,0,9000,0,null,""],["2026-06-24","",5,0,10,0,5150,0,null,""],["2026-06-25","",3,0,6,0,3090,0,null,""],["2026-06-25","",0,0,0,1,0,15,null,""],["2026-07-03","",1,0,0,0,1000,0,null,"วปอ."],["2026-07-07","ค่าเป้ายิงปืนพี่แซนด์ 15000",0,0,0,0,-15000,0,null,"ค่าเป้ายิงปืนพี่แซนด์"],["2026-07-09","",0,2,0,2,0,2030,null,"กองตัวเลข"],["2026-07-10","",0,0,0,3,0,45,null,"ไม่เอาเงินทอน"],["2026-07-10","",2,0,10,0,2150,0,null,""],["2026-07-10","",2,0,2,0,2030,0,null,""],["2026-07-10","",0,0,4,0,60,0,null,""],["2026-07-10","",0,0,2,0,30,0,null,""],["2026-07-29","",0,1,0,0,0,1000,null,"เงินเก็บไว้ในลิ้นชัก"],["2026-08-21","",0,0,0,0,0,0,null,""],["2026-08-21","",0,1,0,0,0,1000,null,""],["2026-08-22","",6,0,0,0,6000,0,null,"ปอท พี่แซนด์"],["2026-09-10","",0,2,0,0,0,2000,null,"กก.5"],["2026-09-18","",0,0,0,0,0,0,null,""],["2026-09-18","",0,0,8,0,120,0,null,""],["2026-10-19","",0,0,30,0,450,0,null,""],["2026-11-05","",0,0,0,1,0,15,null,""],["2026-11-06","",1,0,0,0,1000,0,null,""],["","เงินฝาก",0,0,0,0,9000,-9000,null,"24 ต.ค.69"]];
     const SESSION_KEY = 'execpro_session_v3';
     const OPERATOR_KEY = 'execpro_operator_v1';
     const PENDING_KEY = 'execpro_pending_orders_v1';
@@ -6138,12 +6276,11 @@
     async function seedRange() {
         ledgerState.seeding = true;
         try {
-            const entries = RANGE_SEED.map((r, i) => ({ id: 'L' + String(i + 1).padStart(4, '0'), kind: 'manual', date: r[0], desc: r[1], bTr: r[2], bCash: r[3], tTr: r[4], tCash: r[5], acct: r[6], cash: r[7], total: r[8], note: r[9] }));
             const meta = { ammo: { total: null, since: '', updatedAt: '' }, actual: { acct: null, cash: null, total: null, totalManual: false, updatedAt: '' } };
-            const r1 = await api('initKey', { key: 'rangeLedger', value: entries });
+            const r1 = await api('initKey', { key: 'rangeLedger', value: [] });
             await api('initKey', { key: 'rangeMeta', value: meta });
             await syncWithCloud(false);
-            if (r1.applied) showToast('success', 'นำเข้าข้อมูลเดิมจาก Excel แล้ว', `${entries.length.toLocaleString()} แถวพร้อมใช้งานในตาราง`, { duration: 5000 });
+            if (r1.applied) showToast('info', 'ยังไม่มีรายการสนามยิงปืนบนคลาวด์', 'เริ่มจากตารางว่าง หากเคยมีข้อมูล กู้คืนได้ที่ คลังสำรองข้อมูล', { duration: 8000 });
         } catch (e) { if (e.code !== 'AUTH') showToast('error', 'เตรียมข้อมูลตั้งต้นไม่สำเร็จ', e.message); }
         finally { ledgerState.seeding = false; }
     }
@@ -6394,7 +6531,7 @@
     /* ==========================================================================
        Executive Pro v4 — ชั้นเสริมใหม่ (ส่วน A: แกนหลัก / ป๊อปอัพ / แถบสถานะ / ตรวจอัปเดต)
        ========================================================================== */
-    const V4 = window.V4 = { version: "6.0.0", sec: null };
+    const V4 = window.V4 = { version: "7.0.0", sec: null };
     const q = (sel, root) => (root || document).querySelector(sel);
     const esc = v => escapeHtml(v);
     const money = fmt, moneyS = n => (money2(n) > 0 ? '+' : '') + fmt(n), int0 = fmtQty;
@@ -6591,7 +6728,7 @@
         ['fa-shield-halved', 'ข้อมูลไม่หาย', 'บันทึกในเครื่องก่อนเสมอ แล้วส่งขึ้นคลาวด์ให้เอง แม้เน็ตหลุดหรือปิดแอป และใช้หลายเครื่องพร้อมกันได้โดยไม่ทับกัน'],
         ['fa-clock-rotate-left', 'ประวัติการแก้ไขและเรียกคืน', 'ดูสิ่งที่เพิ่ม แก้ไข หรือลบจากเครื่องนี้ และเรียกคืนได้ พร้อมสำรองข้อมูลอัตโนมัติทุกวัน'],
         ['fa-calculator', 'ยอดแม่นยำขึ้น', 'ยอดคงเหลือ ณ สิ้นช่วงที่เลือกถูกต้องแม้ช่วงนั้นไม่มีรายการ และรวมยอดขายราคาพิเศษครบ'],
-        ['fa-table-columns', 'หน้าจอเป็นระเบียบขึ้น', 'ยอดคงเหลือและตารางอยู่ใกล้ขึ้น เครื่องมือจัดเป็นหมวด สถานะระบบอยู่ที่แถบล่างจุดเดียว'],
+        ['fa-table-columns', 'หน้าตาใหม่ เมนูหาง่าย', 'คอมพิวเตอร์มีเมนูด้านซ้าย มือถือมีเมนูด้านล่าง หน้าแรกเห็นยอดและรายการล่าสุดทันที'],
         ['fa-bolt', 'ตอบสนองทันที', 'กดบันทึกแล้วเห็นรายการทันที ไม่ต้องรอคลาวด์']
     ];
     let updShown = false;
@@ -6982,9 +7119,6 @@
        ส่วน D: นำเข้าข้อมูลจาก Excel / สรุปรายเดือนสนามยิงปืน (แก้ไข-เลื่อนลำดับ) / ดึงจากรายการสนามยิงปืน / ตรวจสุขภาพข้อมูล
        ========================================================================== */
     const V4 = window.V4, q = V4.q, esc = V4.esc, money = V4.money, moneyS = V4.moneyS, int0 = V4.int0;
-    const XL_SHOOT = [{"id": "xl69-carry", "month": "ยกยอดมา", "year": "2569", "adjType": "income_carry", "expDesc": "ยกยอดปี 2568", "expAmt": 199855.0, "bTrQ": 0, "bBCQ": 0, "tTrQ": 0, "tBCQ": 0, "seq": 1, "src": "excel69"}, {"id": "xl69-01-s", "month": "ม.ค.", "year": "2569", "adjType": "expense", "expDesc": "", "expAmt": 0, "bTrQ": 6.0, "bBCQ": 2.0, "tTrQ": 3.0, "tBCQ": 4.0, "seq": 1, "src": "excel69"}, {"id": "xl69-01-x", "month": "ม.ค.", "year": "2569", "adjType": "expense", "expDesc": "ซื้อกระสุน 10000 นัด", "expAmt": 167000.0, "bTrQ": 0, "bBCQ": 0, "tTrQ": 0, "tBCQ": 0, "seq": 2, "src": "excel69"}, {"id": "xl69-02-s", "month": "ก.พ.", "year": "2569", "adjType": "expense", "expDesc": "", "expAmt": 0, "bTrQ": 1.0, "bBCQ": 0.0, "tTrQ": 3.0, "tBCQ": 0.0, "seq": 1, "src": "excel69"}, {"id": "xl69-03-s", "month": "มี.ค.", "year": "2569", "adjType": "expense", "expDesc": "", "expAmt": 0, "bTrQ": 2.0, "bBCQ": 1.0, "tTrQ": 4.0, "tBCQ": 0.0, "seq": 1, "src": "excel69"}, {"id": "xl69-04-s", "month": "เม.ย.", "year": "2569", "adjType": "expense", "expDesc": "", "expAmt": 0, "bTrQ": 24.0, "bBCQ": 0.0, "tTrQ": 90.0, "tBCQ": 0.0, "seq": 1, "src": "excel69"}, {"id": "xl69-05-s", "month": "พ.ค.", "year": "2569", "adjType": "expense", "expDesc": "", "expAmt": 0, "bTrQ": 4.0, "bBCQ": 5.0, "tTrQ": 15.0, "tBCQ": 2.0, "seq": 1, "src": "excel69"}, {"id": "xl69-06-s", "month": "มิ.ย.", "year": "2569", "adjType": "expense", "expDesc": "", "expAmt": 0, "bTrQ": 63.0, "bBCQ": 1.0, "tTrQ": 117.0, "tBCQ": 4.0, "seq": 1, "src": "excel69"}, {"id": "xl69-07-s", "month": "ก.ค.", "year": "2569", "adjType": "expense", "expDesc": "", "expAmt": 0, "bTrQ": 5.0, "bBCQ": 3.0, "tTrQ": 18.0, "tBCQ": 5.0, "seq": 1, "src": "excel69"}, {"id": "xl69-07-x", "month": "ก.ค.", "year": "2569", "adjType": "expense", "expDesc": "ค่าเป้ายิงปืนพี่แซนด์", "expAmt": 15000.0, "bTrQ": 0, "bBCQ": 0, "tTrQ": 0, "tBCQ": 0, "seq": 2, "src": "excel69"}, {"id": "xl69-08-s", "month": "ส.ค.", "year": "2569", "adjType": "expense", "expDesc": "", "expAmt": 0, "bTrQ": 6.0, "bBCQ": 1.0, "tTrQ": 0.0, "tBCQ": 0.0, "seq": 1, "src": "excel69"}, {"id": "xl69-09-s", "month": "ก.ย.", "year": "2569", "adjType": "expense", "expDesc": "", "expAmt": 0, "bTrQ": 0.0, "bBCQ": 2.0, "tTrQ": 8.0, "tBCQ": 0.0, "seq": 1, "src": "excel69"}, {"id": "xl69-10-s", "month": "ต.ค.", "year": "2569", "adjType": "expense", "expDesc": "", "expAmt": 0, "bTrQ": 0.0, "bBCQ": 0.0, "tTrQ": 30.0, "tBCQ": 0.0, "seq": 1, "src": "excel69"}, {"id": "xl69-11-s", "month": "พ.ย.", "year": "2569", "adjType": "expense", "expDesc": "", "expAmt": 0, "bTrQ": 1.0, "bBCQ": 0.0, "tTrQ": 0.0, "tBCQ": 1.0, "seq": 1, "src": "excel69"}];
-    const XL_CENTRAL = [{"id": "cg-001", "date": "2025-05-08", "desc": "เงินทำงาน ปอท.", "inCash": 0, "inAcc": 6583.0, "outCash": 0, "outAcc": 0, "note": "รับ 17,000 หักค่าใช้จ่าย เหลือ 13,167", "attachment": "", "src": "excelcg"}, {"id": "cg-002", "date": "2025-05-16", "desc": "สอน สรรพาสามิตร", "inCash": 1000.0, "inAcc": 0, "outCash": 0, "outAcc": 0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-003", "date": "2025-05-16", "desc": "เงินในกล่อง", "inCash": 4115.0, "inAcc": 0, "outCash": 0, "outAcc": 0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-004", "date": "2025-05-26", "desc": "ค่าซักผ้า", "inCash": 0, "inAcc": 0, "outCash": 0, "outAcc": 568.0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-005", "date": "2025-05-26", "desc": "ในกล่อง", "inCash": 3000.0, "inAcc": 0, "outCash": 4000.0, "outAcc": 0, "note": "ใช้งานอะไรไม่รู้น่าจะสาธิตเงินสด ลืม", "attachment": "", "src": "excelcg"}, {"id": "cg-006", "date": "2025-07-30", "desc": "IDPA PAD", "inCash": 0, "inAcc": 0, "outCash": 0, "outAcc": 2889.0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-007", "date": "2025-08-02", "desc": "เงิน กก.5", "inCash": 2000.0, "inAcc": 0, "outCash": 0, "outAcc": 0, "note": "จับคดี ชนตำรวจ", "attachment": "", "src": "excelcg"}, {"id": "cg-008", "date": "2025-08-03", "desc": "เงินสวาท", "inCash": 4000.0, "inAcc": 0, "outCash": 0, "outAcc": 0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-009", "date": "2025-09-14", "desc": "สอน ปคบ", "inCash": 0, "inAcc": 14000.0, "outCash": 0, "outAcc": 0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-010", "date": "2025-09-12", "desc": "ค่ากระสุน", "inCash": 0, "inAcc": 0, "outCash": 9850.0, "outAcc": 0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-011", "date": "2025-09-15", "desc": "ค่ากระจก", "inCash": 0, "inAcc": 0, "outCash": 0, "outAcc": 11500.0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-012", "date": "2025-09-15", "desc": "รีเซ็ต", "inCash": 0, "inAcc": 0, "outCash": 265.0, "outAcc": 5626.0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-013", "date": "2025-10-29", "desc": "รับโอนจากณัฐ", "inCash": 0, "inAcc": 4050.0, "outCash": 0, "outAcc": 0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-014", "date": "2025-10-29", "desc": "นับจากกล่อง", "inCash": 1265.0, "inAcc": 0, "outCash": 0, "outAcc": 0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-015", "date": "2025-10-30", "desc": "โอนจากสนาม", "inCash": 0, "inAcc": 13000.0, "outCash": 0, "outAcc": 0, "note": "สนามยิงปืนมาช่วย", "attachment": "", "src": "excelcg"}, {"id": "cg-016", "date": "2025-10-30", "desc": "ค่ากระจกรถ", "inCash": 0, "inAcc": 0, "outCash": 0, "outAcc": 17000.0, "note": "กอล์ฟ", "attachment": "", "src": "excelcg"}, {"id": "cg-017", "date": "2025-10-30", "desc": "ทอนค่ากระจก", "inCash": 0, "inAcc": 500.0, "outCash": 0, "outAcc": 0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-018", "date": "2025-12-01", "desc": "เงินเหลือจากแอปลิป", "inCash": 0, "inAcc": 11100.0, "outCash": 0, "outAcc": 0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-019", "date": "2025-12-01", "desc": "เงินเหลือจากส่งผู้ร้ายฯ", "inCash": 22000.0, "inAcc": 0, "outCash": 0, "outAcc": 0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-020", "date": "2025-12-02", "desc": "ค่าข้าวน้อง", "inCash": 0, "inAcc": 0, "outCash": 0, "outAcc": 500.0, "note": "งาน กก.3", "attachment": "", "src": "excelcg"}, {"id": "cg-021", "date": "2025-12-19", "desc": "ค่ากระจกรถ", "inCash": 0, "inAcc": 0, "outCash": 0, "outAcc": 10500.0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-022", "date": "2025-12-22", "desc": "เข้า บช.", "inCash": 0, "inAcc": 22000.0, "outCash": 22000.0, "outAcc": 0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-024", "date": "2026-02-13", "desc": "(ไม่ระบุรายการ)", "inCash": 2740.0, "inAcc": 0, "outCash": 0, "outAcc": 0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-025", "date": "2026-02-13", "desc": "(ไม่ระบุรายการ)", "inCash": 0, "inAcc": 0, "outCash": 3700.0, "outAcc": 0, "note": "ยอดหายไป 500", "attachment": "", "src": "excelcg"}, {"id": "cg-026", "date": "2026-02-23", "desc": "(ไม่ระบุรายการ)", "inCash": 0, "inAcc": 0, "outCash": 0, "outAcc": 2000.0, "note": "เก็ทเบิก", "attachment": "", "src": "excelcg"}, {"id": "cg-027", "date": "2026-03-02", "desc": "(ไม่ระบุรายการ)", "inCash": 5000.0, "inAcc": 0, "outCash": 0, "outAcc": 5000.0, "note": "กดเบิกไปเคสยิงตำรวจทางหลวง/คืนแล้ว", "attachment": "", "src": "excelcg"}, {"id": "cg-028", "date": "2026-03-04", "desc": "ค่าข้าวเคสสวีเดน", "inCash": 0, "inAcc": 0, "outCash": 0, "outAcc": 320.0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-029", "date": "2026-03-27", "desc": "ค่ากาแฟสวาทชาเล้น", "inCash": 0, "inAcc": 0, "outCash": 0, "outAcc": 5000.0, "note": "ให้เก็ท", "attachment": "", "src": "excelcg"}, {"id": "cg-030", "date": "2026-05-19", "desc": "สลับ", "inCash": 4000.0, "inAcc": 0, "outCash": 0, "outAcc": 4000.0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-031", "date": "2026-05-27", "desc": "ค่ากาแฟ", "inCash": 0, "inAcc": 0, "outCash": 0, "outAcc": 456.0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-032", "date": "2026-05-27", "desc": "ค่าซักผ้าปูโต๊ะ", "inCash": 0, "inAcc": 0, "outCash": 0, "outAcc": 100.0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-033", "date": "2026-05-28", "desc": "ค่าอุปกรณ์ดูงาน FBi", "inCash": 0, "inAcc": 0, "outCash": 0, "outAcc": 1186.0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-034", "date": "2026-05-29", "desc": "ค่าของแขกพี่ก้อง FBI", "inCash": 0, "inAcc": 1751.0, "outCash": 0, "outAcc": 0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-035", "date": "2026-06-25", "desc": "ซ่อมมอไซค์", "inCash": 0, "inAcc": 0, "outCash": 0, "outAcc": 1000.0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-036", "date": "2026-07-03", "desc": "ค่าดูงาน", "inCash": 0, "inAcc": 300.0, "outCash": 0, "outAcc": 0, "note": "วปอ.", "attachment": "", "src": "excelcg"}, {"id": "cg-037", "date": "2026-07-03", "desc": "ค่าดูงาน", "inCash": 0, "inAcc": 200.0, "outCash": 0, "outAcc": 0, "note": "วปอ.", "attachment": "", "src": "excelcg"}, {"id": "cg-039", "date": "2026-07-10", "desc": "active สาธิตวัดพระศรี", "inCash": 0, "inAcc": 360.0, "outCash": 0, "outAcc": 0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-040", "date": "2026-07-21", "desc": "ตรวจรับ", "inCash": 9000.0, "inAcc": 0, "outCash": 0, "outAcc": 0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-041", "date": "2026-08-04", "desc": "active", "inCash": 300.0, "inAcc": 0, "outCash": 0, "outAcc": 0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-042", "date": "2026-08-05", "desc": "งานแม่สอด", "inCash": 0, "inAcc": 852.0, "outCash": 0, "outAcc": 0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-043", "date": "2026-08-18", "desc": "วิทยากร รร.สุขุม", "inCash": 0, "inAcc": 960.0, "outCash": 0, "outAcc": 0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-044", "date": "2026-08-21", "desc": "วิทยากร มหิดล", "inCash": 0, "inAcc": 1000.0, "outCash": 0, "outAcc": 0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-045", "date": "2026-08-26", "desc": "วิทยากร มหิดล", "inCash": 0, "inAcc": 1800.0, "outCash": 0, "outAcc": 0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-046", "date": "2026-08-27", "desc": "วิทยากร shrewsbury", "inCash": 0, "inAcc": 1200.0, "outCash": 0, "outAcc": 0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-047", "date": "2026-08-28", "desc": "op กอง 5", "inCash": 1000.0, "inAcc": 0, "outCash": 0, "outAcc": 0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-048", "date": "2026-08-29", "desc": "ไปทำงาน กก.2", "inCash": 0, "inAcc": 0, "outCash": 3567.0, "outAcc": 0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-049", "date": "2026-08-31", "desc": "ทำงาน กก.2", "inCash": 0, "inAcc": 3567.0, "outCash": 0, "outAcc": 0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-050", "date": "2026-08-31", "desc": "เข้าบัญชี", "inCash": 0, "inAcc": 200.0, "outCash": 200.0, "outAcc": 0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-051", "date": "2026-09-01", "desc": "ย้าย", "inCash": 6000.0, "inAcc": 0, "outCash": 0, "outAcc": 6000.0, "note": "กระสุน", "attachment": "", "src": "excelcg"}, {"id": "cg-052", "date": "2026-09-05", "desc": "active", "inCash": 0, "inAcc": 450.0, "outCash": 0, "outAcc": 0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-053", "date": "2026-09-08", "desc": "ย้าย", "inCash": 2000.0, "inAcc": 0, "outCash": 0, "outAcc": 2000.0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-054", "date": "2026-09-12", "desc": "active", "inCash": 0, "inAcc": 450.0, "outCash": 0, "outAcc": 0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-055", "date": "2026-09-20", "desc": "active", "inCash": 0, "inAcc": 450.0, "outCash": 0, "outAcc": 0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-056", "date": "2026-09-20", "desc": "สลับ", "inCash": 4000.0, "inAcc": 0, "outCash": 0, "outAcc": 4000.0, "note": "กดเป็นเงินสดตอนทำงาน (ย้อนหลัง)", "attachment": "", "src": "excelcg"}, {"id": "cg-057", "date": "2026-10-06", "desc": "สอน ปคบ.", "inCash": 0, "inAcc": 12000.0, "outCash": 0, "outAcc": 0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-058", "date": "2026-10-07", "desc": "active", "inCash": 0, "inAcc": 400.0, "outCash": 0, "outAcc": 0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-059", "date": "2026-10-07", "desc": "active", "inCash": 0, "inAcc": 600.0, "outCash": 0, "outAcc": 0, "note": "อรุณประดิษฐ์", "attachment": "", "src": "excelcg"}, {"id": "cg-060", "date": "2026-10-09", "desc": "active", "inCash": 0, "inAcc": 1000.0, "outCash": 0, "outAcc": 0, "note": "SIIT รังสิต", "attachment": "", "src": "excelcg"}, {"id": "cg-061", "date": "2026-10-13", "desc": "ขายกระสุนลูกแบงค์", "inCash": 1000.0, "inAcc": 0, "outCash": 0, "outAcc": 0, "note": "จากพี่โจ้", "attachment": "", "src": "excelcg"}, {"id": "cg-062", "date": "2026-10-13", "desc": "เบี้ยเลี้ยงครูฝึก", "inCash": 500.0, "inAcc": 0, "outCash": 0, "outAcc": 0, "note": "บย.สส.", "attachment": "", "src": "excelcg"}, {"id": "cg-063", "date": "2026-10-15", "desc": "ค่าแก๊ส", "inCash": 0, "inAcc": 0, "outCash": 1400.0, "outAcc": 0, "note": "บนดาดฟ้า", "attachment": "", "src": "excelcg"}, {"id": "cg-064", "date": "2026-10-15", "desc": "กก.2 บก.ป.", "inCash": 0, "inAcc": 2000.0, "outCash": 0, "outAcc": 0, "note": "ชิงทอง", "attachment": "", "src": "excelcg"}, {"id": "cg-065", "date": "2026-10-19", "desc": "กด", "inCash": 6000.0, "inAcc": 0, "outCash": 0, "outAcc": 6000.0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-066", "date": "2026-10-24", "desc": "เข้าบัญชี", "inCash": 0, "inAcc": 20000.0, "outCash": 20000.0, "outAcc": 0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-067", "date": "2026-10-27", "desc": "Active", "inCash": 100.0, "inAcc": 300.0, "outCash": 0, "outAcc": 0, "note": "Tilleke & gibbins international (สำนักงานกฎหมาย)", "attachment": "", "src": "excelcg"}, {"id": "cg-068", "date": "2026-10-27", "desc": "กด", "inCash": 4500.0, "inAcc": 0, "outCash": 0, "outAcc": 4500.0, "note": "", "attachment": "", "src": "excelcg"}, {"id": "cg-069", "date": "2026-11-04", "desc": "กก.3 บก.ป.", "inCash": 0, "inAcc": 1000.0, "outCash": 0, "outAcc": 0, "note": "เคสเข้าระบบ Crime", "attachment": "", "src": "excelcg"}, {"id": "cg-070", "date": "2026-11-06", "desc": "Active", "inCash": 0, "inAcc": 210.0, "outCash": 0, "outAcc": 0, "note": "magnet นนทบุรี มะขาม", "attachment": "", "src": "excelcg"}, {"id": "cg-071", "date": "2026-11-06", "desc": "Active", "inCash": 0, "inAcc": 210.0, "outCash": 0, "outAcc": 0, "note": "บิว / รร.หนองเสือวิทยาคม", "attachment": "", "src": "excelcg"}, {"id": "cg-072", "date": "2026-11-06", "desc": "Active", "inCash": 0, "inAcc": 210.0, "outCash": 0, "outAcc": 0, "note": "นิค", "attachment": "", "src": "excelcg"}, {"id": "cg-073", "date": "2026-11-09", "desc": "Active", "inCash": 0, "inAcc": 140.0, "outCash": 0, "outAcc": 0, "note": "บิว", "attachment": "", "src": "excelcg"}, {"id": "cg-074", "date": "2026-11-09", "desc": "Active", "inCash": 0, "inAcc": 140.0, "outCash": 0, "outAcc": 0, "note": "ต้น", "attachment": "", "src": "excelcg"}, {"id": "cg-075", "date": "2026-11-09", "desc": "Active", "inCash": 0, "inAcc": 140.0, "outCash": 0, "outAcc": 0, "note": "จา", "attachment": "", "src": "excelcg"}, {"id": "cg-076", "date": "2026-11-09", "desc": "Active", "inCash": 0, "inAcc": 140.0, "outCash": 0, "outAcc": 0, "note": "ฟลุ๊ค", "attachment": "", "src": "excelcg"}];
-    const XL_FIXES = [{"row": "1", "what": "ปี 1968 → 2025", "was": "1968-05-08", "now": "2025-05-08"}, {"row": "2", "what": "ปี 1968 → 2025", "was": "1968-05-16", "now": "2025-05-16"}, {"row": "3", "what": "ปี 1968 → 2025", "was": "1968-05-16", "now": "2025-05-16"}, {"row": "9", "what": "ปี 1968 → 2025", "was": "1968-09-14", "now": "2025-09-14"}, {"row": "10", "what": "ปี 1968 → 2025", "was": "1968-09-12", "now": "2025-09-12"}, {"row": "12", "what": "วันที่ว่าง → ใช้วันที่ของรายการก่อนหน้า", "was": null, "now": "2025-09-15"}, {"row": "24", "what": "รายการว่าง → \"(ไม่ระบุรายการ)\"", "was": null, "now": "(ไม่ระบุรายการ)"}, {"row": "25", "what": "วันที่ย้อนหลังผิดลำดับ → ใช้วันที่ของรายการก่อนหน้า", "was": "2025-07-03", "now": "2026-02-13"}, {"row": "25", "what": "รายการว่าง → \"(ไม่ระบุรายการ)\"", "was": null, "now": "(ไม่ระบุรายการ)"}, {"row": "26", "what": "รายการว่าง → \"(ไม่ระบุรายการ)\"", "was": null, "now": "(ไม่ระบุรายการ)"}, {"row": "27", "what": "รายการว่าง → \"(ไม่ระบุรายการ)\"", "was": null, "now": "(ไม่ระบุรายการ)"}, {"row": "31", "what": "ปี 1969 → 2026", "was": "1969-05-27", "now": "2026-05-27"}, {"row": "40", "what": "ปี 1969 → 2026", "was": "1969-07-21", "now": "2026-07-21"}, {"row": "64", "what": "ปี 1969 → 2026", "was": "1969-10-15", "now": "2026-10-15"}, {"row": "65", "what": "ปี 1969 → 2026", "was": "1969-10-19", "now": "2026-10-19"}, {"row": "67", "what": "ปี 1969 → 2026", "was": "1969-10-27", "now": "2026-10-27"}];
     const BASELINE_END = '2026-11-06';   // ไฟล์สรุปปี 2569 ครอบคลุมรายการถึงวันที่นี้ (ตรงกับรายการล่าสุดในตารางสนามยิงปืนที่ยอดเท่ากับเดือน พ.ย.)
     const LD_CUT_KEY = 'execpro_v4_ldcut';
     const MON = thMonths;
@@ -7021,107 +7155,6 @@
         try { refreshCurrentView(); } catch (e) { }
         V4.afterSync && V4.afterSync();
     }
-    function downloadBackupSilently() {
-        const payload = { app: 'Executive Pro', note: 'สำรองอัตโนมัติก่อนนำเข้าข้อมูล', exportedAt: new Date().toISOString(), generalRecords: appData.generalRecords, shootingRecords: appData.shootingRecords, rangeLedger: appData.rangeLedger, rangeMeta: appData.rangeMeta };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `ExecutivePro_Backup_ก่อนนำเข้า_${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.json`;
-        document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    }
-
-    /* ---------- ศูนย์นำเข้าข้อมูล ---------- */
-    V4.openImport = function () {
-        if (!session || session.role !== 'admin') return V4.popup({ type: 'warn', title: 'เฉพาะผู้ดูแลระบบ', msg: 'กรุณาเข้าสู่ระบบผู้ดูแลก่อนนำเข้าข้อมูล', block: true });
-        const sFin = replayShoot(XL_SHOOT).bal, gFin = replayGeneral(XL_CENTRAL);
-        const sHave = appData.shootingRecords.filter(r => String(r.src) === 'excel69').length, gHave = appData.generalRecords.filter(r => String(r.src) === 'excelcg').length;
-        const sh = V4.sheet({
-            title: 'นำเข้าข้อมูลจากไฟล์ Excel', sub: 'ทุกขั้นตอนมีตัวอย่างให้ตรวจก่อนลงข้อมูลจริง', icon: 'fa-file-import', size: 'w-lg', foot: false,
-            body: `<div class="grid md:grid-cols-2 gap-3">
-                <div class="v4-card flex flex-col gap-2"><div class="flex items-center gap-2"><div class="v4-sh-ic" style="background:linear-gradient(135deg,#059669,#10b981)"><i class="fas fa-crosshairs"></i></div><div><div class="font-extrabold text-[13px]">สรุปบัญชีสนามยิงปืน ปี 2569</div><div class="text-[11px] text-slate-500">ยกยอดปี 2568 + ม.ค.–พ.ย. 2569</div></div></div>
-                    <div class="text-[11.5px]">${XL_SHOOT.length} รายการ · คงเหลือสุดท้าย <b>${money(sFin)}</b> บาท</div>
-                    <div>${sHave ? '<span class="v4-tag ok"><i class="fas fa-check"></i> นำเข้าแล้ว ' + sHave + ' รายการ</span>' : '<span class="v4-tag warn">ยังไม่ได้นำเข้า</span>'}</div>
-                    <div class="text-[10.5px] text-slate-500">ลงข้อมูลก่อน แล้วค่อยดึงสรุปต่อจากรายการสนามยิงปืน</div>
-                    <button type="button" class="v4-btn ok mt-auto" data-imp="shoot"><i class="fas fa-eye"></i> ดูตัวอย่างและนำเข้า</button></div>
-                <div class="v4-card flex flex-col gap-2"><div class="flex items-center gap-2"><div class="v4-sh-ic"><i class="fas fa-landmark"></i></div><div><div class="font-extrabold text-[13px]">บัญชีกองกลาง (ปัจจุบัน)</div><div class="text-[11px] text-slate-500">ตามไฟล์ "เงินส่วนกลาง" ถึง 9 พ.ย. 2569</div></div></div>
-                    <div class="text-[11.5px]">${XL_CENTRAL.length} รายการ · คงเหลือ <b>${money(gFin.t)}</b> (สด ${int0(gFin.c)} / บัญชี ${int0(gFin.a)})</div>
-                    <div>${gHave ? '<span class="v4-tag ok"><i class="fas fa-check"></i> นำเข้าแล้ว ' + gHave + ' รายการ</span>' : '<span class="v4-tag warn">ยังไม่ได้นำเข้า</span>'}</div>
-                    <div class="text-[10.5px] text-slate-500">แก้ปีที่พิมพ์ผิดในไฟล์ (1968/1969 → 2568/2569) ให้อัตโนมัติ</div>
-                    <button type="button" class="v4-btn primary mt-auto" data-imp="central"><i class="fas fa-eye"></i> ดูตัวอย่างและนำเข้า</button></div>
-            </div>
-            <div class="mt-3 flex justify-end"><button type="button" class="v4-btn ghost" data-x2>ปิด</button></div>`
-        });
-        sh.q('[data-x2]').onclick = () => sh.close();
-        sh.qa('[data-imp]').forEach(b => b.onclick = () => { sh.close(); previewImport(b.dataset.imp); });
-    };
-
-    function previewImport(kind) {
-        const isS = kind === 'shoot';
-        const st = { mode: 'replace', backup: true };
-        const incoming = isS ? XL_SHOOT : XL_CENTRAL;
-        const existing = isS ? appData.shootingRecords : appData.generalRecords;
-        const sh = V4.sheet({
-            title: isS ? 'ตัวอย่างนำเข้า: สรุปบัญชีสนามยิงปืน 2569' : 'ตัวอย่างนำเข้า: บัญชีกองกลาง', sub: `${incoming.length} รายการจากไฟล์ Excel`, icon: 'fa-file-import', size: 'w-xl',
-            body: `<div class="space-y-3"><div class="flex flex-wrap items-center gap-3"><div class="v4-seg" id="impMode"><button type="button" data-v="replace">${isS ? 'แทนที่ข้อมูลปี 2569 เดิม' : 'แทนที่ข้อมูลเดิมทั้งหมด'}</button><button type="button" data-v="merge">เพิ่มเฉพาะรายการที่ยังไม่มี</button></div>
-                <label class="v4-remember !mt-0"><input type="checkbox" id="impBak" class="hidden" checked><span class="v4-switch"></span> ดาวน์โหลดไฟล์สำรองก่อนนำเข้า</label></div>
-                <div id="impImpact"></div>
-                <div class="v4-prev-wrap" style="max-height:44vh"><div id="impTbl"></div></div></div>`,
-            foot: '<button type="button" class="v4-btn ghost" data-c>ยกเลิก</button><button type="button" class="v4-btn ok" id="impGo"><i class="fas fa-file-import"></i> ยืนยันนำเข้า</button>'
-        });
-        const paint = () => {
-            sh.qa('#impMode button').forEach(b => b.classList.toggle('on', b.dataset.v === st.mode));
-            const have = new Set(existing.map(r => String(r.id)));
-            let after, removed, added, warn = '';
-            if (isS) {
-                removed = st.mode === 'replace' ? existing.filter(r => String(r.year || '2569') === '2569' && r.src !== 'ledger') : [];
-                const rm = new Set(removed.map(r => String(r.id)));
-                const add = incoming.filter(r => st.mode === 'replace' || !have.has(String(r.id))); added = add;
-                after = replayShoot(existing.filter(r => !rm.has(String(r.id))).concat(add));
-            } else {
-                removed = st.mode === 'replace' ? existing.slice() : [];
-                const add = incoming.filter(r => st.mode === 'replace' || !have.has(String(r.id))); added = add;
-                after = replayGeneral((st.mode === 'replace' ? [] : existing).concat(add));
-                const att = removed.filter(r => r.attachment).length; if (att) warn = `<div class="v4-tag warn" style="display:flex;margin-top:6px"><i class="fas fa-paperclip"></i> ${att} รายการเดิมมีสลิปแนบ จะหายไปในโหมดแทนที่ — แนะนำ "เพิ่มเฉพาะรายการที่ยังไม่มี"</div>`;
-            }
-            const beforeBal = isS ? replayShoot(existing).bal : replayGeneral(existing).t, afterBal = isS ? after.bal : after.t;
-            sh.q('#impImpact').innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <div class="v4-card !p-2.5"><div class="text-[10px] text-slate-500 font-bold">ข้อมูลเดิมในระบบ</div><div class="font-extrabold">${existing.length.toLocaleString()} รายการ</div></div>
-                <div class="v4-card !p-2.5"><div class="text-[10px] text-slate-500 font-bold">จะถูกแทนที่/ลบ</div><div class="font-extrabold ${removed.length ? 'text-rose-600' : ''}">${removed.length.toLocaleString()} รายการ</div></div>
-                <div class="v4-card !p-2.5"><div class="text-[10px] text-slate-500 font-bold">จะเพิ่มใหม่</div><div class="font-extrabold text-emerald-600">${added.length.toLocaleString()} รายการ</div></div>
-                <div class="v4-card !p-2.5"><div class="text-[10px] text-slate-500 font-bold">ยอดคงเหลือ ก่อน → หลัง</div><div class="font-extrabold text-[12px]">${int0(beforeBal)} → <span class="text-indigo-600">${int0(afterBal)}</span></div></div></div>${warn}
-                ${!isS && XL_FIXES.length ? `<details class="mt-2 text-[11px]"><summary class="cursor-pointer font-bold text-amber-600">มีข้อมูลในไฟล์ที่ระบบปรับให้อัตโนมัติ ${XL_FIXES.length} จุด (กดดู)</summary><div class="mt-1 text-slate-500 leading-relaxed">${XL_FIXES.map(f => `แถวที่ ${esc(f.row)}: ${esc(f.what)}${f.now ? ' (' + esc(f.now) + ')' : ''}`).join('<br>')}<br>แถวที่ 38 (“สลับ” ไม่มียอดเงิน) ข้ามไป</div></details>` : ''}`;
-            const tbl = isS
-                ? `<table class="v4-table"><thead><tr><th>เดือน/ปี</th><th>รายการ</th><th>กระสุนโอน</th><th>กระสุนสด</th><th>เป้าโอน</th><th>เป้าสด</th><th>ยอดขาย</th><th>รายการพิเศษ</th><th>คงเหลือ</th></tr></thead><tbody>${
-                    replayShoot(added).rows.map(x => { const r = x.r; const adj = r.adjType === 'income_carry'; return `<tr><td class="c">${esc(r.month)} ${esc(r.year)}</td><td class="l">${esc(r.expDesc || (r.expAmt ? '' : 'ยอดขายประจำเดือน'))}</td><td>${int0(r.bTrQ) || '-'}</td><td>${int0(r.bBCQ) || '-'}</td><td>${int0(r.tTrQ) || '-'}</td><td>${int0(r.tBCQ) || '-'}</td><td>${x.sales ? int0(x.sales) : '-'}</td><td class="${adj ? 'text-emerald-600' : 'text-rose-600'}">${r.expAmt ? (adj ? '+' : '-') + int0(r.expAmt) : '-'}</td><td><b>${int0(x.bal)}</b></td></tr>`; }).join('') || '<tr><td class="c" colspan="9" style="padding:18px">ไม่มีรายการใหม่ (นำเข้าครบแล้ว)</td></tr>'}</tbody></table>`
-                : `<table class="v4-table"><thead><tr><th>วันที่</th><th>รายการ</th><th>รับสด</th><th>รับโอน</th><th>จ่ายสด</th><th>จ่ายโอน</th><th>คงเหลือรวม</th><th>หมายเหตุ</th></tr></thead><tbody>${
-                    replayGeneral(added).rows.map(x => { const r = x.r; return `<tr><td class="c">${esc(formatDateThaiShort(r.date))}</td><td class="l">${esc(r.desc)}</td><td>${int0(r.inCash) || '-'}</td><td>${int0(r.inAcc) || '-'}</td><td>${int0(r.outCash) || '-'}</td><td>${int0(r.outAcc) || '-'}</td><td><b>${int0(x.t)}</b></td><td class="l">${esc(r.note || '')}</td></tr>`; }).join('') || '<tr><td class="c" colspan="8" style="padding:18px">ไม่มีรายการใหม่ (นำเข้าครบแล้ว)</td></tr>'}</tbody></table>`;
-            sh.q('#impTbl').innerHTML = tbl;
-            sh.q('#impGo').disabled = !added.length && !removed.length;
-            st.added = added; st.removed = removed;
-        };
-        sh.qa('#impMode button').forEach(b => b.onclick = () => { st.mode = b.dataset.v; paint(); });
-        sh.q('#impBak').onchange = e => { st.backup = e.target.checked; };
-        sh.q('[data-c]').onclick = () => sh.close();
-        sh.q('#impGo').onclick = async () => {
-            const go = sh.q('#impGo'); go.disabled = true; go.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> กำลังนำเข้า...';
-            try {
-                if (!(await ensureCloudReady())) { go.disabled = false; go.innerHTML = '<i class="fas fa-file-import"></i> ยืนยันนำเข้า'; return; }
-                if (st.backup) downloadBackupSilently();
-                if (isS) {
-                    const rm = new Set(st.removed.map(r => String(r.id)));
-                    appData.shootingRecords = appData.shootingRecords.filter(r => !rm.has(String(r.id))).concat(JSON.parse(JSON.stringify(st.added)));
-                } else {
-                    const rm = new Set(st.removed.map(r => String(r.id)));
-                    appData.generalRecords = appData.generalRecords.filter(r => !rm.has(String(r.id))).concat(JSON.parse(JSON.stringify(st.added)));
-                }
-                const ok = await saveToCloud('กำลังนำเข้าข้อมูลขึ้นคลาวด์...');
-                await afterDataChange();
-                sh.close();
-                if (ok) V4.popup({ type: 'ok', title: 'นำเข้าข้อมูลสำเร็จ', msg: `เพิ่ม ${st.added.length} รายการ${st.removed.length ? ' · แทนที่ ' + st.removed.length + ' รายการ' : ''}`, confetti: true, duration: 2600 });
-                if (ok && isS) setTimeout(() => V4.openLedgerSync && V4.afterSync && V4.afterSync(true), 600);
-            } catch (e) { go.disabled = false; go.innerHTML = '<i class="fas fa-file-import"></i> ยืนยันนำเข้า'; V4.popup({ type: 'bad', title: 'นำเข้าไม่สำเร็จ', msg: e.message || 'ลองใหม่อีกครั้ง', block: true }); }
-        };
-        paint();
-    }
-
     /* ---------- เลื่อนลำดับรายการในเดือนเดียวกัน ---------- */
     V4.moveBtns = id => `<span class="v4-move"><button type="button" onclick="V4.moveShoot('${jsArg(id)}',-1)" title="เลื่อนขึ้น" aria-label="เลื่อนขึ้น"><i class="fas fa-chevron-up"></i></button><button type="button" onclick="V4.moveShoot('${jsArg(id)}',1)" title="เลื่อนลง" aria-label="เลื่อนลง"><i class="fas fa-chevron-down"></i></button></span><span class="act-sep"></span>`;
     let moveBusy = false;
@@ -7308,9 +7341,8 @@
         };
         paint();
     };
-    /* ---------- ลงข้อมูลอัตโนมัติ (ไฟล์ Excel + สรุปต่อจากรายการสนามยิงปืน) เมื่อผู้ดูแลเข้าระบบ ---------- */
+    /* ---------- ลงข้อมูลอัตโนมัติ (สรุปต่อจากรายการสนามยิงปืน) เมื่อผู้ดูแลเข้าระบบ ---------- */
     const SEED_KEY = 'execpro_v4_seeded';
-    const clone = x => JSON.parse(JSON.stringify(x));
     async function persistSeed(seeded) {
         V4.lsS(SEED_KEY, seeded);
         if (typeof cloudLoaded === 'undefined' || !cloudLoaded || !session || session.role !== 'admin') return;
@@ -7322,29 +7354,17 @@
         await Store.save();
     }
     V4.markSeeded = () => persistSeed({ shoot: 1, central: 1 });
-    V4._seedAsked = {};
     async function autoSeed() {
         if (V4._seeding || !session || session.role !== 'admin' || !cloudLoaded || !Store.explicit) return;
         V4._seeding = true;
         try {
             const cloudSeed = (appData.rangeMeta && appData.rangeMeta.seeded && typeof appData.rangeMeta.seeded === 'object') ? appData.rangeMeta.seeded : {};
-            const seeded = Object.assign({}, V4.lsJ(SEED_KEY, {}) || {}), lines = []; let changed = false, ask = null;
+            const seeded = Object.assign({}, V4.lsJ(SEED_KEY, {}) || {}), lines = []; let changed = false;
             if (cloudSeed.shoot) seeded.shoot = 1; if (cloudSeed.central) seeded.central = 1;
             const sHas = appData.shootingRecords.some(r => r.src === 'excel69'), gHas = appData.generalRecords.some(r => r.src === 'excelcg');
             if (sHas) seeded.shoot = 1; if (gHas) seeded.central = 1;
             if ((seeded.shoot && !cloudSeed.shoot) || (seeded.central && !cloudSeed.central)) persistSeed(seeded);
-            // 1) สรุปบัญชีสนามยิงปืน 2569 จากไฟล์ Excel
-            if (!sHas && !seeded.shoot) {
-                const conflict = appData.shootingRecords.some(r => String(r.year || '2569') === '2569' && r.src !== 'ledger');
-                if (conflict) { if (!V4._seedAsked.shoot) ask = 'shoot'; }
-                else { appData.shootingRecords = appData.shootingRecords.concat(clone(XL_SHOOT)); seeded.shoot = 1; changed = true; lines.push(`สรุปสนามยิงปืน 2569 จำนวน ${XL_SHOOT.length} รายการ`); }
-            }
-            // 2) บัญชีกองกลาง (ปัจจุบัน) จากไฟล์ Excel
-            if (!gHas && !seeded.central) {
-                if (appData.generalRecords.length) { if (!ask && !V4._seedAsked.central) ask = 'central'; }
-                else { appData.generalRecords = clone(XL_CENTRAL); seeded.central = 1; changed = true; lines.push(`บัญชีกองกลาง จำนวน ${XL_CENTRAL.length} รายการ`); }
-            }
-            // 3) สรุปต่อจากรายการสนามยิงปืน (เดือนที่แก้ไขเองแล้วจะไม่ถูกเขียนทับ)
+            // สรุปต่อจากรายการสนามยิงปืน (เดือนที่แก้ไขเองแล้วจะไม่ถูกเขียนทับ)
             if (Array.isArray(appData.rangeLedger) && appData.shootingRecords.some(r => r.src === 'excel69')) {
                 const months = deriveLedger(getCut()), todo = months.filter(m => ldStatus(m).actionable);
                 const sig = todo.map(m => m.key + ':' + m.recs.map(r => r.ldSnap).join(',')).join(';');
@@ -7363,7 +7383,6 @@
                     showToast('success', 'อัปเดตข้อมูลให้อัตโนมัติแล้ว', lines.join(' · ') + ' · ยอดคงเหลือสนามยิงปืน ' + money(replayShoot(appData.shootingRecords).bal) + ' บาท', { duration: 6000 });
                 }
             }
-            if (ask) { V4._seedAsked[ask] = 1; previewImport(ask); }
         } catch (e) { console.warn('autoSeed', e); }
         finally { V4._seeding = false; }
     }
@@ -9516,7 +9535,7 @@
        ใช้ข้อมูลชุดเดียวกับตารางทุกประการ สลับกลับเป็นตารางได้
        ========================================================================== */
     const V4 = window.V4, V5 = window.V5, KEY = 'execpro_v6_view', STEP = 40;
-    const esc = escapeHtml, small = window.matchMedia('(max-width: 640px)');
+    const esc = escapeHtml, small = window.matchMedia('(max-width: 1023px)');
     const box = {}, limit = {};
     let pref = V4.lsJ(KEY, 'list');
     const HOST = { general: 'generalTableCapture', shooting: 'shootingTableCapture', ledger: 'ledgerTableCapture' };
@@ -9595,6 +9614,133 @@
     }
     // ทำงานหลังแถบซูมของ v5 พร้อม
     const ready = () => document.querySelector('.zt-bar') ? init() : setTimeout(ready, 60);
+    if (document.readyState === 'complete') ready(); else window.addEventListener('load', ready);
+})();
+    </script>
+    <script id="v7js">
+(function () {
+    /* ==========================================================================
+       v7 — โครงหน้าใหม่: เมนูซ้าย (คอม/แท็บเล็ต) / แถบล่าง (มือถือ) / แถบบน / หน้าแรก
+       รูปแบบการแสดงผลเท่านั้น ทุกยอดอ่านจากข้อมูลและฟังก์ชันเดิม
+       เพิ่มเมนู: ใส่ใน MENU (go = คำสั่ง, pg = หน้าที่ถือว่าอยู่ในเมนูนี้)
+       ========================================================================== */
+    const V4 = window.V4, V5 = window.V5, KEY = 'execpro_v7_nav', el = id => document.getElementById(id), esc = escapeHtml;
+    const ic = n => `<svg class="x-i" aria-hidden="true"><use href="#x-${n}"/></svg>`;
+    const M = {
+        home: { t: 'หน้าแรก', ic: 'house', go: () => goHome(), pg: ['view-home'] },
+        general: { t: 'บัญชีกองกลาง', ic: 'landmark', go: () => showGeneralSummary(), pg: ['view-general-summary', 'view-general-input'] },
+        ledger: { t: 'รายการรายวัน', ic: 'crosshair', go: () => showRangeLedger(), pg: ['view-range-ledger', 'view-range-menu'] },
+        month: { t: 'สรุปรายเดือน', ic: 'chart-column', go: () => showShootingRange(), pg: ['view-shooting-app', 'view-shooting-input'] },
+        exp: { t: 'ส่งออกรายงาน', ic: 'file-down', go: () => V4.openExport('all') },
+        imp: { t: 'นำเข้าจาก Excel', ic: 'file-up', go: () => V5.openImport('general') },
+        check: { t: 'ตรวจข้อมูล', ic: 'list-checks', go: () => V4.openHealth() },
+        hist: { t: 'ประวัติการแก้ไข', ic: 'history', go: () => V5.openHistory() },
+        vault: { t: 'สำรองข้อมูล', ic: 'database-backup', go: () => V5.openVault() },
+        restore: { t: 'กู้คืนจากไฟล์', ic: 'archive-restore', go: () => openImportBackup() },
+        pin: { t: 'รหัสเข้าสู่ระบบ', ic: 'key-round', go: () => openPinSettings() },
+        pay: { t: 'บัญชีรับเงิน / QR', ic: 'qr-code', go: () => V4.editPay() },
+        install: { t: 'ติดตั้งแอป', ic: 'smartphone', go: () => V5.install(), hide: () => V5.isStandalone && V5.isStandalone() },
+        sale: { t: 'ขายหน้าสนาม', ic: 'crosshair', go: () => navigateTo('view-field'), pg: ['view-field'] },
+        sent: { t: 'ยอดที่ส่งแล้ว', ic: 'clipboard-check', go: () => V5.openOrderReview() },
+        qr: { t: 'QR รับเงิน', ic: 'qr-code', go: () => V4.openPay() },
+        addG: { t: 'บัญชีกองกลาง', s: 'รายรับหรือรายจ่าย', ic: 'landmark', go: () => showGeneralInput() },
+        addL: { t: 'สนามยิงปืน รายวัน', s: 'ยอดขายหรือรายจ่ายของวัน', ic: 'crosshair', go: () => { showRangeLedger(); openLedgerEdit(null); } },
+        addM: { t: 'สนามยิงปืน รายเดือน', s: 'ยอดยกมา รายรับพิเศษ หรือรายจ่าย', ic: 'chart-column', go: () => showShootingInput() },
+        theme: { t: 'โหมดมืด / สว่าง', ic: 'moon', go: () => toggleDarkMode() },
+        out: { t: 'ออกจากระบบ', ic: 'log-out', go: () => logoutNow(), cls: 'out' }
+    };
+    const MENU = { admin: [['ภาพรวม', ['home']], ['บัญชี', ['general']], ['สนามยิงปืน', ['ledger', 'month']], ['รายงาน', ['exp', 'imp', 'check']], ['ระบบ', ['hist', 'vault', 'restore', 'pin', 'pay', 'install']]], staff: [['เมนู', ['sale', 'sent', 'qr', 'install']]] };
+    const BAR = { admin: [['home', 'หน้าแรก'], ['general', 'กองกลาง'], ['+', 'เพิ่ม'], ['ledger', 'สนาม'], ['more', 'เมนู']], staff: [['sale', 'ขาย'], ['sent', 'ยอดที่ส่ง'], ['qr', 'QR รับเงิน'], ['more', 'เมนู']] };
+    const TITLE = { 'view-home': 'ภาพรวมการเงิน', 'view-general-summary': 'บัญชีกองกลาง', 'view-general-input': 'บันทึกบัญชีกองกลาง', 'view-range-menu': 'สนามยิงปืน', 'view-shooting-app': 'สนามยิงปืน', 'view-shooting-input': 'บันทึกสรุปรายเดือน', 'view-range-ledger': 'สนามยิงปืน', 'view-field': 'ขายหน้าสนาม' };
+    const SUB = { 'view-general-summary': 'รายรับ–รายจ่าย แยกเงินสดและโอนบัญชี', 'view-general-input': 'เพิ่มหรือแก้ไขรายการ แนบสลิปได้', 'view-shooting-app': 'ยอดขาย รายรับ และรายจ่ายของแต่ละเดือน', 'view-shooting-input': 'ยอดขายรายเดือน ยอดยกมา และรายจ่าย', 'view-range-ledger': 'ยอดขาย เงินในบัญชี เงินที่สนาม และกระสุนคงเหลือ' };
+    const isInput = p => /-input$/.test(p);
+    let min = !!V4.lsJ(KEY, false), nav, bar, sheetK = '', from = null;
+    const role = () => session ? session.role : '', page = () => navigationHistory[navigationHistory.length - 1] || 'view-home';
+    const wide = window.matchMedia('(min-width: 1200px)');
+    const run = k => { closeSheet(); const m = M[k]; if (m) m.go(); };
+    const pend = () => (typeof pendingOrders !== 'undefined' ? pendingOrders.length : 0);
+    const on = k => (M[k].pg || []).includes(page());
+
+    function paintNav() {
+        const r = role(); document.body.classList.toggle('sh', !!r); document.body.classList.toggle('sh-min', !!r && (min || !wide.matches)); document.body.classList.toggle('xt-sub', isInput(page()));
+        if (!r) { nav.innerHTML = bar.innerHTML = ''; closeSheet(); return; }
+        const small = min || !wide.matches, n = pend();
+        nav.innerHTML = `<button type="button" class="xn-brand" data-k="${r === 'admin' ? 'home' : 'sale'}" aria-label="Executive Pro ไปหน้าแรก"><span class="x-logo"><i class="fas fa-crown"></i></span><span><b>EXECUTIVE PRO</b><small>ระบบบัญชีและสนามยิงปืน</small></span></button>
+            <div class="xn-scroll">${MENU[r].map(([t, ks]) => `<h3>${t}</h3>` + ks.filter(k => !(M[k].hide && M[k].hide())).map(k => `<button type="button" class="xn-a${on(k) ? ' on' : ''}" data-k="${k}" data-t="${M[k].t}"${on(k) ? ' aria-current="page"' : ''}${small ? ` aria-label="${M[k].t}"` : ''}>${ic(M[k].ic)}<span>${M[k].t}</span>${k === 'sale' && n ? `<em class="xn-n">${n}</em>` : ''}</button>`).join('')).join('')}</div>
+            <div class="xn-foot">${wide.matches ? `<button type="button" data-min aria-label="${min ? 'ขยายเมนู' : 'ย่อเมนู'}">${ic(min ? 'panel-left-open' : 'panel-left-close')}<span>ย่อเมนู</span></button>` : ''}<button type="button" id="xVer" data-ver title="ตรวจสอบการอัปเดต">v${esc(V4.version)}</button></div>`;
+        const known = BAR[r].some(([k]) => M[k] && (on(k) || (k === 'ledger' && on('month'))));
+        bar.innerHTML = BAR[r].map(([k, t]) => {
+            const a = sheetK === 'more' ? k === 'more' : k === 'more' ? !known : k === '+' ? false : on(k) || (k === 'ledger' && on('month'));
+            return `<button type="button" class="${k === '+' ? 'add' : ''}${a ? ' on' : ''}" data-b="${k}"${a && k !== 'more' ? ' aria-current="page"' : ''}${k === '+' || k === 'more' ? ' aria-haspopup="dialog"' : ''}>${k === '+' ? `<span class="c">${ic('plus')}</span>` : ic(k === 'more' ? 'menu' : M[k].ic)}<span>${t}</span>${k === 'sale' && n ? `<em class="xn-n">${n}</em>` : ''}</button>`;
+        }).join('');
+        el('xtTitle').textContent = r === 'staff' && page() === 'view-home' ? 'ขายหน้าสนาม' : TITLE[page()] || 'Executive Pro';
+        el('xtWho').innerHTML = `<i class="fas ${r === 'admin' ? 'fa-user-tie' : 'fa-user-shield'}"></i><span>${r === 'admin' ? 'ผู้ดูแลระบบ' : 'เจ้าหน้าที่สนาม'}</span>`;
+    }
+    function paintHead() {
+        const box = el('lxPageHead'), p = page(); if (!box || !TITLE[p] || p === 'view-home' || p === 'view-field' || !session) return;
+        const tabs = p === 'view-range-ledger' || p === 'view-shooting-app';
+        box.className = 'lx-pagehead' + (tabs ? ' tabs' : '');
+        box.innerHTML = `<div class="xh-t">${isInput(p) ? '<button type="button" class="xh-b no-print" onclick="goBack()" aria-label="ย้อนกลับ"><i class="fas fa-arrow-left"></i></button>' : ''}<div><h2>${esc(TITLE[p])}</h2><p>${esc(SUB[p] || '')}</p></div></div>
+            ${tabs ? `<div class="xh-tabs no-print" role="group" aria-label="มุมมองสนามยิงปืน">${['ledger', 'month'].map(k => `<button type="button" data-k="${k}" class="${on(k) ? 'on' : ''}" aria-pressed="${on(k)}">${M[k].t}</button>`).join('')}</div>` : ''}`;
+    }
+
+    /* ---------- แผ่นเมนูมือถือ ---------- */
+    const row = k => M[k].hide && M[k].hide() ? '' : `<button type="button" class="xs-a ${M[k].cls || ''}" data-k="${k}">${ic(M[k].ic)}<span>${M[k].t}${M[k].s ? `<small>${M[k].s}</small>` : ''}</span></button>`;
+    function openSheet(k) {
+        const was = sheetK; closeSheet(); if (was === k) return;
+        const add = k === '+', s = document.createElement('div'); s.id = 'xSheet'; s.className = 'no-print';
+        const groups = MENU[role()].filter(([t]) => t === 'รายงาน' || t === 'ระบบ');
+        s.innerHTML = `<div class="xs-in" role="dialog" aria-modal="true" aria-label="${add ? 'เพิ่มรายการ' : 'เมนู'}"><div class="xs-h"><span>${add ? 'เพิ่มรายการ' : 'เมนู'}</span><button type="button" data-x aria-label="ปิด">${ic('x')}</button></div>
+            ${add ? `<div class="xs-add">${['addG', 'addL', 'addM'].map(row).join('')}</div>` : groups.map(([t, ks]) => `<h4>${t}</h4><div class="xs-g">${ks.map(row).join('')}</div>`).join('') + `<h4>บัญชีผู้ใช้</h4><div class="xs-g">${(role() === 'staff' ? ['install'] : []).concat('theme', 'out').map(row).join('')}</div><p class="xs-ver">Executive Pro v${esc(V4.version)}</p>`}</div>`;
+        s.onclick = e => { if (e.target === s || e.target.closest('[data-x]')) closeSheet(); };
+        from = document.activeElement; sheetK = k; document.body.appendChild(s); document.body.classList.add('xs-lock'); document.querySelector('main').inert = true; paintNav();
+        const f = s.querySelector('.xs-a'); if (f) f.focus({ preventScroll: true });
+    }
+    function closeSheet() {
+        const s = el('xSheet'); if (!s) return; s.remove(); sheetK = ''; document.body.classList.remove('xs-lock'); document.querySelector('main').inert = false; if (bar) paintNav();
+        if (from && from.isConnected) from.focus({ preventScroll: true });
+    }
+
+    /* ---------- หน้าแรก: เดือนนี้ + รายการล่าสุด ---------- */
+    const total = l => money2(l.reduce((s, v) => money2(s + v), 0));
+    function paintHome() {
+        if (role() !== 'admin' || page() !== 'view-home' || !el('hmGenMon')) return;
+        const d = new Date(), ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, cell = (l, v, c) => `<div><span>${l}</span><b class="${c || ''}">${v}</b></div>`;
+        const G = appData.generalRecords.map(r => ({ r, d: parseLocalYMD(r.date), i: money2(toNum(r.inCash) + toNum(r.inAcc)), o: money2(toNum(r.outCash) + toNum(r.outAcc)) }));
+        const gm = G.filter(x => x.d.startsWith(ym)), gi = total(gm.map(x => x.i)), go = total(gm.map(x => x.o));
+        el('hmGenMon').innerHTML = cell('รับเดือนนี้', fmt(gi), gi ? 'in' : '') + cell('จ่ายเดือนนี้', fmt(go), go ? 'out' : '') + cell('รายการ', gm.length.toLocaleString());
+        const L = Array.isArray(appData.rangeLedger) ? buildLedgerRows() : [], lm = L.filter(r => String(r.entry.date || '').startsWith(ym));
+        el('hmShMon').innerHTML = cell('กระสุนเดือนนี้', fmtQty(total(lm.map(r => r.v.bTr + r.v.bCash))) + ' กล่อง') + cell('เป้าเดือนนี้', fmtQty(total(lm.map(r => r.v.tTr + r.v.tCash))) + ' ใบ') + cell('รายการ', lm.length.toLocaleString());
+        const line = (id, t, s, v, k) => `<button type="button" class="hm-row" data-${k}="${esc(id)}"><span><b>${esc(t)}</b><small>${esc(s)}</small></span><span class="a ${v > 0 ? 'in' : v < 0 ? 'out' : ''}">${v ? fmtSigned(v) : fmt(0)}</span></button>`, none = '<p class="hm-none">ยังไม่มีรายการ</p>';
+        const gl = G.slice().sort((a, b) => a.d === b.d ? String(b.r.id).localeCompare(String(a.r.id), undefined, { numeric: true }) : a.d < b.d ? 1 : -1).slice(0, 5);
+        el('hmGenLast').innerHTML = gl.map(x => line(x.r.id, x.r.desc || '(ไม่มีรายละเอียด)', [formatDateThaiShort(x.r.date), x.r.note].filter(Boolean).join(' · '), money2(x.i - x.o), 'g')).join('') || none;
+        el('hmShLast').innerHTML = L.slice(-5).reverse().map(r => { const a = r.v.bTr + r.v.bCash, t = r.v.tTr + r.v.tCash; return line(r.key, r.desc || (a || t ? 'ยอดขาย' : r.note || 'รายการ'), [r.entry.date ? thDateCompact(r.entry.date) : '', a ? `กระสุน ${fmtQty(a)}` : '', t ? `เป้า ${fmtQty(t)}` : ''].filter(Boolean).join(' · '), money2(r.v.acct + r.v.cash), 'l'); }).join('') || none;
+    }
+
+    function init() {
+        nav = el('xNav'); bar = el('xBar'); const sb = el('v4StatusBar'); if (sb) el('xtSync').appendChild(sb);
+        const cards = document.querySelectorAll('.hm-card'), after = (c, id) => c.querySelector('.hm-bal').insertAdjacentHTML('afterend', `<div class="hm-mon" id="${id}"></div>`);
+        after(cards[0], 'hmGenMon'); after(cards[1], 'hmShMon');
+        cards[0].parentElement.insertAdjacentHTML('afterend', `<div class="hm-grid"><section class="hm-list"><header><h3>กองกลาง ล่าสุด</h3><button type="button" data-k="general">ดูทั้งหมด</button></header><div id="hmGenLast"></div></section><section class="hm-list"><header><h3>สนามยิงปืน ล่าสุด</h3><button type="button" data-k="ledger">ดูทั้งหมด</button></header><div id="hmShLast"></div></section></div>`);
+        document.addEventListener('click', e => {
+            const t = e.target.closest('[data-k],[data-b],[data-min],[data-ver],.hm-row[data-g],.hm-row[data-l]'); if (!t || !(nav.contains(t) || bar.contains(t) || t.closest('#xSheet,#lxPageHead,#view-home'))) return;
+            if (t.dataset.b !== undefined) return t.dataset.b === '+' || t.dataset.b === 'more' ? openSheet(t.dataset.b) : run(t.dataset.b);
+            if (t.hasAttribute('data-min')) { min = !min; V4.lsS(KEY, min); paintNav(); setTimeout(() => V5.zoomRefresh(), 30); return; }
+            if (t.hasAttribute('data-ver')) return V4.checkUpdate(true);
+            if (t.dataset.g !== undefined) return jumpToRecord('general', t.dataset.g);
+            if (t.dataset.l !== undefined) { showRangeLedger(); return openLedgerEdit(t.dataset.l); }
+            if (t.dataset.k) run(t.dataset.k);
+        });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheet(); find(false); } });
+        const wrap = (n, f) => { const o = window[n]; window[n] = function () { const r = o.apply(this, arguments); try { f(); } catch (e) { console.warn('v7', n, e); } return r; }; };
+        wrap('navigateTo', () => { closeSheet(); find(false); paintNav(); paintHead(); if (page() === 'view-home') paintHome(); }); wrap('applyRole', () => { paintNav(); paintHead(); }); wrap('updateHomeSummaryCards', paintHome);
+        const pb = V4.paintBar; let last = -1; if (pb) V4.paintBar = function () { const r = pb.apply(this, arguments); if (pend() !== last) { last = pend(); paintNav(); } return r; };
+        const re = () => { closeSheet(); paintNav(); setTimeout(() => V5.zoomRefresh(), 30); }; wide.addEventListener ? wide.addEventListener('change', re) : wide.addListener(re);
+        paintNav(); paintHead(); paintHome();
+    }
+    const find = v => { document.body.classList.toggle('xt-finding', v); if (v) el('globalSearchInput').focus(); else if (window.innerWidth < 768) el('searchResultsDropdown').classList.add('hidden'); };
+    window.V7 = { find, paintNav };
+    const ready = () => el('v4StatusBar') && window.V5 && V5.openVault ? init() : setTimeout(ready, 40);
     if (document.readyState === 'complete') ready(); else window.addEventListener('load', ready);
 })();
     </script>
