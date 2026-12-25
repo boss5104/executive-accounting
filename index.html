@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ระบบบริหารจัดการบัญชีกองกลางและสนามยิงปืน | Executive Pro</title>
-    <meta name="app-version" content="6.0.1">
+    <meta name="app-version" content="6.1.0">
     <meta name="theme-color" content="#0b1222">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3635,17 +3635,37 @@
             else if (s) s.innerHTML = `<i class="fas fa-triangle-exclamation text-amber-400"></i> โหมดออฟไลน์ — แสดงข้อมูลที่เก็บในเครื่อง`;
             return true;
         }
+        // คลาวด์รุ่น 5 ขึ้นไปส่งข้อมูลให้เฉพาะผู้ที่มีรหัส ส่วนรุ่น 4 ลงมายังอ่านแบบเดิม (แอปสลับให้เอง)
+        const READ_AUTH_KEY = 'execpro_read_auth';
+        let readNeedsLogin = false; try { readNeedsLogin = localStorage.getItem(READ_AUTH_KEY) === '1'; } catch (e) { }
+        function setReadAuth(on) { readNeedsLogin = on; try { on ? localStorage.setItem(READ_AUTH_KEY, '1') : localStorage.removeItem(READ_AUTH_KEY); } catch (e) { } }
+        async function downloadCloud(signal) {
+            const fail = (code, msg) => Object.assign(new Error(msg || code), { code });
+            const short = t => { if (t.length > 2000) return null; try { return JSON.parse(t); } catch (e) { return null; } };
+            const read = async (url, o) => { const res = await fetch(url, Object.assign({ cache: 'no-store', signal }, o)); if (!res.ok) throw new Error('HTTP ' + res.status); return res.text(); };
+            if (!readNeedsLogin) {
+                const text = await read(SHEETS_API_URL + '?t=' + Date.now()), j = short(text);
+                if (!j || j.code !== 'LOGIN') return text;
+                setReadAuth(true);
+            }
+            const who = session; if (!who) throw fail('LOGIN', 'กรุณาเข้าสู่ระบบ');
+            const have = lastCloudText, tag = have ? (/"tag":"(\w+)"\}$/.exec(have.slice(-60)) || [])[1] : undefined;
+            const text = await read(SHEETS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'load', auth: { role: who.role, pin: who.pin }, tag }) }), j = short(text);
+            if (j && j.ok && j.same && tag) return have;
+            if (j && j.code === 'UNKNOWN_ACTION') { setReadAuth(false); return read(SHEETS_API_URL + '?t=' + Date.now()); }
+            if (j && j.code === 'AUTH') { if (session === who) handleAuthLost(); throw fail('AUTH', 'รหัสไม่ถูกต้องหรือถูกเปลี่ยนแล้ว'); }
+            if (j && j.ok === false) throw fail(j.code || 'ERROR', j.error || 'คลาวด์ปฏิเสธคำขอ');
+            return text;
+        }
         // ดาวน์โหลดจากคลาวด์ครั้งเดียว แล้วใช้ผลร่วมกันทุกคำขอที่เข้ามาระหว่างนั้น
         function fetchCloudShared() {
-            if (syncInFlight && syncInFlight.seq === cloudWriteSeq) return syncInFlight.promise;
+            if (syncInFlight && syncInFlight.seq === cloudWriteSeq && syncInFlight.who === session) return syncInFlight.promise;
             const seq = cloudWriteSeq;
-            const entry = { seq };
+            const entry = { seq, who: session };
             entry.promise = (async () => {
                 const ac = window.AbortController ? new AbortController() : null, to = setTimeout(() => ac && ac.abort(), 60000);
                 try {
-                    const res = await fetch(SHEETS_API_URL + '?t=' + Date.now(), { cache: 'no-store', signal: ac ? ac.signal : undefined });
-                    if (!res.ok) throw new Error('HTTP ' + res.status);
-                    return { text: await res.text(), seq };
+                    return { text: await downloadCloud(ac ? ac.signal : undefined), seq };
                 } finally { clearTimeout(to); }
             })().finally(() => { if (syncInFlight === entry) syncInFlight = null; });
             syncInFlight = entry;
@@ -3693,11 +3713,12 @@
                 updateLastSyncTime();
             } catch (e) {
                 if (refreshIcon) refreshIcon.classList.remove('fa-spin');
+                if (e && (e.code === 'LOGIN' || e.code === 'AUTH')) { syncStatusUI.innerHTML = 'เข้าสู่ระบบเพื่อโหลดข้อมูล'; return; }
                 const bad = e && (e.message === 'BAD_DATA' || e instanceof SyntaxError);
                 syncStatusUI.innerHTML = Store.known
                     ? `<i class="fas fa-triangle-exclamation text-amber-400"></i> โหมดออฟไลน์ — แสดงข้อมูลที่เก็บในเครื่อง`
                     : `<i class="fas fa-triangle-exclamation text-amber-400"></i> โหมดออฟไลน์ — ยังเชื่อมต่อคลาวด์ไม่ได้`;
-                if (isUIAction) showToast('warning', bad ? 'คลาวด์ตอบข้อมูลไม่ครบ' : 'เชื่อมต่อคลาวด์ไม่สำเร็จ', bad ? 'ระบบยังแสดงข้อมูลชุดเดิมที่ถูกต้องไว้ กรุณากดรีเฟรชอีกครั้ง' : 'กรุณาตรวจสอบอินเทอร์เน็ต แล้วกดรีเฟรชอีกครั้ง');
+                if (isUIAction) showToast('warning', bad ? 'คลาวด์ตอบข้อมูลไม่ครบ' : 'เชื่อมต่อคลาวด์ไม่สำเร็จ', e && e.code ? e.message : bad ? 'ระบบยังแสดงข้อมูลชุดเดิมที่ถูกต้องไว้ กรุณากดรีเฟรชอีกครั้ง' : 'กรุณาตรวจสอบอินเทอร์เน็ต แล้วกดรีเฟรชอีกครั้ง');
             }
         }
 
@@ -6392,7 +6413,7 @@
     /* ==========================================================================
        Executive Pro v4 — ชั้นเสริมใหม่ (ส่วน A: แกนหลัก / ป๊อปอัพ / แถบสถานะ / ตรวจอัปเดต)
        ========================================================================== */
-    const V4 = window.V4 = { version: "6.0.1", sec: null };
+    const V4 = window.V4 = { version: "6.1.0", sec: null };
     const q = (sel, root) => (root || document).querySelector(sel);
     const esc = v => escapeHtml(v);
     const money = fmt, moneyS = n => (money2(n) > 0 ? '+' : '') + fmt(n), int0 = fmtQty;

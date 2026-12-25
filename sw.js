@@ -3,7 +3,7 @@
    - หน้าแอป: เครือข่ายก่อน ถ้าช้าเกิน 3 วินาทีหรือออฟไลน์ ใช้ชุดที่เก็บไว้ (แล้วอัปเดตเบื้องหลัง)
    - ไลบรารีและฟอนต์ที่ระบุเวอร์ชันตายตัว: ใช้ที่เก็บไว้ก่อน เปิดแอปเร็วขึ้น
    - เลขเวอร์ชันใน CACHE ต้องตรงกับ app-version ใน index.html (แอปใช้ตรวจอัปเดต) */
-const CACHE = 'execpro-shell-v6.0.1', LIBS = 'execpro-libs-1', WAIT = 3000;
+const CACHE = 'execpro-shell-v6.1.0', LIBS = 'execpro-libs-1', WAIT = 3000;
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'no-cache' })))).catch(() => null)); self.skipWaiting(); });
 self.addEventListener('activate', e => {
