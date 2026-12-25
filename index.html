@@ -2677,10 +2677,22 @@
         }
         // ค่าที่จะใส่เป็นอาร์กิวเมนต์สตริงใน onclick="fn('...')"
         function jsArg(v) { return escapeHtml(String(v ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'")); }
-        function fmt(n) { return (Number(n) || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-        function fmtQty(n) { return (Number(n) || 0).toLocaleString('th-TH', { maximumFractionDigits: 2 }); }
-        function fmtSigned(n) { const v = Number(n) || 0; return (v > 0 ? '+' : v < 0 ? '-' : '') + fmt(Math.abs(v)); }
-        function fmtCell(n) { return n ? fmt(n) : '<span class="text-slate-300 dark:text-slate-600">-</span>'; }
+        // แปลงค่าจากชีต / ไฟล์ / ช่องกรอกเป็นตัวเลข: "1,500.00", "฿1,200", เลขไทย, (500) = −500
+        function toNum(v) {
+            if (typeof v === 'number') return isFinite(v) ? v : 0;
+            if (v === null || v === undefined || typeof v === 'boolean') return 0;
+            let t = String(v).trim(); if (!t) return 0;
+            t = t.replace(/[๐-๙]/g, d => d.charCodeAt(0) - 0x0E50).replace(/[,\s฿]|บาท/g, '').replace(/[−–]/g, '-');
+            const neg = /^\(.+\)$/.test(t); if (neg) t = t.slice(1, -1);
+            const n = Number(t), x = isFinite(n) ? n : (parseFloat(t) || 0);
+            return neg ? -x : x;
+        }
+        // ปัดเป็นสตางค์ทุกครั้งที่บวกสะสม — กันเศษทศนิยม (0.1 + 0.2) และ −0.00
+        function money2(n) { const v = Number(n) || 0, r = Math.round((v + (v < 0 ? -1e-9 : 1e-9)) * 100) / 100; return r === 0 ? 0 : r; }
+        function fmt(n) { return money2(n).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+        function fmtQty(n) { return money2(n).toLocaleString('th-TH', { maximumFractionDigits: 2 }); }
+        function fmtSigned(n) { const v = money2(n); return (v > 0 ? '+' : v < 0 ? '-' : '') + fmt(Math.abs(v)); }
+        function fmtCell(n) { return money2(n) ? fmt(n) : '<span class="text-slate-300 dark:text-slate-600">-</span>'; }
         function fmtCompact(n) {
             const v = Number(n) || 0, a = Math.abs(v), s = v < 0 ? '-' : (v > 0 ? '+' : '');
             if (a >= 1e6) return s + (a / 1e6).toFixed(a >= 1e7 ? 0 : 1) + 'M';
@@ -2689,6 +2701,7 @@
         }
         function setText(id, text) { const el = document.getElementById(id); if (el) el.textContent = text; }
         function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+        function newRecId() { return Date.now().toString() + String(Math.floor(Math.random() * 1000)).padStart(3, '0'); }
         function currentBEYear() { return (new Date().getFullYear() + 543).toString(); }
 
         // ตัวเลขนับขึ้นแบบนุ่มนวล
@@ -2905,20 +2918,11 @@
             if (!Array.isArray(appData.generalRecords)) appData.generalRecords = [];
             if (!Array.isArray(appData.shootingRecords)) appData.shootingRecords = [];
             if (!Array.isArray(appData.fieldOrders)) appData.fieldOrders = [];
-            appData.generalRecords = appData.generalRecords.filter(r => r && typeof r === 'object');
-            appData.shootingRecords = appData.shootingRecords.filter(r => r && typeof r === 'object' && r.month);
-            const ensureId = (r, p) => {
-                if (r.id === undefined || r.id === null || r.id === '') r.id = p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-                r.id = String(r.id);
-            };
-            appData.generalRecords.forEach(r => ensureId(r, 'g'));
-            appData.shootingRecords.forEach(r => {
-                ensureId(r, 's');
-                if (r.month && !monthOrderMap.hasOwnProperty(r.month) && !isNaN(r.month)) {
-                    const n = parseInt(r.month, 10);
-                    r.month = (n >= 1 && n <= 12) ? thMonths[n - 1] : 'ม.ค.';
-                }
-                if (!r.year) r.year = '2569';
+            // ไม่ลบรายการใดทิ้ง: รายการที่อ่านไม่ได้ (เช่น ไม่มีเดือน) ถูกพักไว้และส่งคืนคลาวด์ครบทุกครั้งที่บันทึก
+            ['generalRecords', 'shootingRecords', 'rangeLedger'].forEach(k => {
+                if (!Array.isArray(appData[k])) return;
+                const r = normalizeList(k, appData[k]);
+                appData[k] = r.good; if (r.hold.length) Store.held[k].push(...r.hold);
             });
         }
 
@@ -2931,10 +2935,13 @@
             return `${d} ${m} ${y} เวลา ${time} น.`;
         }
 
+        // แสดงเวลาที่ได้ข้อมูลจากคลาวด์จริงล่าสุด (ไม่ใช่เวลาปัจจุบัน)
         window.updateLastSyncTime = function() {
-            const now = new Date();
-            const timeStr = `${now.getDate()} ${thMonths[now.getMonth()]} ${(now.getFullYear()+543).toString().slice(-2)} ${now.toLocaleTimeString('th-TH', { hour:'2-digit', minute:'2-digit' })}`;
-            document.getElementById('lastUpdatedUI').innerHTML = `<i class="far fa-clock text-amber-400"></i> อัปเดต: ${timeStr}`;
+            const el = document.getElementById('lastUpdatedUI'); if (!el) return;
+            if (!lastSyncOkAt) { el.innerHTML = '<i class="far fa-clock"></i> ยังไม่ได้ซิงก์'; return; }
+            const d = new Date(lastSyncOkAt), t = d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+            const today = d.toDateString() === new Date().toDateString();
+            el.innerHTML = `<i class="far fa-clock"></i> ซิงก์ล่าสุด ${today ? '' : `${d.getDate()} ${thMonths[d.getMonth()]} ${(d.getFullYear() + 543).toString().slice(-2)} `}${t} น.`;
         }
 
         // แจ้งผลสำเร็จด้วย Toast (คงชื่อฟังก์ชันเดิมไว้เพื่อความเข้ากันได้)
@@ -3110,7 +3117,7 @@
             const isNum = qNum !== '' && !isNaN(qNum);
             const results = [];
             appData.generalRecords.forEach(r => {
-                const amounts = [r.inCash, r.inAcc, r.outCash, r.outAcc].map(v => parseFloat(v) || 0).filter(v => v);
+                const amounts = [r.inCash, r.inAcc, r.outCash, r.outAcc].map(toNum).filter(v => v);
                 const dateText = formatDateThaiShort(r.date);
                 const hit = (r.desc && String(r.desc).toLowerCase().includes(q))
                     || (r.note && String(r.note).toLowerCase().includes(q))
@@ -3120,7 +3127,7 @@
                 if (hit) results.push({ type: 'general', title: r.desc || '(ไม่มีรายละเอียด)', subtitle: `บัญชีกองกลาง · ${dateText}${amounts.length ? ' · ' + fmt(amounts[0]) + ' ฿' : ''}`, id: r.id });
             });
             appData.shootingRecords.forEach(r => {
-                const expAmt = parseFloat(r.expAmt) || 0;
+                const expAmt = toNum(r.expAmt);
                 const hit = (r.expDesc && String(r.expDesc).toLowerCase().includes(q))
                     || (r.month && String(r.month).toLowerCase().includes(q))
                     || (r.year && String(r.year).includes(q))
@@ -3158,59 +3165,357 @@
         };
 
         // --- Cloud Sync & Refresh ---
-        // ความเร็ว: (1) เปิดแอปแล้วแสดงข้อมูลชุดล่าสุดที่เก็บในเครื่องทันที แล้วค่อยซิงก์จากคลาวด์เบื้องหลัง
-        //           (2) คำขอซิงก์ที่ซ้อนกันใช้การดาวน์โหลดเดียวกัน (3) ข้อมูลไม่เปลี่ยน = ไม่วาดหน้าจอใหม่
-        let cloudWriteSeq = 0;        // เพิ่มทุกครั้งที่ส่งข้อมูลขึ้นคลาวด์ — ผลดาวน์โหลดที่เริ่มก่อนการบันทึกจะถูกทิ้ง
+        /* ==========================================================================
+           v6 — Store: คลังข้อมูลที่ไม่ทำข้อมูลหาย
+           หลักการ: ไม่ส่ง "ข้อมูลทั้งชุดในเครื่องนี้" ไปทับคลาวด์อีกต่อไป แต่คิดเป็น "รายการที่เปลี่ยน"
+             1) กดบันทึก → จดรายการที่เปลี่ยนลงเครื่องทันที (ปิดแอป/เน็ตหลุดก็ไม่หาย)
+             2) ดึงข้อมูลล่าสุดจากคลาวด์ แล้วรวมทีละรายการ (งานของเครื่องอื่นยังอยู่ครบ)
+             3) ส่งเฉพาะชุดที่เปลี่ยน แล้วตรวจซ้ำว่าอยู่บนคลาวด์จริง ถ้าถูกทับจะส่งใหม่ให้
+           ========================================================================== */
+        let cloudWriteSeq = 0;        // เพิ่มก่อนและหลังการเขียนทุกครั้ง — ผลดาวน์โหลดที่คาบเกี่ยวกับการเขียนจะถูกทิ้ง
         let syncInFlight = null;      // { seq, promise }
-        let lastCloudText = null;     // ข้อความ JSON ชุดล่าสุดที่แสดงอยู่ (ใช้ตรวจว่าข้อมูลเปลี่ยนหรือไม่)
+        let lastCloudText = null;     // ข้อความ JSON ชุดล่าสุดที่รับมาแสดง (ใช้ตรวจว่าข้อมูลเปลี่ยนหรือไม่)
         let lastSyncOkAt = 0;
-        let lastSyncChanged = false;
-        const CLOUD_CACHE_DB = 'execpro_cloud_cache', CLOUD_CACHE_ST = 'kv', CLOUD_CACHE_KEY = 'cloud';
-        function cloudCacheDb() {
-            return new Promise((res, rej) => {
+        let lastSyncChanged = false, hookDue = false;   // hookDue: มีข้อมูลใหม่ที่ยังไม่ได้ตรวจงานต่อเนื่อง (เช่น สรุปยอดจากตารางสนาม)
+
+        /* ---------- ที่เก็บในเครื่อง (IndexedDB) ---------- */
+        const KV = (function () {
+            const ST = 'kv'; let dbp = null;
+            const open = () => dbp || (dbp = new Promise((res, rej) => {
                 if (!window.indexedDB) return rej(new Error('NO_IDB'));
-                const r = indexedDB.open(CLOUD_CACHE_DB, 1);
-                r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains(CLOUD_CACHE_ST)) r.result.createObjectStore(CLOUD_CACHE_ST); };
-                r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+                const r = indexedDB.open('execpro_cloud_cache', 1);
+                r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains(ST)) r.result.createObjectStore(ST); };
+                r.onsuccess = () => { r.result.onclose = r.result.onversionchange = () => { try { r.result.close(); } catch (e) { } dbp = null; }; res(r.result); };
+                r.onerror = () => { dbp = null; rej(r.error); };
+            }));
+            const run = async (mode, fn) => {
+                const db = await open();
+                return new Promise((res, rej) => {
+                    const t = db.transaction(ST, mode), rq = fn(t.objectStore(ST));
+                    t.oncomplete = () => res(rq ? rq.result : undefined); t.onerror = t.onabort = () => rej(t.error || new Error('IDB'));
+                });
+            };
+            return {
+                get: k => run('readonly', s => s.get(k)), put: (k, v) => run('readwrite', s => s.put(v, k)), del: k => run('readwrite', s => s.delete(k)),
+                keys: p => run('readonly', s => s.getAllKeys(IDBKeyRange.bound(p, p + '\uffff')))
+            };
+        })();
+        async function cloudCacheGet() { try { return (await KV.get('cloud')) || null; } catch (e) { return null; } }
+        async function cloudCachePut(text) { try { await KV.put('cloud', { text, at: Date.now() }); } catch (e) { } }
+
+        /* ---------- ทำข้อมูลให้เป็นรูปแบบเดียวกันทุกเครื่อง ---------- */
+        const NUM_FIELDS = { generalRecords: ['inCash', 'inAcc', 'outCash', 'outAcc'], shootingRecords: ['expAmt', 'bTrQ', 'bBCQ', 'tTrQ', 'tBCQ'], rangeLedger: ['bTr', 'bCash', 'tTr', 'tCash', 'acct', 'cash'] };
+        const MONEY_FIELDS = new Set(['inCash', 'inAcc', 'outCash', 'outAcc', 'expAmt', 'acct', 'cash']);
+        const cleanRecs = new WeakSet();
+        function normalizeRecord(key, r) {
+            NUM_FIELDS[key].forEach(f => { const v = r[f]; if (v === undefined) return; const n = toNum(v); r[f] = MONEY_FIELDS.has(f) ? money2(n) : n; });
+            if (key !== 'shootingRecords' && r.date) r.date = parseLocalYMD(r.date);
+            if (key === 'shootingRecords') {
+                if (r.month && !monthOrderMap.hasOwnProperty(r.month) && !isNaN(r.month)) { const n = parseInt(r.month, 10); if (n >= 1 && n <= 12) r.month = thMonths[n - 1]; }
+                r.year = r.year ? String(r.year).trim() : '2569';
+            }
+            if (key === 'rangeLedger' && r.total !== null && r.total !== undefined) r.total = r.total === '' ? null : money2(toNum(r.total));
+            cleanRecs.add(r);
+            return r;
+        }
+        // รหัสคงที่จากเนื้อหา: รายการเก่าที่ไม่มีรหัสจะได้รหัสเดียวกันทุกเครื่อง (ไม่สุ่มใหม่ทุกครั้งที่เปิด)
+        function contentId(prefix, r) {
+            const s = JSON.stringify(Object.keys(r).filter(k => k !== 'id').sort().map(k => [k, typeof r[k] === 'string' && r[k].length > 200 ? r[k].length : r[k]]));
+            let a = 0x811c9dc5, b = 0x1000193;
+            for (let i = 0; i < s.length; i++) { a = Math.imul(a ^ s.charCodeAt(i), 16777619); b = Math.imul(b + s.charCodeAt(i), 2246822519) ^ (b >>> 13); }
+            return prefix + 'x' + (a >>> 0).toString(36) + (b >>> 0).toString(36);
+        }
+        // คืนรายการที่ใช้งานได้ + รายการที่อ่านไม่ได้ (เก็บไว้ ไม่ลบทิ้ง)
+        function normalizeList(key, list) {
+            const good = [], hold = [], seen = new Map(), px = key === 'generalRecords' ? 'g' : key === 'shootingRecords' ? 's' : 'L';
+            list.forEach(r => {
+                if (r === null || r === undefined) return;
+                if (typeof r !== 'object' || (key === 'shootingRecords' && !r.month)) { hold.push(r); return; }
+                if (!cleanRecs.has(r)) normalizeRecord(key, r);
+                let id = r.id === undefined || r.id === null || r.id === '' ? contentId(px, r) : String(r.id);
+                if (seen.has(id)) { let n = seen.get(id) + 1; while (seen.has(id + '~' + n)) n++; seen.set(id, n); id = id + '~' + n; }
+                seen.set(id, 1); if (r.id !== id) r.id = id;
+                good.push(r);
+            });
+            return { good, hold };
+        }
+        function normalizeOrders(list) {
+            return (Array.isArray(list) ? list : []).filter(o => o && o.id).map(o => {
+                if (o.saleDate) o.saleDate = parseLocalYMD(o.saleDate);
+                ['ammo', 'target'].forEach(k => { const l = o[k] && typeof o[k] === 'object' ? o[k] : (o[k] = {}); ['price', 'tr', 'cash'].forEach(f => { l[f] = toNum(l[f]); }); if (!l.name) l.name = k === 'ammo' ? 'กระสุน' : 'เป้า'; });
+                return o;
             });
         }
-        async function cloudCacheGet() {
-            try {
-                const db = await cloudCacheDb();
-                return await new Promise(res => {
-                    const t = db.transaction(CLOUD_CACHE_ST, 'readonly'), g = t.objectStore(CLOUD_CACHE_ST).get(CLOUD_CACHE_KEY);
-                    g.onsuccess = () => { db.close(); res(g.result || null); }; g.onerror = () => { db.close(); res(null); };
+
+        const Store = (function () {
+            const LISTS = ['generalRecords', 'shootingRecords', 'rangeLedger'], KEYS = LISTS.concat('rangeMeta');
+            // ช่องที่ต้องไปด้วยกันเสมอเมื่อรวมการแก้ไขจากสองเครื่อง (กันยอดผสมกันผิด)
+            const GROUPS = {
+                generalRecords: [['inCash', 'inAcc', 'outCash', 'outAcc']],
+                shootingRecords: [['month', 'year'], ['adjType', 'expAmt', 'expMethod', 'bTrQ', 'bBCQ', 'tTrQ', 'tBCQ', 'ldSnap']],
+                rangeLedger: [['kind', 'bTr', 'bCash', 'tTr', 'tCash', 'acct', 'cash', 'total', 'ov']], rangeMeta: []
+            };
+            const SENT_TTL = 10 * 60 * 1000, SENT_WATCH = 11000, HIST_MAX = 200;   // SENT_WATCH: ช่วงที่อีกเครื่องซึ่งดึงข้อมูลไปก่อนอาจเขียนทับกลับมา
+            const TAB = Date.now().toString(36) + Math.random().toString(36).slice(2, 7), LSP = 'execpro_journal:', KVP = 'journal:';
+            const empty = () => ({ generalRecords: [], shootingRecords: [], rangeLedger: null, rangeMeta: {} });
+            let base = empty(), hold = { generalRecords: [], shootingRecords: [], rangeLedger: [] }, sent = [], known = false, explicit = false;
+            let adopted = { sent: [], fresh: [] }, chain = Promise.resolve(), queued = 0, retryT = null, retryN = 0, verifyT = null, durable = true;
+            const status = { pending: 0, saving: false, error: '' };
+
+            /* ---- เปรียบเทียบ / คัดลอก ---- */
+            const isNil = v => v === undefined || v === null || v === '' || v === false || (typeof v === 'object' && Object.keys(v).every(k => isNil(v[k])));
+            function same(x, y) {
+                if (x === y) return true;
+                const a = isNil(x), b = isNil(y); if (a || b) return a && b;
+                if (typeof x === 'object' && typeof y === 'object') { for (const k in x) if (!same(x[k], y[k])) return false; for (const k in y) if (!(k in x) && !isNil(y[k])) return false; return true; }
+                return typeof x !== 'object' && typeof y !== 'object' && String(x) === String(y);
+            }
+            const copy = r => { if (!r || typeof r !== 'object') return r; if (Array.isArray(r)) return r.map(copy); const o = {}; for (const k in r) o[k] = typeof r[k] === 'object' ? copy(r[k]) : r[k]; if (cleanRecs.has(r)) cleanRecs.add(o); return o; };
+            const cloneState = s => ({ generalRecords: s.generalRecords.map(copy), shootingRecords: s.shootingRecords.map(copy), rangeLedger: s.rangeLedger ? s.rangeLedger.map(copy) : null, rangeMeta: copy(s.rangeMeta) || {} });
+            const cur = () => ({ generalRecords: appData.generalRecords, shootingRecords: appData.shootingRecords, rangeLedger: Array.isArray(appData.rangeLedger) ? appData.rangeLedger : null, rangeMeta: appData.rangeMeta && typeof appData.rangeMeta === 'object' ? appData.rangeMeta : {} });
+            const idsOf = l => (l || []).map(r => String(r.id));
+            const mapOf = (s, k) => k === 'rangeMeta' ? new Map(Object.keys(s.rangeMeta || {}).map(i => [i, s.rangeMeta[i]])) : new Map((s[k] || []).map(r => [String(r.id), r]));
+
+            /* ---- หารายการที่เปลี่ยน: { k, id, b: ก่อน, a: หลัง } ---- */
+            function diff(A, B) {
+                const ops = [];
+                KEYS.forEach(k => {
+                    if (k === 'rangeLedger' && !B.rangeLedger) return;
+                    const ma = mapOf(A, k), mb = mapOf(B, k);
+                    mb.forEach((r, id) => { const o = ma.get(id); if (o === undefined ? !isNil(r) : !same(o, r)) ops.push({ k, id, b: o === undefined ? null : o, a: copy(r) }); });
+                    ma.forEach((o, id) => { if (!mb.has(id) && !isNil(o)) ops.push({ k, id, b: o, a: null }); });
+                    if (k === 'rangeLedger') {
+                        const ia = idsOf(A[k]), ib = idsOf(B[k]), sa = new Set(ia), sb = new Set(ib);
+                        const natural = ia.filter(i => sb.has(i)).concat(ib.filter(i => !sa.has(i)));
+                        if (natural.some((x, i) => x !== ib[i])) ops.push({ k, id: '#order', b: ia, a: ib });
+                    }
                 });
-            } catch (e) { return null; }
-        }
-        async function cloudCachePut(text) {
-            try {
-                const db = await cloudCacheDb();
-                const t = db.transaction(CLOUD_CACHE_ST, 'readwrite');
-                t.objectStore(CLOUD_CACHE_ST).put({ text, at: Date.now() }, CLOUD_CACHE_KEY);
-                t.oncomplete = t.onerror = t.onabort = () => db.close();
-            } catch (e) { }
-        }
+                return ops;
+            }
+            // รวมการแก้ไขรายการเดียวกัน: b = ก่อนแก้, a = ที่แก้ในเครื่องนี้, c = ที่อยู่บนคลาวด์ตอนนี้
+            function mergeRec(k, b, a, c) {
+                const out = copy(c), groups = GROUPS[k] || [], inG = new Set([].concat(...groups)); let clash = false;
+                b = b || {};
+                const rest = new Set(Object.keys(a).concat(Object.keys(b)).filter(f => !inG.has(f)));
+                groups.concat(Array.from(rest, f => [f])).forEach(u => {
+                    if (!u.some(f => !same(a[f], b[f]))) return;
+                    if (u[0] !== 'updatedAt' && u.some(f => !same(c[f], b[f])) && u.some(f => !same(a[f], c[f]))) clash = true;
+                    u.forEach(f => { if (a[f] === undefined) delete out[f]; else out[f] = copy(a[f]); });
+                });
+                return { rec: out, clash };
+            }
+            function mergeOrder(remote, b, a) {
+                const R = new Set(remote), B = new Set(b), local = a.filter(i => R.has(i)), L = new Set(local);
+                const insertAfter = (out, src, ids) => { const have = new Set(out); ids.forEach(id => { let p = src.indexOf(id) - 1; while (p >= 0 && !have.has(src[p])) p--; out.splice(p < 0 ? 0 : out.indexOf(src[p]) + 1, 0, id); have.add(id); }); return out; };
+                const was = b.filter(i => L.has(i)), now = local.filter(i => B.has(i));
+                if (was.some((x, i) => x !== now[i])) return insertAfter(local.slice(), remote, remote.filter(i => !L.has(i)));   // เครื่องนี้สลับลำดับ: ใช้ลำดับของเครื่องนี้ แล้วแทรกแถวใหม่ของเครื่องอื่น
+                const news = local.filter(i => !B.has(i)), N = new Set(news);
+                return insertAfter(remote.filter(i => !N.has(i)), a, news);   // แค่แทรกแถวใหม่ต่อจากแถวเดิม
+            }
+            function applyOps(S, ops) {
+                const clashes = [], out = { rangeMeta: S.rangeMeta };
+                KEYS.forEach(k => {
+                    const mine = ops.filter(o => o.k === k); if (!mine.length) { out[k] = S[k]; return; }
+                    const m = mapOf(S, k); let order = null;
+                    mine.forEach(o => {
+                        if (o.id === '#order') { order = o; return; }
+                        const c = m.has(o.id) ? m.get(o.id) : null;
+                        if (same(c, o.a)) return;
+                        if (same(c, o.b)) { if (o.a === null) m.delete(o.id); else m.set(o.id, copy(o.a)); return; }
+                        if (o.a === null) { if (c !== null) clashes.push({ k, id: o.id, type: 'keep', mine: null, theirs: copy(c) }); return; }   // เครื่องอื่นเพิ่งแก้รายการที่เรากำลังลบ → เก็บไว้
+                        if (c === null) { m.set(o.id, copy(o.a)); clashes.push({ k, id: o.id, type: 'revive', mine: o.a, theirs: null }); return; }
+                        if (o.b === null || (k === 'rangeMeta' && o.id === 'payment')) { m.set(o.id, copy(o.a)); return; }
+                        const r = mergeRec(k, o.b, o.a, c); m.set(o.id, r.rec); if (r.clash) clashes.push({ k, id: o.id, type: 'edit', mine: o.a, theirs: copy(c) });
+                    });
+                    if (k === 'rangeMeta') { out[k] = {}; m.forEach((v, i) => { out[k][i] = v; }); return; }
+                    if (order) { const ids = mergeOrder(Array.from(m.keys()), order.b, order.a); out[k] = ids.map(i => m.get(i)); }
+                    else out[k] = Array.from(m.values());
+                });
+                return { state: out, clashes };
+            }
+            // รายการที่ส่งไปแล้ว อยู่บนคลาวด์จริงหรือไม่: ok / lost (ถูกทับกลับเป็นของเดิม) / moved (มีคนแก้ต่อแล้ว)
+            function checkSent(o, S) {
+                if (o.id === '#order') { const r = idsOf(S.rangeLedger), R = new Set(r), f = l => l.filter(i => R.has(i)).join(), only = l => { const L = new Set(l); return r.filter(i => L.has(i)).join(); }; return only(o.a) === f(o.a) ? 'ok' : only(o.b) === f(o.b) ? 'lost' : 'moved'; }
+                const m = mapOf(S, o.k), c = m.has(o.id) ? m.get(o.id) : null;
+                return same(c, o.a) ? 'ok' : same(c, o.b) ? 'lost' : 'moved';
+            }
+
+            /* ---- สมุดจดในเครื่อง: เขียนทันทีที่บันทึก (localStorage + IndexedDB) ---- */
+            let lastJ = '';
+            function persist() {
+                const fresh = diff(base, cur()); status.pending = new Set(fresh.map(o => o.k + o.id)).size;
+                const J = { at: Date.now(), fresh: adopted.fresh.concat(fresh), sent: adopted.sent.concat(sent) }, none = !J.fresh.length && !J.sent.length;
+                const text = none ? '' : JSON.stringify([J.fresh, J.sent]); paint();
+                if (text === lastJ) return Promise.resolve(); lastJ = text;
+                let ls = false;
+                try { if (none) localStorage.removeItem(LSP + TAB); else { localStorage.setItem(LSP + TAB, `{"at":${J.at},"ops":${text}}`); } ls = true; } catch (e) { try { localStorage.removeItem(LSP + TAB); } catch (x) { } }
+                return (none ? KV.del(KVP + TAB) : KV.put(KVP + TAB, { at: J.at, ops: text })).then(() => { durable = true; }, () => { durable = ls; });
+            }
+            // รับช่วงงานค้างจากการเปิดครั้งก่อน (แท็บอื่นที่ยังเปิดอยู่จะดูแลของตัวเอง)
+            const taken = new Set([TAB]);
+            async function scanJournals() {
+                const found = new Map(), take = (id, v) => { if (!v || taken.has(id)) return; const o = found.get(id); if (!o || o.at < v.at) found.set(id, v); };
+                try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(LSP)) { try { const v = JSON.parse(localStorage.getItem(k)); take(k.slice(LSP.length), { at: v.at, ops: v.ops }); } catch (e) { } } } } catch (e) { }
+                await Promise.race([sleep(3000), (async () => { try { for (const k of await KV.keys(KVP)) { const v = await KV.get(k); if (v) take(String(k).slice(KVP.length), { at: v.at, ops: JSON.parse(v.ops) }); } } catch (e) { } })()]);
+                if (!found.size) return false;
+                let live = new Set(); try { if (navigator.locks) live = new Set((await navigator.locks.query()).held.map(l => l.name)); } catch (e) { }
+                let any = false;
+                Array.from(found.entries()).filter(([id]) => !live.has('execpro:' + id)).sort((a, b) => a[1].at - b[1].at).forEach(([id, v]) => {
+                    any = true; taken.add(id);
+                    adopted.fresh.push(...(v.ops[0] || [])); adopted.sent.push(...(v.ops[1] || []).filter(o => Date.now() - o.at < SENT_TTL)); adopted.from = (adopted.from || []).concat(id);
+                });
+                return any;
+            }
+            const ready = (async () => {
+                try { if (navigator.locks) navigator.locks.request('execpro:' + TAB, () => new Promise(() => { })).catch(() => null); } catch (e) { }
+                await scanJournals();
+            })();
+            // แท็บเดิมอาจเพิ่งปิดไม่เสร็จตอนเปิดใหม่ — ตรวจซ้ำอีกครั้ง
+            setTimeout(async () => { await ready; if ((await scanJournals()) && known) mergeAdopted(); }, 4000);
+            function mergeAdopted() {
+                const A = takeAdopted(); if (!A) return;
+                sent = A.sent.concat(sent);
+                const r = applyOps(cur(), A.fresh); setState(r.state); persist().then(() => dropJournals(A.from));
+                if (r.clashes.length) reportClashes(r.clashes);
+                refreshCurrentView(); if (status.pending) kick(50);
+            }
+            function setState(T) { appData.generalRecords = T.generalRecords; appData.shootingRecords = T.shootingRecords; appData.rangeLedger = T.rangeLedger; appData.rangeMeta = T.rangeMeta; }
+            function takeAdopted() {
+                const A = adopted; if (!A.fresh.length && !A.sent.length && !A.from) return null;
+                adopted = { sent: [], fresh: [] }; return A;
+            }
+            function dropJournals(ids) { (ids || []).forEach(id => { try { localStorage.removeItem(LSP + id); } catch (e) { } KV.del(KVP + id).catch(() => null); }); }
+
+            /* ---- ประวัติการแก้ไข / ลบ ในเครื่องนี้ (กู้คืนได้) ---- */
+            let hn = 0;
+            // สลิปมีขนาดใหญ่: เก็บเฉพาะฉบับก่อนแก้ที่จำเป็นต่อการกู้คืน
+            function slim(h) {
+                const sameAtt = h.a && h.b && h.a.attachment === h.b.attachment;
+                if (h.a && h.a.attachment) { h.a = Object.assign({}, h.a, { attachment: '' }); }
+                if (sameAtt && h.b.attachment) { h.b = Object.assign({}, h.b, { attachment: '' }); h.keepAtt = true; }
+                return h;
+            }
+            function addHistory(kind, ops) {
+                const at = Date.now(), list = ops.filter(o => o.id !== '#order' && o.k !== 'rangeMeta').slice(0, 60);
+                (async () => { try { for (const o of list) await KV.put(`hist:${at}-${String(++hn).padStart(5, '0')}`, slim({ at, kind: kind || (o.b === null ? 'add' : o.a === null ? 'del' : 'edit'), k: o.k, id: o.id, b: o.b, a: o.a })); const ks = await KV.keys('hist:'); for (const k of ks.slice(0, Math.max(0, ks.length - HIST_MAX))) await KV.del(k); } catch (e) { } })();
+            }
+            async function history() { const out = []; try { const ks = (await KV.keys('hist:')).reverse(); for (const k of ks) { const v = await KV.get(k); if (v) out.push(Object.assign({ key: k }, v)); } } catch (e) { } return out; }
+
+            /* ---- รับข้อมูลจากคลาวด์ ---- */
+            function validate(json) {
+                if (!isCloudPayload(json)) throw new Error('BAD_DATA');
+                const missing = [], shrunk = [];
+                LISTS.forEach(k => { const had = (base[k] || []).length, v = json[k]; if (!Array.isArray(v)) { if (had) throw new Error('BAD_DATA'); if (k !== 'rangeLedger') missing.push(k); } else if (had >= 20 && v.length < had * 0.5) shrunk.push(k); });
+                return { missing, shrunk };
+            }
+            function prepare(json) {
+                const S = empty(), H = { generalRecords: [], shootingRecords: [], rangeLedger: [] };
+                LISTS.forEach(k => { if (!Array.isArray(json[k])) return; const r = normalizeList(k, json[k]); S[k] = r.good; H[k] = r.hold; });
+                S.rangeMeta = json.rangeMeta && typeof json.rangeMeta === 'object' ? json.rangeMeta : {};
+                return { S, H };
+            }
+            function rebase(json, fromCache) {
+                const { S, H } = prepare(json), A = takeAdopted();
+                const mine = diff(base, cur()), clashes = []; let T = S, again = false;
+                if (A) { sent = A.sent.concat(sent); }
+                if (fromCache) { T = applyOps(S, sent).state; }
+                else {
+                    const lost = [];
+                    sent = sent.filter(o => {
+                        const st = checkSent(o, S), age = Date.now() - o.at;
+                        if (st === 'lost' && age < SENT_TTL && (o.n || 0) < 3) lost.push(o);
+                        return st === 'ok' && age < SENT_WATCH;
+                    });
+                    if (lost.length) { again = true; retries = new Map(lost.map(o => [o.k + o.id, (o.n || 0) + 1])); }
+                    base = cloneState(S); T = applyOps(S, lost).state;
+                }
+                if (fromCache) base = cloneState(T);
+                if (A && A.fresh.length) { const r = applyOps(T, A.fresh); T = r.state; clashes.push(...r.clashes); }
+                const r = applyOps(T, mine); clashes.push(...r.clashes); T = r.state;
+                hold = H; known = true;
+                if (!fromCache) explicit = Array.isArray(json.generalRecords) && Array.isArray(json.shootingRecords);
+                const old = cur(), changed = diff(old, T).length > 0 || (!!old.rangeLedger !== !!T.rangeLedger);
+                if (changed || fromCache) setState(T);
+                const p = persist(); if (A) p.then(() => dropJournals(A.from));
+                if (clashes.length) reportClashes(clashes);
+                if (status.pending && !fromCache) kick(again ? 200 : 50);
+                return { changed };
+            }
+            let retries = new Map();
+            function reportClashes(list) {
+                addHistory('conflict', list.filter(c => c.theirs || c.mine).map(c => ({ k: c.k, id: c.id, b: c.theirs, a: c.mine })));
+                const keep = list.filter(c => c.type === 'keep').length, edit = list.filter(c => c.type === 'edit').length, rev = list.filter(c => c.type === 'revive').length;
+                const msg = [edit && `แก้รายการเดียวกัน ${edit} รายการ — ใช้ค่าที่บันทึกจากเครื่องนี้`, keep && `ไม่ได้ลบ ${keep} รายการ เพราะอีกเครื่องเพิ่งแก้ไข`, rev && `คงไว้ ${rev} รายการที่อีกเครื่องลบ เพราะเครื่องนี้เพิ่งแก้ไข`].filter(Boolean).join(' · ');
+                showToast('warning', 'มีการแก้ไขพร้อมกันจากอีกเครื่อง', msg, { duration: 12000, noPopup: true, action: { label: 'ดูประวัติ', fn: () => window.V5 && V5.openHistory && V5.openHistory() } });
+            }
+
+            /* ---- ส่งขึ้นคลาวด์ ---- */
+            async function push() {
+                for (let round = 0; round < 8; round++) {
+                    if (!diff(base, cur()).length && !adopted.fresh.length) return { ok: true };
+                    if (!session || session.role !== 'admin') return { ok: false, code: 'WAIT_LOGIN', message: 'รอผู้ดูแลเข้าสู่ระบบ' };
+                    try { await ingestCloud(await fetchCloudShared(), true); } catch (e) { if (e.message === 'STALE') continue; throw e; }
+                    const S = cloneState(cur()), ops = diff(base, S);
+                    if (!ops.length) return { ok: true };
+                    const keys = {}; Array.from(new Set(ops.map(o => o.k))).forEach(k => { keys[k] = k === 'rangeMeta' ? S.rangeMeta : S[k].concat(hold[k] || []); });
+                    await api('setKeys', { keys });
+                    Object.keys(keys).forEach(k => { base[k] = S[k]; });
+                    const at = Date.now(), ids = new Set(ops.map(o => o.k + o.id));
+                    sent = sent.filter(o => !ids.has(o.k + o.id)).concat(ops.map(o => ({ k: o.k, id: o.id, b: o.b, a: o.a, at, n: retries.get(o.k + o.id) || 0 })));
+                    retries.clear(); addHistory('', ops); await persist();
+                }
+                return { ok: false, code: 'BUSY', message: 'ข้อมูลเปลี่ยนบ่อย กำลังลองใหม่' };
+            }
+            function flush() {
+                clearTimeout(retryT); queued++;
+                const p = chain.then(async () => {
+                    isSaving = true; status.saving = true; paint();
+                    try { const r = await push(); status.error = r.ok ? '' : r.message; if (r.ok) { retryN = 0; updateLastSyncTime(); } return r; }
+                    catch (e) { console.warn('save', e); status.error = e.message === 'BAD_DATA' ? 'คลาวด์ตอบข้อมูลไม่ครบ' : (e.code ? e.message : 'เชื่อมต่อคลาวด์ไม่ได้'); return { ok: false, code: e.code || 'NETWORK', message: status.error }; }
+                    finally { queued--; isSaving = false; status.saving = queued > 0; await persist(); paint(); }
+                }).then(r => {
+                    if (r.ok) { if (sent.length) { clearTimeout(verifyT); verifyT = setTimeout(() => { if (!queued) syncWithCloud(false); }, SENT_WATCH + 1000); } }
+                    else if (r.code !== 'AUTH' && r.code !== 'WAIT_LOGIN') { retryN++; retryT = setTimeout(kickNow, Math.min(300000, 8000 * Math.pow(2, retryN - 1))); }
+                    return r;
+                });
+                chain = p.catch(() => null);
+                return p;
+            }
+            function kickNow() { if (session && session.role === 'admin' && !queued && status.pending) flush(); }
+            function kick(ms) { clearTimeout(retryT); retryT = setTimeout(kickNow, ms); }
+            // บันทึก: จดลงเครื่องก่อน แล้วค่อยส่ง — คืน { ok, message }
+            function save() { sanitizeData(); persist(); return flush(); }
+            function paint() { try { if (window.V4 && V4.paintBar) V4.paintBar(); if (typeof renderLedgerStatus === 'function') renderLedgerStatus(); } catch (e) { } }
+
+            window.addEventListener('beforeunload', e => { if (status.pending && !durable) { e.preventDefault(); e.returnValue = ''; } });
+            window.addEventListener('pagehide', () => { if (known) persist(); });
+            window.addEventListener('online', () => kick(300));
+            try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => null); } catch (e) { }
+
+            return { ready, status, save, flush, rebase, validate, history, kick, same, copy, addHistory,
+                get known() { return known; }, get explicit() { return explicit; }, get held() { return hold; },
+                mergeEdit: (k, orig, edited, now) => orig && now ? mergeRec(k, orig, edited, now).rec : edited,
+                idle: async () => { do { await chain; await sleep(20); } while (queued); }, _t: { diff, applyOps, mergeOrder, mergeRec, checkSent } };
+        })();
+
+        window.Store = Store;
         function isCloudPayload(json) {
-            return !!(json && typeof json === 'object' && (Array.isArray(json.generalRecords) || Array.isArray(json.shootingRecords) || json.scriptVersion));
+            return !!(json && typeof json === 'object' && !json.error && json.ok !== false && (Array.isArray(json.generalRecords) || Array.isArray(json.shootingRecords) || json.scriptVersion));
         }
         function applyCloudPayload(json, fromCache) {
-            appData.generalRecords = Array.isArray(json.generalRecords) ? json.generalRecords : [];
-            appData.shootingRecords = Array.isArray(json.shootingRecords) ? json.shootingRecords : [];
-            applyCloudExtras(json);
+            const r = Store.rebase(json, fromCache), x = applyCloudExtras(json), first = !fromCache && !cloudLoaded;
             if (!fromCache) cloudLoaded = true;
-            sanitizeData();
-            refreshCurrentView();
-            onCloudDataLoaded(fromCache);
+            if (r.changed || x || first || fromCache) { refreshCurrentView(); onCloudDataLoaded(fromCache); return true; }
+            return false;
         }
-        // แสดงข้อมูลที่เก็บไว้ในเครื่องทันทีตอนเปิดแอป (ยังไม่อนุญาตให้บันทึกจนกว่าจะโหลดจากคลาวด์สำเร็จ)
+        // แสดงข้อมูลที่เก็บไว้ในเครื่องทันทีตอนเปิดแอป แล้วค่อยอัปเดตจากคลาวด์เบื้องหลัง
         async function loadCachedCloud() {
-            const c = await cloudCacheGet();
+            const [c] = await Promise.all([cloudCacheGet(), Store.ready]);
             if (!c || !c.text || cloudLoaded || lastCloudText !== null || isSaving) return false;
             let json; try { json = JSON.parse(c.text); } catch (e) { return false; }
             if (!isCloudPayload(json)) return false;
-            lastCloudText = c.text;
             applyCloudPayload(json, true);
+            lastCloudText = c.text;
             const s = document.getElementById('syncStatusUI');
             if (s && syncInFlight) s.innerHTML = `<i class="fas fa-spinner fa-spin text-amber-400"></i> แสดงข้อมูลในเครื่อง · กำลังซิงก์ล่าสุด...`;
             else if (s) s.innerHTML = `<i class="fas fa-triangle-exclamation text-amber-400"></i> โหมดออฟไลน์ — แสดงข้อมูลที่เก็บในเครื่อง`;
@@ -3222,61 +3527,63 @@
             const seq = cloudWriteSeq;
             const entry = { seq };
             entry.promise = (async () => {
-                const res = await fetch(SHEETS_API_URL + '?t=' + Date.now(), { cache: 'no-store' });
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                const text = await res.text();
-                return { text, seq };
+                const ac = window.AbortController ? new AbortController() : null, to = setTimeout(() => ac && ac.abort(), 60000);
+                try {
+                    const res = await fetch(SHEETS_API_URL + '?t=' + Date.now(), { cache: 'no-store', signal: ac ? ac.signal : undefined });
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return { text: await res.text(), seq };
+                } finally { clearTimeout(to); }
             })().finally(() => { if (syncInFlight === entry) syncInFlight = null; });
             syncInFlight = entry;
             return entry.promise;
+        }
+        // รับข้อมูลจากคลาวด์เข้าหน้าจอ (ตรวจความครบถ้วนก่อนเสมอ) — คืน true เมื่อมีการวาดหน้าจอใหม่
+        async function ingestCloud(r, forSave) {
+            await Store.ready;
+            if (cloudLoaded && r.text === lastCloudText) return false;
+            let json = JSON.parse(r.text), v = Store.validate(json);
+            if (v.missing.length || v.shrunk.length) {
+                // ข้อมูลขาดหายผิดปกติ: ถามคลาวด์ซ้ำให้แน่ใจก่อน (กันกรณีเซิร์ฟเวอร์ตอบไม่ครบชั่วคราว)
+                await sleep(900); syncInFlight = null;
+                const r2 = await fetchCloudShared(); json = JSON.parse(r2.text); v = Store.validate(json); r = r2;
+                if (v.shrunk.length) {
+                    try { if (window.V5 && V5.snapshot) await V5.snapshot('ก่อนข้อมูลบนคลาวด์ลดลงผิดปกติ', 'auto'); } catch (e) { }
+                    showToast('warning', 'ข้อมูลบนคลาวด์ลดลงมากผิดปกติ', 'ระบบเก็บสำเนาชุดก่อนหน้าไว้ในคลังสำรองของเครื่องนี้แล้ว กรุณาตรวจสอบ', { duration: 20000, noPopup: true, action: { label: 'เปิดคลังสำรอง', fn: () => V5.openVault() } });
+                }
+            }
+            if (r.seq !== cloudWriteSeq) { if (forSave) throw new Error('STALE'); return false; }   // มีการเขียนระหว่างดาวน์โหลด — ชุดนี้เก่าแล้ว
+            const drawn = applyCloudPayload(json, false); if (drawn) hookDue = true;
+            if (r.text !== lastCloudText) { lastCloudText = r.text; cloudCachePut(r.text); }
+            return drawn;
         }
         async function syncWithCloud(isUIAction = false) {
             lastSyncChanged = false;
             if (isSaving) return;
             const refreshIcon = document.getElementById('refreshNavIcon');
             const syncStatusUI = document.getElementById('syncStatusUI');
-            const readyHtml = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> ระบบคลาวด์พร้อมใช้งาน`;
+            const readyHtml = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> ระบบคลาวด์พร้อมใช้งาน`;
             if (isUIAction && refreshIcon) {
                 refreshIcon.classList.add('fa-spin');
                 syncStatusUI.innerHTML = `<i class="fas fa-spinner fa-spin text-amber-400"></i> กำลังซิงก์ข้อมูลล่าสุด...`;
             }
             try {
-                const r = await fetchCloudShared();
-                // มีการบันทึกขึ้นคลาวด์ระหว่างดาวน์โหลด — ข้อมูลชุดนี้เก่าแล้ว ไม่เขียนทับข้อมูลล่าสุดในหน้า
-                if (isSaving || r.seq !== cloudWriteSeq) {
-                    if (refreshIcon) refreshIcon.classList.remove('fa-spin');
-                    if (isUIAction) syncStatusUI.innerHTML = readyHtml;
-                    return;
-                }
-                const changed = !cloudLoaded || r.text !== lastCloudText;
-                if (changed) {
-                    const json = JSON.parse(r.text);
-                    // ต้องเป็นข้อมูลจากระบบจริงเท่านั้น จึงจะถือว่าโหลดสำเร็จ (กันการบันทึกข้อมูลว่างทับข้อมูลบนคลาวด์)
-                    if (!isCloudPayload(json)) throw new Error('BAD_DATA');
-                    const sameAsShown = r.text === lastCloudText;
-                    lastCloudText = r.text;
-                    applyCloudPayload(json, false);
-                    if (!sameAsShown) cloudCachePut(r.text);
-                    lastSyncChanged = true;
-                } else {
-                    cloudSessionTasks(); // ข้อมูลไม่เปลี่ยน: ไม่ต้องวาดหน้าจอใหม่ แต่ยังส่งรายการค้าง/งานหลังเข้าสู่ระบบตามปกติ
-                }
+                const first = !cloudLoaded, r = await fetchCloudShared();
+                if (isSaving) { if (refreshIcon) refreshIcon.classList.remove('fa-spin'); if (isUIAction) syncStatusUI.innerHTML = readyHtml; return; }
+                await ingestCloud(r); lastSyncChanged = hookDue || (first && cloudLoaded); hookDue = false;
+                if (!lastSyncChanged) cloudSessionTasks(); // ข้อมูลไม่เปลี่ยน: ไม่ต้องวาดหน้าจอใหม่ แต่ยังส่งรายการค้างตามปกติ
                 lastSyncOkAt = Date.now();
                 if (refreshIcon) refreshIcon.classList.remove('fa-spin');
-                if (isUIAction) {
-                    syncStatusUI.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> ซิงก์ข้อมูลล่าสุดสำเร็จ`;
-                    showToast('success', 'รีเฟรชข้อมูลสำเร็จ', 'ดึงข้อมูลล่าสุดจากระบบคลาวด์เรียบร้อยแล้ว');
-                    setTimeout(() => { syncStatusUI.innerHTML = readyHtml; }, 3000);
-                } else {
-                    syncStatusUI.innerHTML = readyHtml;
-                }
+                syncStatusUI.innerHTML = readyHtml;
+                if (isUIAction) showToast('success', 'รีเฟรชข้อมูลสำเร็จ', 'ดึงข้อมูลล่าสุดจากระบบคลาวด์เรียบร้อยแล้ว');
+                if (Store.status.pending) Store.kick(100);
                 updateLastSyncTime();
             } catch (e) {
                 if (refreshIcon) refreshIcon.classList.remove('fa-spin');
-                syncStatusUI.innerHTML = lastCloudText !== null && !cloudLoaded
+                const bad = e && (e.message === 'BAD_DATA' || e instanceof SyntaxError);
+                syncStatusUI.innerHTML = Store.known
                     ? `<i class="fas fa-triangle-exclamation text-amber-400"></i> โหมดออฟไลน์ — แสดงข้อมูลที่เก็บในเครื่อง`
                     : `<i class="fas fa-triangle-exclamation text-amber-400"></i> โหมดออฟไลน์ — ยังเชื่อมต่อคลาวด์ไม่ได้`;
-                if (isUIAction) showToast('warning', 'เชื่อมต่อคลาวด์ไม่สำเร็จ', 'กรุณาตรวจสอบอินเทอร์เน็ต แล้วกดรีเฟรชอีกครั้ง');
+                if (isUIAction) showToast('warning', bad ? 'คลาวด์ตอบข้อมูลไม่ครบ' : 'เชื่อมต่อคลาวด์ไม่สำเร็จ', bad ? 'ระบบยังแสดงข้อมูลชุดเดิมที่ถูกต้องไว้ กรุณากดรีเฟรชอีกครั้ง' : 'กรุณาตรวจสอบอินเทอร์เน็ต แล้วกดรีเฟรชอีกครั้ง');
             }
         }
 
@@ -3284,48 +3591,39 @@
             syncWithCloud(showAlert);
         }
 
-        // ตรวจว่าโหลดข้อมูลจากคลาวด์สำเร็จแล้ว ก่อนบันทึก/ลบ (กันข้อมูลเดิมถูกเขียนทับด้วยข้อมูลว่าง)
+        // ต้องมีข้อมูลตั้งต้น (จากคลาวด์หรือที่เก็บในเครื่อง) ก่อนแก้ไข/ลบ
         async function ensureCloudReady() {
-            if (cloudLoaded) return true;
+            if (cloudLoaded || Store.known) return true;
             setSaving(true, 'กำลังเชื่อมต่อระบบคลาวด์...');
             await syncWithCloud(false);
             setSaving(false);
             if (!cloudLoaded) {
-                showToast('error', 'ยังเชื่อมต่อคลาวด์ไม่ได้', 'ระบบยังไม่บันทึก เพื่อป้องกันข้อมูลเดิมบนคลาวด์ถูกเขียนทับ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่', { duration: 6000 });
+                showToast('error', 'ยังเชื่อมต่อคลาวด์ไม่ได้', 'เครื่องนี้ยังไม่เคยโหลดข้อมูล กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่', { duration: 6000 });
                 return false;
             }
             return true;
         }
 
-        async function saveToCloud(label = 'กำลังบันทึกและซิงก์ข้อมูลขึ้นคลาวด์...') {
-            isSaving = true;
-            setSaving(true, label);
-            try {
-                sanitizeData();
-                await api('setKeys', { keys: { generalRecords: appData.generalRecords, shootingRecords: appData.shootingRecords } });
-                updateLastSyncTime();
-                return true;
-            } catch (e) {
-                console.error(e);
-                showToast('warning', 'ยืนยันการบันทึกกับคลาวด์ไม่ได้', 'ข้อมูลแสดงในหน้านี้แล้ว กรุณากด "รีเฟรช" เพื่อตรวจสอบว่าบันทึกขึ้นคลาวด์สำเร็จ', { duration: 6500 });
-                return false;
-            } finally {
-                isSaving = false;
-                setSaving(false);
-                updateHomeSummaryCards();
-            }
+        async function saveToCloud(label = 'กำลังบันทึกขึ้นคลาวด์...') {
+            if (window.V4 && V4.state) V4.state.busyText = label;
+            const p = Store.save();
+            updateHomeSummaryCards();
+            const r = await p;
+            if (r.ok) return true;
+            if (r.code !== 'AUTH') showToast('warning', 'บันทึกในเครื่องแล้ว — รอส่งขึ้นคลาวด์', `${r.message} · ข้อมูลไม่หาย ระบบจะส่งให้อัตโนมัติเมื่อพร้อม`, { duration: 7000, noPopup: true });
+            return false;
         }
 
+        // คืนวันที่แบบ YYYY-MM-DD (ค.ศ.) ตามเวลาไทยเสมอ ไม่ขึ้นกับเขตเวลาของเครื่อง
         window.parseLocalYMD = function(dateStr) {
             if (!dateStr) return "";
             const str = dateStr.toString().trim();
-            if (str.includes('T')) {
-                const d = new Date(str);
-                if (!isNaN(d.getTime())) {
-                    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-                }
+            if (/^\d{4}-\d{2}-\d{2}T.*(Z|[+-]\d{2}:?\d{2})$/.test(str)) {
+                const t = Date.parse(str); if (!isNaN(t)) return new Date(t + 7 * 3600e3).toISOString().slice(0, 10);
             }
-            return str.substring(0, 10);
+            const th = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(str);
+            const ymd = th ? `${th[3]}-${th[2].padStart(2, '0')}-${th[1].padStart(2, '0')}` : str.substring(0, 10);
+            const y = parseInt(ymd, 10); return y >= 2400 && y < 2800 && /^\d{4}-/.test(ymd) ? (y - 543) + ymd.slice(4) : ymd;
         }
 
         window.formatDateThaiShort = function(dateStr) {
@@ -3534,16 +3832,25 @@
         }
 
         function computeOverallNet(type) {
-            if (type === 'general') {
-                return appData.generalRecords.reduce((s, r) => s + ((parseFloat(r.inCash) || 0) + (parseFloat(r.inAcc) || 0) - (parseFloat(r.outCash) || 0) - (parseFloat(r.outAcc) || 0)), 0);
-            }
-            return appData.shootingRecords.reduce((s, r) => {
-                const totB = ((parseFloat(r.bTrQ) || 0) + (parseFloat(r.bBCQ) || 0)) * 1000;
-                const totT = ((parseFloat(r.tTrQ) || 0) + (parseFloat(r.tBCQ) || 0)) * 15;
-                const expAmt = parseFloat(r.expAmt) || 0;
-                const adjType = r.adjType || (r.month === 'ยกยอดมา' ? 'income_carry' : 'expense');
-                return s + totB + totT + (expAmt > 0 ? (adjType === 'income_carry' ? expAmt : -expAmt) : 0);
-            }, 0);
+            const all = type === 'general' ? enrichGeneral() : enrichShooting(), last = all[all.length - 1];
+            return last ? (type === 'general' ? last.totalNet : last.runBal) : 0;
+        }
+        // ยอดคงเหลือ ณ สิ้นงวด: ใช้เมื่อช่วงที่เลือกไม่มีรายการ (ยอดสะสมยังอยู่ ไม่ใช่ 0)
+        // endKey = ปี พ.ศ. × 100 + เดือน (1–12)
+        function rowPeriodKey(type, r) {
+            const ym = recordYearMonth(type, r), y = parseInt(ym.year, 10); if (!y) return 0;
+            return y * 100 + Math.min(13, monthIndexOf(type, ym.month) + 1);
+        }
+        function scopeEndKey(type) {
+            const st = filterState[type], ys = (st.years.length ? st.years : Object.keys(getYearCounts(type))).map(Number).filter(Boolean);
+            const y = ys.length ? Math.max(...ys) : Number(currentBEYear()), m = st.months.length ? Math.max(...st.months.map(v => Math.min(11, monthIndexOf(type, v)))) : 11;
+            return y * 100 + m + 1;
+        }
+        function closingRow(type, endKey) {
+            if (endKey === undefined) endKey = scopeEndKey(type);
+            let last = null; (type === 'general' ? enrichGeneral() : enrichShooting()).forEach(r => { if (rowPeriodKey(type, r) <= endKey) last = r; });
+            const z = last || { runCash: 0, runAcc: 0, runOther: 0, totalNet: 0, runBal: 0 };
+            return { runCash: z.runCash, runAcc: z.runAcc, runOther: z.runOther || 0, totalNet: z.totalNet || 0, runBal: z.runBal || 0, prevNet: z.totalNet || 0, prevBal: z.runBal || 0, empty: true };
         }
 
         function updateHomeSummaryCards() {
@@ -3683,7 +3990,11 @@
         }
 
         window.showGeneralSummary = function() { populateFilterDropdowns(); renderGeneralTable(); navigateTo('view-general-summary'); }
+        const formOrig = { general: null, shooting: null };   // ค่าก่อนแก้ ใช้รวมกับการแก้ไขจากเครื่องอื่น
+        let formBusy = false;
         window.showGeneralInput = function(editId = null) {
+            const cur = editId ? appData.generalRecords.find(r => String(r.id) === String(editId)) : null;
+            formOrig.general = cur ? Store.copy(cur) : null;
             document.getElementById('generalForm').reset();
             document.getElementById('gEditId').value = "";
             setThaiDateValue(null);
@@ -3705,8 +4016,7 @@
                         document.getElementById('gFilePreview').classList.remove('hidden');
                         document.getElementById('gFilePreview').innerHTML = attachmentExistingHtml('general', rec.id, 'g');
                     }
-                    const inC = parseFloat(rec.inCash) || 0, inA = parseFloat(rec.inAcc) || 0;
-                    const outC = parseFloat(rec.outCash) || 0, outA = parseFloat(rec.outAcc) || 0;
+                    const inC = toNum(rec.inCash), inA = toNum(rec.inAcc), outC = toNum(rec.outCash), outA = toNum(rec.outAcc);
                     const nz = [inC, inA, outC, outA].filter(v => v !== 0).length;
                     const simpleTransfer = nz === 2 && ((inC > 0 && outA > 0 && inC === outA) || (inA > 0 && outC > 0 && inA === outC));
                     if ((nz > 1 && !simpleTransfer) || [inC, inA, outC, outA].some(v => v < 0)) {
@@ -3734,7 +4044,9 @@
             navigateTo('view-general-input');
         }
 
-        function getFilteredGeneralData() {
+        function getFilteredGeneralData() { return enrichGeneral().filter(item => passesFilter('general', item)); }
+        // เรียงตามวันที่ แล้วคำนวณยอดสะสมทีละรายการ
+        function enrichGeneral() {
             const sorted = [...appData.generalRecords].sort((a, b) => {
                 const da = parseLocalYMD(a.date) || '0000-00-00', db = parseLocalYMD(b.date) || '0000-00-00';
                 if (da !== db) return da < db ? -1 : 1;
@@ -3742,17 +4054,14 @@
             });
 
             let runCash = 0, runAcc = 0;
-            const enriched = sorted.map(r => {
-                const inC = parseFloat(r.inCash) || 0, inA = parseFloat(r.inAcc) || 0;
-                const outC = parseFloat(r.outCash) || 0, outA = parseFloat(r.outAcc) || 0;
-                const prevNet = runCash + runAcc;
-                runCash += (inC - outC);
-                runAcc += (inA - outA);
+            return sorted.map(r => {
+                const inC = toNum(r.inCash), inA = toNum(r.inAcc), outC = toNum(r.outCash), outA = toNum(r.outAcc);
+                const prevNet = money2(runCash + runAcc);
+                runCash = money2(runCash + inC - outC);
+                runAcc = money2(runAcc + inA - outA);
                 const ym = recordYearMonth('general', r);
-                return { ...r, inC, inA, outC, outA, runCash, runAcc, totalNet: runCash + runAcc, prevNet, beYear: ym.year, monthNum: ym.month };
+                return { ...r, inC, inA, outC, outA, runCash, runAcc, totalNet: money2(runCash + runAcc), prevNet, beYear: ym.year, monthNum: ym.month };
             });
-
-            return enriched.filter(item => passesFilter('general', item));
         }
 
         function groupGeneralByMonth(rows) {
@@ -3771,10 +4080,10 @@
                 }
                 const g = groups[key];
                 g.count++;
-                g.inC += r.inC; g.inA += r.inA; g.outC += r.outC; g.outA += r.outA;
+                g.inC = money2(g.inC + r.inC); g.inA = money2(g.inA + r.inA); g.outC = money2(g.outC + r.outC); g.outA = money2(g.outA + r.outA);
                 g.endNet = r.totalNet;
             });
-            return order.map(k => { const g = groups[k]; g.inV = g.inC + g.inA; g.outV = g.outC + g.outA; return g; });
+            return order.map(k => { const g = groups[k]; g.inV = money2(g.inC + g.inA); g.outV = money2(g.outC + g.outA); return g; });
         }
 
         function classifyGeneral(r) {
@@ -3795,12 +4104,10 @@
             let totInCash = 0, totInAcc = 0, totOutCash = 0, totOutAcc = 0;
             filtered.forEach(r => { totInCash += r.inC; totInAcc += r.inA; totOutCash += r.outC; totOutAcc += r.outA; });
 
-            const last = filtered[filtered.length - 1];
-            const lastBalCash = last ? last.runCash : 0;
-            const lastBalAcc = last ? last.runAcc : 0;
-            const lastBalNet = last ? last.totalNet : 0;
-            const opening = filtered.length ? filtered[0].prevNet : 0;
-            const totIn = totInCash + totInAcc, totOut = totOutCash + totOutAcc, periodNet = totIn - totOut;
+            const last = filtered[filtered.length - 1] || closingRow('general');
+            const lastBalCash = last.runCash, lastBalAcc = last.runAcc, lastBalNet = last.totalNet;
+            const opening = (filtered[0] || last).prevNet;
+            const totIn = money2(totInCash + totInAcc), totOut = money2(totOutCash + totOutAcc), periodNet = money2(totIn - totOut);
             const scope = getScopeParts('general');
 
             animateNumber('genDashIn', totIn);
@@ -3924,13 +4231,13 @@
             e.preventDefault();
             const editId = document.getElementById('gEditId').value;
             const act = document.getElementById('gActionType').value;
-            const amt = Math.round((parseFloat(document.getElementById('gAmount').value) || 0) * 100) / 100;
+            const amt = money2(toNum(document.getElementById('gAmount').value));
             const m = document.getElementById('gMethod').value;
             const date = document.getElementById('gDate').value;
             const desc = document.getElementById('gDesc').value.trim();
             const attach = document.getElementById('gFileBase64').value || "";
             const removeAttach = document.getElementById('gRemoveAttach').value === '1';
-            const r2 = id => Math.round((parseFloat(document.getElementById(id).value) || 0) * 100) / 100;
+            const r2 = id => money2(toNum(document.getElementById(id).value));
             const split = { inCash: r2('gInCash'), inAcc: r2('gInAcc'), outCash: r2('gOutCash'), outAcc: r2('gOutAcc') };
             if (!date) { showToast('warning', 'กรุณาเลือกวันที่ทำรายการ'); return; }
             if (!desc) { showToast('warning', 'กรุณาระบุรายละเอียดรายการ'); document.getElementById('gDesc').focus(); return; }
@@ -3938,10 +4245,13 @@
                 if (Object.values(split).some(v => v < 0)) { showToast('warning', 'ตัวเลขติดลบไม่ได้', 'กรุณาตรวจสอบยอดในแต่ละช่อง'); return; }
                 if (!Object.values(split).some(v => v > 0)) { showToast('warning', 'ยังไม่ได้ระบุยอดเงิน', 'กรุณาระบุยอดอย่างน้อย 1 ช่อง'); document.getElementById('gInCash').focus(); return; }
             } else if (!(amt > 0)) { showToast('warning', 'จำนวนเงินไม่ถูกต้อง', 'กรุณาระบุจำนวนเงินที่มากกว่า 0 บาท'); document.getElementById('gAmount').focus(); return; }
-            if (!(await ensureCloudReady())) return;
+            if (formBusy) return;
+            formBusy = true; const ready = await ensureCloudReady(); formBusy = false;
+            if (!ready) return;
 
-            const rec = {
-                id: editId || Date.now().toString(),
+            const orig = editId ? formOrig.general : null;
+            let rec = {
+                id: editId || newRecId(),
                 date, desc,
                 inCash: 0, inAcc: 0, outCash: 0, outAcc: 0,
                 note: document.getElementById('gNote').value.trim() || "",
@@ -3958,27 +4268,31 @@
 
             const idx = editId ? appData.generalRecords.findIndex(r => String(r.id) === String(editId)) : -1;
             if (idx > -1) {
-                if (!rec.attachment && !removeAttach) rec.attachment = appData.generalRecords[idx].attachment || "";
+                const now = appData.generalRecords[idx];
+                if (!rec.attachment && !removeAttach) rec.attachment = (orig || now).attachment || "";
+                rec = Store.mergeEdit('generalRecords', orig || now, Object.assign({}, orig || now, rec), now);   // คงข้อมูลส่วนอื่น และการแก้ไขจากเครื่องอื่นระหว่างเปิดฟอร์ม
                 appData.generalRecords[idx] = rec;
             } else {
                 appData.generalRecords.push(rec);
             }
-
-            const saved = await saveToCloud();
-            if (saved) showToast('success', editId ? 'แก้ไขข้อมูลสำเร็จ' : 'บันทึกข้อมูลสำเร็จ', 'อัปเดตข้อมูลบัญชีกองกลางเรียบร้อยแล้ว');
+            const p = saveToCloud('กำลังบันทึกรายการ...');   // จดลงเครื่องแล้ว — ไม่ต้องรอเครือข่าย
             showGeneralSummary();
-            if (!passesFilter('general', rec)) {
-                showToast('info', 'รายการอยู่นอกช่วงตัวกรองปัจจุบัน', 'ปรับตัวกรองเพื่อดูรายการนี้', { duration: 6000, action: { label: 'แสดงทั้งหมด', fn: () => { resetGeneralFilters(); highlightRow(rec.id); } } });
-            } else {
-                highlightRow(rec.id);
-            }
+            afterRecordSaved('general', rec, p, editId ? 'แก้ไขรายการแล้ว' : 'บันทึกรายการแล้ว', `${formatDateThaiShort(rec.date)} · ${rec.desc}`);
+            await p;
+        }
+        // แสดงผลหลังบันทึก: ไฮไลต์แถว และแจ้งเมื่อขึ้นคลาวด์สำเร็จ
+        function afterRecordSaved(type, rec, p, title, msg) {
+            if (!passesFilter(type, rec)) {
+                showToast('info', title + ' (อยู่นอกตัวกรอง)', 'รายการนี้ไม่อยู่ในช่วงที่กำลังแสดง', { duration: 6000, action: { label: 'แสดงทั้งหมด', fn: () => { (type === 'general' ? resetGeneralFilters : resetShootingFilters)(); highlightRow(rec.id); } } });
+            } else highlightRow(rec.id);
+            p.then(ok => { if (ok) showToast('success', title, msg); });
         }
 
         window.deleteGeneralRecord = async function(id) {
             const rec = appData.generalRecords.find(r => String(r.id) === String(id));
             if (!rec) return;
-            const inV = (parseFloat(rec.inCash) || 0) + (parseFloat(rec.inAcc) || 0);
-            const outV = (parseFloat(rec.outCash) || 0) + (parseFloat(rec.outAcc) || 0);
+            const inV = toNum(rec.inCash) + toNum(rec.inAcc);
+            const outV = toNum(rec.outCash) + toNum(rec.outAcc);
             const ok = await confirmDialog({
                 title: 'ยืนยันการลบรายการ',
                 msg: 'รายการนี้จะถูกลบออกจากบัญชีกองกลาง (เรียกคืนได้ทันทีจากแถบแจ้งเตือนหลังลบ)',
@@ -3992,7 +4306,7 @@
             if (!ok) return;
             if (!(await ensureCloudReady())) return;
             const row = document.getElementById(`row-${id}`);
-            if (row) { row.classList.add('row-removing'); await sleep(260); }
+            if (row) { row.classList.add('row-removing'); await sleep(prefersReducedMotion ? 0 : 160); }
             const backup = appData.generalRecords.find(r => String(r.id) === String(id));
             if (!backup) { renderGeneralTable(); return; }
             appData.generalRecords = appData.generalRecords.filter(r => String(r.id) !== String(id));
@@ -4001,7 +4315,7 @@
             const saved = await saveToCloud('กำลังลบรายการ...');
             if (saved) {
                 showToast('success', 'ลบรายการสำเร็จ', backup.desc || '', {
-                    duration: 7000,
+                    duration: 9000,
                     action: {
                         label: 'เรียกคืนรายการ',
                         fn: async () => {
@@ -4041,16 +4355,18 @@
         document.getElementById('sExpMethodSeg').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) setExpMethod(b.dataset.m); });
 
         window.calculateShootingPreviews = function() {
-            const bTr = parseFloat(document.getElementById('sBulTrQty').value) || 0;
-            const bCash = parseFloat(document.getElementById('sBulCashQty').value) || 0;
-            const tTr = parseFloat(document.getElementById('sTarTrQty').value) || 0;
-            const tCash = parseFloat(document.getElementById('sTarCashQty').value) || 0;
+            const bTr = toNum(document.getElementById('sBulTrQty').value);
+            const bCash = toNum(document.getElementById('sBulCashQty').value);
+            const tTr = toNum(document.getElementById('sTarTrQty').value);
+            const tCash = toNum(document.getElementById('sTarCashQty').value);
             document.getElementById('bulletTotalPreview').innerText = ((bTr + bCash) * 1000).toLocaleString() + " ฿";
             document.getElementById('targetTotalPreview').innerText = ((tTr + tCash) * 15).toLocaleString() + " ฿";
         }
 
         window.showShootingRange = function() { populateFilterDropdowns(); renderShootingTable(); navigateTo('view-shooting-app'); }
         window.showShootingInput = function(editId = null) {
+            const cur = editId ? appData.shootingRecords.find(r => String(r.id) === String(editId)) : null;
+            formOrig.shooting = cur ? Store.copy(cur) : null;
             document.getElementById('shootingForm').reset();
             ['sEditId', 'sExpAmt', 'sExpDesc', 'sFileBase64'].forEach(id => document.getElementById(id).value = "");
             document.getElementById('sRemoveAttach').value = "0";
@@ -4091,7 +4407,8 @@
             navigateTo('view-shooting-input');
         }
 
-        function getFilteredShootingData() {
+        function getFilteredShootingData() { return enrichShooting().filter(item => passesFilter('shooting', item)); }
+        function enrichShooting() {
             const sorted = [...appData.shootingRecords].sort((a, b) => {
                 const yearA = parseInt(a.year) || 2569, yearB = parseInt(b.year) || 2569;
                 if (yearA !== yearB) return yearA - yearB;
@@ -4104,12 +4421,12 @@
             });
 
             let runBal = 0, runAcc = 0, runCash = 0, runOther = 0;
-            const enriched = sorted.map(r => {
-                const bTrQ = parseFloat(r.bTrQ) || 0, bBCQ = parseFloat(r.bBCQ) || 0;
+            return sorted.map(r => {
+                const bTrQ = toNum(r.bTrQ), bBCQ = toNum(r.bBCQ);
                 const bTrA = bTrQ * 1000, bBCA = bBCQ * 1000, totB = bTrA + bBCA;
-                const tTrQ = parseFloat(r.tTrQ) || 0, tBCQ = parseFloat(r.tBCQ) || 0;
+                const tTrQ = toNum(r.tTrQ), tBCQ = toNum(r.tBCQ);
                 const tTrA = tTrQ * 15, tBCA = tBCQ * 15, totT = tTrA + tBCA;
-                const expAmt = parseFloat(r.expAmt) || 0;
+                const expAmt = money2(toNum(r.expAmt));
                 const adjType = r.adjType || (r.month === 'ยกยอดมา' ? 'income_carry' : 'expense');
                 const prevBal = runBal;
 
@@ -4118,16 +4435,14 @@
                     if (adjType === 'income_carry') { runBal += expAmt; specialIn = expAmt; }
                     else { runBal -= expAmt; specialOut = expAmt; }
                 }
-                runBal += (totB + totT);
+                runBal = money2(runBal + totB + totT);
                 const sp = specialIn - specialOut;
-                runAcc += bTrA + tTrA + (r.expMethod === 'acc' ? sp : 0);
-                runCash += bBCA + tBCA + (r.expMethod === 'cash' ? sp : 0);
-                runOther += (r.expMethod === 'acc' || r.expMethod === 'cash') ? 0 : sp;
+                runAcc = money2(runAcc + bTrA + tTrA + (r.expMethod === 'acc' ? sp : 0));
+                runCash = money2(runCash + bBCA + tBCA + (r.expMethod === 'cash' ? sp : 0));
+                runOther = money2(runOther + ((r.expMethod === 'acc' || r.expMethod === 'cash') ? 0 : sp));
 
                 return { ...r, bTrQ, bBCQ, bTrA, bBCA, totB, tTrQ, tBCQ, tTrA, tBCA, totT, expAmt, adjType, specialIn, specialOut, runBal, prevBal, runAcc, runCash, runOther };
             });
-
-            return enriched.filter(item => passesFilter('shooting', item));
         }
 
         function groupShootingByMonth(rows) {
@@ -4153,7 +4468,7 @@
                 g.bQ += r.bTrQ + r.bBCQ; g.tQ += r.tTrQ + r.tBCQ;
                 g.endBal = r.runBal;
             });
-            return order.map(k => { const g = groups[k]; g.inV = g.totB + g.totT + g.specIn; g.outV = g.specOut; return g; });
+            return order.map(k => { const g = groups[k]; g.inV = money2(g.totB + g.totT + g.specIn); g.outV = money2(g.specOut); return g; });
         }
 
         window.renderShootingTable = function() {
@@ -4176,11 +4491,12 @@
                 if (r.specialOut > 0) expCount++;
             });
 
-            const totalIncomeFiltered = sumTotB + sumTotT + sumSpecialIn;
-            const totalExpenseFiltered = sumSpecialOut;
-            const periodNet = totalIncomeFiltered - totalExpenseFiltered;
-            const lastRunBal = filtered.length > 0 ? filtered[filtered.length - 1].runBal : 0;
-            const opening = filtered.length ? filtered[0].prevBal : 0;
+            const totalIncomeFiltered = money2(sumTotB + sumTotT + sumSpecialIn);
+            const totalExpenseFiltered = money2(sumSpecialOut);
+            const periodNet = money2(totalIncomeFiltered - totalExpenseFiltered);
+            const lastRow = filtered[filtered.length - 1] || closingRow('shooting');
+            const lastRunBal = lastRow.runBal;
+            const opening = (filtered[0] || lastRow).prevBal;
             const scope = getScopeParts('shooting');
 
             animateNumber('shootDashIn', totalIncomeFiltered);
@@ -4192,7 +4508,7 @@
             setText('shootDashOutSub', `${expCount.toLocaleString()} รายการจ่าย`);
             setText('shootDashPeriodSub', `${filtered.length.toLocaleString()} รายการ · ยอดก่อนช่วง ${fmt(opening)}`);
             // แยกบัญชี / เงินสด อ้างอิงจากรายการสนามยิงปืน (ถ้ามีข้อมูล) เพื่อให้ตรงกับตารางรายการสนามยิงปืน
-            const lastS = (window.V5 && V5.shootingSplitFor && V5.shootingSplitFor(filtered)) || filtered[filtered.length - 1] || { runAcc: 0, runCash: 0, runOther: 0 };
+            const lastS = (window.V5 && V5.shootingSplitFor && V5.shootingSplitFor(filtered)) || lastRow;
             animateNumber('shootSplitAcc', lastS.runAcc); animateNumber('shootSplitCash', lastS.runCash);
             const oth = document.getElementById('shootSplitOther');
             if (oth) { oth.classList.toggle('hidden', Math.abs(lastS.runOther) < 0.005); oth.innerHTML = `<i class="fas fa-circle-question"></i> ${lastS.otherLabel || 'ไม่ระบุช่องทาง'} ${fmt(lastS.runOther)}`; }
@@ -4332,18 +4648,18 @@
             const attach = document.getElementById('sFileBase64').value || "";
             const removeAttach = document.getElementById('sRemoveAttach').value === '1';
             const year = String(document.getElementById('sYear').value || '').trim();
-            const rec = {
-                id: editId || Date.now().toString(),
+            let rec = {
+                id: editId || newRecId(),
                 month: document.getElementById('sMonth').value,
                 year,
                 adjType: document.getElementById('sAdjType').value,
                 expMethod: document.getElementById('sExpMethod').value || '',
                 expDesc: document.getElementById('sExpDesc').value.trim() || "",
-                expAmt: Math.round((parseFloat(document.getElementById('sExpAmt').value) || 0) * 100) / 100,
-                bTrQ: parseFloat(document.getElementById('sBulTrQty').value) || 0,
-                bBCQ: parseFloat(document.getElementById('sBulCashQty').value) || 0,
-                tTrQ: parseFloat(document.getElementById('sTarTrQty').value) || 0,
-                tBCQ: parseFloat(document.getElementById('sTarCashQty').value) || 0,
+                expAmt: money2(toNum(document.getElementById('sExpAmt').value)),
+                bTrQ: toNum(document.getElementById('sBulTrQty').value),
+                bBCQ: toNum(document.getElementById('sBulCashQty').value),
+                tTrQ: toNum(document.getElementById('sTarTrQty').value),
+                tBCQ: toNum(document.getElementById('sTarCashQty').value),
                 attachment: attach
             };
             if (!/^\d{4}$/.test(year) || parseInt(year, 10) < 2400) { showToast('warning', 'ปี พ.ศ. ไม่ถูกต้อง', 'กรุณากรอกปี พ.ศ. 4 หลัก เช่น ' + currentBEYear()); document.getElementById('sYear').focus(); return; }
@@ -4351,35 +4667,32 @@
             if (rec.expAmt > 0 && !rec.expMethod) { showToast('warning', 'กรุณาเลือกช่องทางเงิน', 'ระบุว่ารายการพิเศษนี้เป็น "โอน / บัญชี" หรือ "เงินสด" เพื่อแยกยอดคงเหลือให้ถูกต้อง'); document.getElementById('sExpMethodSeg').classList.add('invalid'); return; }
             if (!(rec.expAmt > 0)) rec.expMethod = '';
             if (!rec.expAmt && !rec.bTrQ && !rec.bBCQ && !rec.tTrQ && !rec.tBCQ) { showToast('warning', 'ยังไม่มีข้อมูลที่จะบันทึก', 'กรุณากรอกจำนวนกระสุน/เป้า หรือจำนวนเงินรายการพิเศษอย่างน้อย 1 ช่อง'); return; }
-            if (!(await ensureCloudReady())) return;
+            if (formBusy) return;
+            formBusy = true; const ready = await ensureCloudReady(); formBusy = false;
+            if (!ready) return;
 
-            const idx = editId ? appData.shootingRecords.findIndex(r => String(r.id) === String(editId)) : -1;
+            const idx = editId ? appData.shootingRecords.findIndex(r => String(r.id) === String(editId)) : -1, orig = editId ? formOrig.shooting : null;
             if (idx > -1) {
-                if (!rec.attachment && !removeAttach) rec.attachment = appData.shootingRecords[idx].attachment || "";
-                ['seq', 'src', 'ldSnap'].forEach(k => { if (appData.shootingRecords[idx][k] !== undefined) rec[k] = appData.shootingRecords[idx][k]; });
+                const now = appData.shootingRecords[idx];
+                if (!rec.attachment && !removeAttach) rec.attachment = (orig || now).attachment || "";
+                rec = Store.mergeEdit('shootingRecords', orig || now, Object.assign({}, orig || now, rec), now);
                 appData.shootingRecords[idx] = rec;
             } else {
                 appData.shootingRecords.push(rec);
             }
-
-            sanitizeData();
-            const saved = await saveToCloud();
-            if (saved) showToast('success', editId ? 'แก้ไขข้อมูลสำเร็จ' : 'บันทึกข้อมูลสำเร็จ', 'อัปเดตรายการสรุปสนามยิงปืนเรียบร้อยแล้ว');
+            const p = saveToCloud('กำลังบันทึกรายการ...');
             showShootingRange();
-            if (!passesFilter('shooting', rec)) {
-                showToast('info', 'รายการอยู่นอกช่วงตัวกรองปัจจุบัน', 'ปรับตัวกรองเพื่อดูรายการนี้', { duration: 6000, action: { label: 'แสดงทั้งหมด', fn: () => { resetShootingFilters(); highlightRow(rec.id); } } });
-            } else {
-                highlightRow(rec.id);
-            }
+            afterRecordSaved('shooting', rec, p, editId ? 'แก้ไขรายการแล้ว' : 'บันทึกรายการแล้ว', `${rec.month} ${rec.year}${rec.expDesc ? ' · ' + rec.expDesc : ''}`);
+            await p;
         }
 
         window.deleteShootingRecord = async function(id) {
             const rec = appData.shootingRecords.find(r => String(r.id) === String(id));
             if (!rec) return;
-            const sales = ((parseFloat(rec.bTrQ) || 0) + (parseFloat(rec.bBCQ) || 0)) * 1000 + ((parseFloat(rec.tTrQ) || 0) + (parseFloat(rec.tBCQ) || 0)) * 15;
+            const sales = (toNum(rec.bTrQ) + toNum(rec.bBCQ)) * 1000 + (toNum(rec.tTrQ) + toNum(rec.tBCQ)) * 15;
             const pairs = [['งวด', `${rec.month} ${rec.year || ''}`], ['รายการ', rec.expDesc || 'ยอดจำหน่ายประจำเดือน']];
             if (sales) pairs.push(['ยอดขายกระสุน+เป้า', `${fmt(sales)} บาท`]);
-            if (parseFloat(rec.expAmt)) pairs.push([rec.adjType === 'income_carry' ? 'รายรับพิเศษ/ยกยอด' : 'รายจ่าย', `${fmt(rec.expAmt)} บาท`]);
+            if (toNum(rec.expAmt)) pairs.push([rec.adjType === 'income_carry' ? 'รายรับพิเศษ/ยกยอด' : 'รายจ่าย', `${fmt(rec.expAmt)} บาท`]);
             const ok = await confirmDialog({
                 title: 'ยืนยันการลบรายการ',
                 msg: 'รายการนี้จะถูกลบออกจากรายการสรุปสนามยิงปืน (เรียกคืนได้ทันทีจากแถบแจ้งเตือนหลังลบ)',
@@ -4389,7 +4702,7 @@
             if (!ok) return;
             if (!(await ensureCloudReady())) return;
             const row = document.getElementById(`row-${id}`);
-            if (row) { row.classList.add('row-removing'); await sleep(260); }
+            if (row) { row.classList.add('row-removing'); await sleep(prefersReducedMotion ? 0 : 160); }
             const backup = appData.shootingRecords.find(r => String(r.id) === String(id));
             if (!backup) { renderShootingTable(); return; }
             appData.shootingRecords = appData.shootingRecords.filter(r => String(r.id) !== String(id));
@@ -4398,7 +4711,7 @@
             const saved = await saveToCloud('กำลังลบรายการ...');
             if (saved) {
                 showToast('success', 'ลบรายการสำเร็จ', `${backup.month} ${backup.year || ''} ${backup.expDesc || ''}`.trim(), {
-                    duration: 7000,
+                    duration: 9000,
                     action: {
                         label: 'เรียกคืนรายการ',
                         fn: async () => {
@@ -4456,7 +4769,7 @@
                 const groups = isG ? groupGeneralByMonth(rows) : groupShootingByMonth(rows);
                 const tIn = groups.reduce((s, g) => s + g.inV, 0);
                 const tOut = groups.reduce((s, g) => s + g.outV, 0);
-                const bal = rows.length ? (isG ? rows[rows.length - 1].totalNet : rows[rows.length - 1].runBal) : computeOverallNet(type);
+                const lastR = rows[rows.length - 1] || closingRow(type), bal = isG ? lastR.totalNet : lastR.runBal;
                 const scope = getScopeParts(type);
                 const lines = [
                     '📊 สรุปรายงานทางการเงิน',
@@ -4482,65 +4795,16 @@
             let endIdx = parseInt(document.getElementById('lineSumEndMonth').value);
             if (startIdx > endIdx) { const tmp = startIdx; startIdx = endIdx; endIdx = tmp; }
 
-            let accountTitle = "";
-            let totalIn = 0;
-            let totalOut = 0;
-            let netBalance = 0;
-
-            if (type === 'general') {
-                accountTitle = "บัญชีกองกลาง";
-                let sorted = [...appData.generalRecords].sort((a,b) => new Date(parseLocalYMD(a.date) || '2025-01-01') - new Date(parseLocalYMD(b.date) || '2025-01-01'));
-                let runNet = 0;
-                sorted.forEach(r => {
-                    const inVal = (parseFloat(r.inCash)||0) + (parseFloat(r.inAcc)||0);
-                    const outVal = (parseFloat(r.outCash)||0) + (parseFloat(r.outAcc)||0);
-                    runNet += (inVal - outVal);
-
-                    const ymd = parseLocalYMD(r.date);
-                    if (ymd) {
-                        const beY = (parseInt(ymd.substring(0, 4)) + 543).toString();
-                        const mIdx = parseInt(ymd.substring(5, 7)) - 1;
-                        if (beY === targetYear && mIdx >= startIdx && mIdx <= endIdx) {
-                            totalIn += inVal;
-                            totalOut += outVal;
-                            netBalance = runNet;
-                        }
-                    }
-                });
-                if (netBalance === 0 && totalIn === 0 && totalOut === 0) netBalance = runNet;
-            } else {
-                accountTitle = "รายการสรุปสนามยิงปืน";
-                let sorted = [...appData.shootingRecords].sort((a, b) => {
-                    let yearA = parseInt(a.year) || 2569, yearB = parseInt(b.year) || 2569;
-                    if (yearA !== yearB) return yearA - yearB;
-                    return (monthOrderMap[a.month] ?? 99) - (monthOrderMap[b.month] ?? 99);
-                });
-                let runBal = 0;
-                sorted.forEach(r => {
-                    const totB = ((parseFloat(r.bTrQ)||0) + (parseFloat(r.bBCQ)||0)) * 1000;
-                    const totT = ((parseFloat(r.tTrQ)||0) + (parseFloat(r.tBCQ)||0)) * 15;
-                    const expAmt = parseFloat(r.expAmt) || 0;
-                    const adjType = r.adjType || (r.month === 'ยกยอดมา' ? 'income_carry' : 'expense');
-
-                    let rowIn = totB + totT;
-                    let rowOut = 0;
-                    if (expAmt > 0) {
-                        if (adjType === 'income_carry') rowIn += expAmt;
-                        else rowOut += expAmt;
-                    }
-                    runBal += (rowIn - rowOut);
-
-                    const rYear = (r.year || '2569').toString();
-                    const mIdx = monthOrderMap[r.month];
-                    const inMonthRange = (r.month === 'ยกยอดมา' && startIdx === 0) || (mIdx !== undefined && mIdx >= startIdx && mIdx <= endIdx);
-                    if (rYear === targetYear && inMonthRange) {
-                        totalIn += rowIn;
-                        totalOut += rowOut;
-                        netBalance = runBal;
-                    }
-                });
-                if (netBalance === 0 && totalIn === 0 && totalOut === 0) netBalance = runBal;
-            }
+            // ใช้ชุดคำนวณเดียวกับตาราง — ยอดคงเหลือ ณ สิ้นช่วงที่เลือก แม้ช่วงนั้นไม่มีรายการ
+            const isGen = type === 'general', accountTitle = isGen ? "บัญชีกองกลาง" : "รายการสรุปสนามยิงปืน";
+            let totalIn = 0, totalOut = 0;
+            (isGen ? enrichGeneral() : enrichShooting()).forEach(r => {
+                const ym = recordYearMonth(type, r), mIdx = monthIndexOf(type, ym.month);
+                if (ym.year !== String(targetYear) || !((mIdx >= startIdx && mIdx <= endIdx) || (mIdx === -1 && startIdx === 0))) return;
+                totalIn = money2(totalIn + (isGen ? r.inC + r.inA : r.totB + r.totT + r.specialIn));
+                totalOut = money2(totalOut + (isGen ? r.outC + r.outA : r.specialOut));
+            });
+            const endRow = closingRow(type, Number(targetYear) * 100 + endIdx + 1), netBalance = isGen ? endRow.totalNet : endRow.runBal;
 
             const startMonthName = thFullMonths[startIdx];
             const endMonthName = thFullMonths[endIdx];
@@ -4877,17 +5141,17 @@
 
     const $ = id => document.getElementById(id);
     const pad2 = n => String(n).padStart(2, '0');
-    const xnum = v => { const n = Number(v); return isFinite(n) ? n : 0; };
+    const xnum = toNum;
     function todayISO() { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
     function isoParts(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? { y: +m[1], m: +m[2], d: +m[3] } : null; }
     function thDateCompact(iso) { const p = isoParts(iso); return p ? `${p.d} ${thMonths[p.m - 1]}${pad2((p.y + 543) % 100)}` : '-'; }
     function thDateLong(iso) { const p = isoParts(iso); return p ? `${p.d} ${thFullMonths[p.m - 1]} ${p.y + 543}` : 'เลือกวันที่...'; }
     function newId(prefix) { return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
-    function fm(n) { n = xnum(n); return Number.isInteger(n) ? n.toLocaleString('th-TH') : n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function fm(n) { n = money2(xnum(n)); return Number.isInteger(n) ? n.toLocaleString('th-TH') : n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
     function nowThai() { const d = new Date(); return `${d.getDate()} ${thMonths[d.getMonth()]}${pad2((d.getFullYear() + 543) % 100)} ${pad2(d.getHours())}:${pad2(d.getMinutes())} น.`; }
     function mkErr(code, message) { const e = new Error(message); e.code = code; return e; }
     function lsGet(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v === null || v === undefined ? d : v; } catch (e) { return d; } }
-    function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+    function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
     function loadScriptOnce(src) {
         return new Promise((res, rej) => {
             if ([...document.scripts].some(s => s.src === src && s.dataset.ok)) return res();
@@ -4999,13 +5263,16 @@
         return true;
     }
     async function api(action, payload = {}, authOverride) {
-        if (action !== 'login') { cloudWriteSeq++; lastCloudText = null; }
+        const bump = () => { if (action !== 'login') { cloudWriteSeq++; lastCloudText = null; } };
         await ensureBackend();
+        bump();
         const auth = authOverride || (session ? { role: session.role, pin: session.pin } : null);
         let res;
-        try { res = await fetch(SHEETS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action, auth }, payload)) }); }
+        const ac = window.AbortController ? new AbortController() : null, to = setTimeout(() => ac && ac.abort(), 90000);
+        try { res = await fetch(SHEETS_API_URL, { method: 'POST', signal: ac ? ac.signal : undefined, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action, auth }, payload)) }); }
         catch (e) { throw mkErr('NETWORK', 'ส่งข้อมูลไม่สำเร็จ — เชื่อมต่ออินเทอร์เน็ตไม่ได้'); }
-        let j; try { j = await res.json(); } catch (e) { throw mkErr('BAD_RESPONSE', 'ตอบกลับจากเซิร์ฟเวอร์ไม่ถูกต้อง'); }
+        finally { if (!res) { clearTimeout(to); bump(); } }
+        let j; try { j = await res.json(); } catch (e) { throw mkErr('BAD_RESPONSE', 'ตอบกลับจากเซิร์ฟเวอร์ไม่ถูกต้อง'); } finally { clearTimeout(to); bump(); }
         if (!j || !j.ok) {
             const err = mkErr((j && j.code) || 'ERROR', (j && j.error) || 'เซิร์ฟเวอร์ปฏิเสธคำขอ');
             if (err.code === 'AUTH' && action !== 'login') handleAuthLost();
@@ -5119,7 +5386,7 @@
         const k = e.target.closest('[data-lk]'); if (k) loginPress(k.dataset.lk);
     });
     async function logoutNow() {
-        const ok = await confirmDialog({ title: 'ออกจากระบบ?', msg: pendingOrders.length ? `ยังมี ${pendingOrders.length} รายการที่ส่งไม่สำเร็จเก็บอยู่ในเครื่องนี้ (ไม่หาย)` : 'ต้องกรอกรหัสใหม่เมื่อเข้าใช้งานครั้งถัดไป', okText: 'ออกจากระบบ', variant: 'info' });
+        const ok = await confirmDialog({ title: 'ออกจากระบบ?', msg: Store.status.pending ? `มี ${Store.status.pending} รายการที่บันทึกในเครื่องแล้วแต่ยังไม่ขึ้นคลาวด์ — ข้อมูลไม่หาย ระบบจะส่งให้เมื่อเข้าสู่ระบบครั้งถัดไปบนเครื่องนี้` : pendingOrders.length ? `ยังมี ${pendingOrders.length} รายการที่ส่งไม่สำเร็จเก็บอยู่ในเครื่องนี้ (ไม่หาย)` : 'ต้องกรอกรหัสใหม่เมื่อเข้าใช้งานครั้งถัดไป', okText: 'ออกจากระบบ', variant: 'info' });
         if (!ok) return;
         session = null; try { sessionStorage.removeItem(SESSION_KEY); } catch (e) { }
         applyRole(); navigationHistory = ['view-home']; navigateTo('view-home');
@@ -5152,28 +5419,38 @@
             detailHtml: detailRows([['บัญชีกองกลาง', g ? g.length + ' รายการ' : 'ไม่มีในไฟล์'], ['สรุปสนามยิงปืน', s ? s.length + ' รายการ' : 'ไม่มีในไฟล์'], ['ตารางรายการสนาม', Array.isArray(data.rangeLedger) ? data.rangeLedger.length + ' แถว' : 'ไม่มีในไฟล์'], ['รายการสั่งซื้อสนาม', Array.isArray(data.fieldOrders) ? data.fieldOrders.length + ' รายการ' : 'ไม่มีในไฟล์']])
         });
         if (!ok) return;
-        setSaving(true, 'กำลังนำเข้าข้อมูล...');
         try {
-            const keys = {}; if (g) keys.generalRecords = g; if (s) keys.shootingRecords = s;
-            if (Array.isArray(data.rangeLedger)) keys.rangeLedger = data.rangeLedger;
-            if (data.rangeMeta && typeof data.rangeMeta === 'object') keys.rangeMeta = data.rangeMeta;
-            await api('setKeys', { keys });
-            if (Array.isArray(data.fieldOrders)) for (const o of data.fieldOrders) { try { await api('upsertOrder', { order: o }); } catch (e) { } }
-            cloudLoaded = true; ledgerState.dirty = false;
-            await syncWithCloud(false);
-            showToast('success', 'นำเข้าข้อมูลสำเร็จ', 'ข้อมูลถูกบันทึกขึ้นคลาวด์แล้ว');
+            if (!(await ensureCloudReady())) return;
+            setSaving(true, 'กำลังสำรองข้อมูลปัจจุบัน...');
+            await syncWithCloud(false);                                   // เริ่มจากข้อมูลล่าสุดบนคลาวด์เสมอ
+            if (window.V5 && V5.snapshot) await V5.snapshot('ก่อนกู้คืนจากไฟล์', 'auto');
+            setSaving(true, 'กำลังนำเข้าข้อมูล...');
+            const fresh = JSON.parse(JSON.stringify(data));
+            if (g) appData.generalRecords = fresh.generalRecords;
+            if (s) appData.shootingRecords = fresh.shootingRecords;
+            if (Array.isArray(fresh.rangeLedger)) appData.rangeLedger = fresh.rangeLedger;
+            if (fresh.rangeMeta && typeof fresh.rangeMeta === 'object') appData.rangeMeta = fresh.rangeMeta;
+            const res = await Store.save();
+            // รายการขายจากเจ้าหน้าที่: ส่งเฉพาะที่ต่างจากในระบบ ส่งไม่ผ่านจะค้างไว้ในเครื่องและลองใหม่ให้
+            const have = new Map(appData.fieldOrders.map(o => [String(o.id), o]));
+            const orders = normalizeOrders(fresh.fieldOrders).filter(o => { const c = have.get(String(o.id)); return !c || orderSig(c) !== orderSig(o); });
+            orders.forEach(queueOrder);
+            if (orders.length) await flushPending(false, true);
+            refreshCurrentView(); updateRangeMenuInfo();
+            const left = orders.filter(o => pendingOrders.some(p => p.id === o.id)).length;
+            if (res.ok && !left) showToast('success', 'นำเข้าข้อมูลสำเร็จ', 'ข้อมูลถูกบันทึกขึ้นคลาวด์แล้ว · ชุดก่อนนำเข้าเก็บไว้ในคลังสำรอง');
+            else showToast('warning', 'นำเข้าแล้ว — รอส่งขึ้นคลาวด์', [res.ok ? '' : res.message, left ? `รายการขาย ${left} รายการรอส่ง` : ''].filter(Boolean).join(' · ') + ' · ระบบจะส่งให้อัตโนมัติ', { duration: 9000, noPopup: true });
         } catch (e) { showToast('error', 'นำเข้าไม่สำเร็จ', e.message); } finally { setSaving(false); }
     }
 
     /* ---------------------------------- Cloud hooks ---------------------------------- */
+    let extrasSig = '';
     function applyCloudExtras(json) {
         backendVersion = Number(json.scriptVersion) || 0;
-        appData.fieldOrders = Array.isArray(json.fieldOrders) ? json.fieldOrders.filter(o => o && o.id) : [];
-        appData.settings = (json.settings && typeof json.settings === 'object') ? json.settings : {};
-        if (!ledgerState.dirty && !ledgerState.saving) {
-            appData.rangeLedger = Array.isArray(json.rangeLedger) ? json.rangeLedger : (json.rangeLedger == null ? null : []);
-            appData.rangeMeta = (json.rangeMeta && typeof json.rangeMeta === 'object') ? json.rangeMeta : {};
-        }
+        if (Array.isArray(json.fieldOrders)) appData.fieldOrders = normalizeOrders(json.fieldOrders);
+        if (json.settings && typeof json.settings === 'object') appData.settings = json.settings;
+        const sig = JSON.stringify([backendVersion, appData.fieldOrders, appData.settings]), changed = sig !== extrasSig;
+        extrasSig = sig; return changed;
     }
     function onCloudDataLoaded(fromCache) {
         const ban = $('backendBanner');
@@ -5189,7 +5466,7 @@
     }
     function cloudSessionTasks() {
         if (session && backendVersion >= 3) {
-            if (session.role === 'admin' && appData.rangeLedger === null && !ledgerState.seeding) seedRange();
+            if (session.role === 'admin' && appData.rangeLedger === null && cloudLoaded && Store.explicit && !ledgerState.seeding) seedRange();
             if (pendingOrders.length) flushPending(false);
         }
     }
@@ -5201,7 +5478,11 @@
 
     /* =========================== FIELD OFFICER =========================== */
     function loadLocalState() {
-        pendingOrders = lsGet(PENDING_KEY, []).filter(o => o && o.id);
+        pendingOrders = normalizeOrders(lsGet(PENDING_KEY, []));
+        KV.get('pendingOrders').then(l => {   // สำเนาสำรอง กรณี localStorage เต็มหรือถูกล้าง
+            const add = normalizeOrders(l).filter(o => !pendingOrders.some(p => p.id === o.id) && !appData.fieldOrders.some(p => p.id === o.id && String(p.updatedAt) >= String(o.updatedAt)));
+            if (add.length) { pendingOrders.push(...add); savePending(); if (session && cloudLoaded) flushPending(false); }
+        }).catch(() => null);
         const c = lsGet(CATALOG_KEY, null);
         if (c && Array.isArray(c.ammo) && c.ammo.length && Array.isArray(c.target) && c.target.length) { catalog = { ammo: c.ammo, target: c.target }; lastUsed = c.lastUsed || lastUsed; }
     }
@@ -5301,9 +5582,9 @@
 
     function orderTotals(o) {
         const A = o.ammo || {}, T = o.target || {};
-        const tr = xnum(A.tr) * xnum(A.price) + xnum(T.tr) * xnum(T.price);
-        const cash = xnum(A.cash) * xnum(A.price) + xnum(T.cash) * xnum(T.price);
-        return { tr, cash, total: tr + cash };
+        const tr = money2(xnum(A.tr) * xnum(A.price) + xnum(T.tr) * xnum(T.price));
+        const cash = money2(xnum(A.cash) * xnum(A.price) + xnum(T.cash) * xnum(T.price));
+        return { tr, cash, total: money2(tr + cash) };
     }
     function buildOrderFromForm() {
         const a = getProduct('ammo'), t = getProduct('target'), q = fieldState.q, now = new Date().toISOString();
@@ -5363,60 +5644,96 @@
     };
     $('progActions').addEventListener('click', e => { const b = e.target.closest('[data-pa]'); if (!b) return; const a = $('progActions')._acts[+b.dataset.pa]; Prog.close(); if (a && a.fn) a.fn(); });
 
-    function savePending() { lsSet(PENDING_KEY, pendingOrders); renderFieldAll(); }
+    // รายการรอส่งถูกเก็บสองที่ (localStorage + IndexedDB) และเก็บ "ก่อน" ส่งทุกครั้ง
+    function storePending() { const ok = lsSet(PENDING_KEY, pendingOrders); const p = pendingOrders.length ? KV.put('pendingOrders', pendingOrders) : KV.del('pendingOrders'); return p.then(() => true, () => ok); }
+    function savePending() { const p = storePending(); renderFieldAll(); return p; }
+    function queueOrder(o) { const i = pendingOrders.findIndex(p => p.id === o.id); if (i >= 0) pendingOrders[i] = o; else pendingOrders.push(o); return storePending(); }
+    function unqueueOrder(o) { pendingOrders = pendingOrders.filter(p => p.id !== o.id || p.updatedAt !== o.updatedAt); return storePending(); }
+    function orderSig(o) { const l = x => [x && x.name, toNum(x && x.price), toNum(x && x.tr), toNum(x && x.cash)]; return JSON.stringify([o.saleDate, o.operator, l(o.ammo), l(o.target), o.issue || '']); }
+    function putServerOrder(o) { const i = appData.fieldOrders.findIndex(x => x.id === o.id); if (i >= 0) appData.fieldOrders[i] = o; else appData.fieldOrders.push(o); }
+    const sendingIds = new Set();
+    // ส่ง 1 รายการ: เก็บในเครื่องก่อน → ส่ง → เซิร์ฟเวอร์ตอบรับยอดตรงกันจึงเอาออกจากคิว
+    async function sendOrder(order) {
+        await queueOrder(order);
+        sendingIds.add(order.id);
+        try {
+            const j = await api('upsertOrder', { order }), saved = normalizeOrders([j.order || order])[0];
+            if (orderTotals(saved).total !== orderTotals(order).total) throw mkErr('MISMATCH', 'ยอดที่ระบบบันทึกไม่ตรงกับที่ส่ง กรุณาตรวจสอบ');
+            putServerOrder(saved); verifiedMap[saved.id] = saved.revision;
+            await unqueueOrder(order);
+            verifyOrderSoon();
+            return saved;
+        } finally { sendingIds.delete(order.id); }
+    }
+    let verifyOrderT = null;
+    // ตรวจกับข้อมูลจริงบนคลาวด์อีกครั้งเบื้องหลัง — ถ้าหายไปจะส่งใหม่ให้
+    function verifyOrderSoon() {
+        clearTimeout(verifyOrderT);
+        verifyOrderT = setTimeout(async () => {
+            const mine = appData.fieldOrders.filter(o => verifiedMap[o.id] !== undefined && Date.now() - Date.parse(o.updatedAt || 0) < 6e5);
+            try {
+                const j = await fetchCloudJSON(); if (!j.fieldOrders) return;
+                const cloud = new Map(j.fieldOrders.map(o => [o.id, o])), lost = mine.filter(o => !cloud.has(o.id) && !deletedOrders.has(o.id));
+                appData.fieldOrders = j.fieldOrders;
+                if (lost.length) { for (const o of lost) await queueOrder(o); flushPending(false); }
+                renderFieldAll();
+            } catch (e) { }
+        }, 2500);
+    }
+    const deletedOrders = new Set();
     async function runSendOrder(order, isEdit) {
         fieldState.sending = true; $('fSubmitBtn').disabled = true;
-        Prog.open(isEdit ? 'กำลังบันทึกการแก้ไข' : 'กำลังส่งรายการสั่งซื้อ', ['ตรวจสอบข้อมูลรายการ', 'ส่งข้อมูลไปยังระบบ (Google Sheet)', 'ตรวจสอบยอดที่บันทึกในระบบ']);
+        Prog.open(isEdit ? 'กำลังบันทึกการแก้ไข' : 'กำลังส่งรายการสั่งซื้อ', ['เก็บรายการไว้ในเครื่อง', 'ส่งข้อมูลเข้าระบบ (Google Sheet)', 'ตรวจสอบยอดที่ระบบบันทึก']);
         try {
-            Prog.mark(0, 'run'); await sleep(250); Prog.mark(0, 'ok');
+            Prog.mark(0, 'run'); await queueOrder(order); Prog.mark(0, 'ok');
             Prog.mark(1, 'run');
             let saved;
-            try { saved = (await api('upsertOrder', { order })).order; }
+            try { saved = await sendOrder(order); }
             catch (e) {
                 Prog.mark(1, 'err');
+                resetFieldForm(true);
                 if (e.code === 'AUTH') { Prog.close(); return; }
-                const i = pendingOrders.findIndex(p => p.id === order.id); if (i >= 0) pendingOrders[i] = order; else pendingOrders.push(order);
-                savePending(); resetFieldForm(true);
-                Prog.result('wait', 'ยังส่งไม่สำเร็จ', `<div class="text-center text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(e.message)}<br><b>รายการถูกเก็บไว้ในเครื่องแล้ว ไม่หาย</b> — กด "ส่งรายการที่ค้าง" เมื่อมีสัญญาณอินเทอร์เน็ต</div>`, [{ label: 'ปิด' }, { label: 'ลองส่งอีกครั้ง', primary: true, fn: () => flushPending(true) }]);
+                Prog.result('wait', 'ยังส่งไม่สำเร็จ', `<div class="text-center text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(e.message)}<br><b>รายการถูกเก็บไว้ในเครื่องแล้ว ไม่หาย</b> — ระบบจะส่งให้อัตโนมัติเมื่อเชื่อมต่อได้</div>`,
+                    [{ label: 'ปิด' }, { label: '<i class="fas fa-rotate mr-1"></i> ส่งอีกครั้ง', primary: true, fn: () => flushPending(true) }]);
                 return;
             }
-            Prog.mark(1, 'ok'); Prog.mark(2, 'run');
-            pendingOrders = pendingOrders.filter(p => p.id !== order.id); lsSet(PENDING_KEY, pendingOrders);
-            let verified = false;
-            try { const j = await fetchCloudJSON(); appData.fieldOrders = Array.isArray(j.fieldOrders) ? j.fieldOrders : appData.fieldOrders; const f = appData.fieldOrders.find(x => x.id === saved.id); verified = !!f && xnum(f.revision) >= xnum(saved.revision) && orderTotals(f).total === orderTotals(order).total; if (verified) verifiedMap[saved.id] = f.revision; } catch (e) { }
-            Prog.mark(2, verified ? 'ok' : 'warn');
-            if (!appData.fieldOrders.some(x => x.id === saved.id)) appData.fieldOrders.push(saved);
+            Prog.mark(1, 'ok'); Prog.mark(2, 'ok');
             resetFieldForm(true);
-            Prog.result(verified ? 'ok' : 'wait', verified ? (isEdit ? 'แก้ไขและส่งสำเร็จ' : 'ส่งรายการสำเร็จ') : 'ส่งแล้ว แต่ยังตรวจสอบไม่ได้',
-                (verified ? '<div class="text-center text-emerald-600 font-bold mb-2">ตรวจสอบแล้ว: ยอดถูกบันทึกในระบบเรียบร้อย</div>' : '<div class="text-center text-amber-600 font-bold mb-2">กดปุ่ม "ตรวจสอบยอดในระบบ" เพื่อยืนยันอีกครั้ง</div>') +
+            Prog.result('ok', isEdit ? 'แก้ไขและส่งสำเร็จ' : 'ส่งรายการสำเร็จ',
+                '<div class="text-center text-emerald-600 font-bold mb-2">ระบบบันทึกยอดตรงกับที่ส่งแล้ว</div>' +
                 `<div class="rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 px-3.5 py-2 divide-y divide-slate-100 dark:divide-slate-800">${orderSummaryRows(saved)}</div>`,
                 [{ label: 'เสร็จสิ้น' }, { label: '<i class="fas fa-plus mr-1"></i> บันทึกรายการใหม่', primary: true, fn: () => window.scrollTo({ top: 0, behavior: 'smooth' }) }]);
-            updateLastSyncTime();
         } finally { fieldState.sending = false; $('fSubmitBtn').disabled = false; renderFieldAll(); }
     }
     async function fetchCloudJSON() {
-        const res = await fetch(SHEETS_API_URL + '?t=' + Date.now());
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return await res.json();
+        const j = JSON.parse((await fetchCloudShared()).text);
+        if (!isCloudPayload(j)) throw new Error('BAD_DATA');
+        j.fieldOrders = Array.isArray(j.fieldOrders) ? normalizeOrders(j.fieldOrders) : null;
+        return j;
     }
-    async function flushPending(manual) {
-        if (!pendingOrders.length || fieldState.sending) return;
-        let okN = 0, failN = 0;
-        for (const o of pendingOrders.slice()) {
-            try { await api('upsertOrder', { order: o }); pendingOrders = pendingOrders.filter(p => p.id !== o.id); okN++; }
-            catch (e) { failN++; if (e.code === 'AUTH') break; }
-        }
-        lsSet(PENDING_KEY, pendingOrders);
-        if (okN) { try { const j = await fetchCloudJSON(); if (Array.isArray(j.fieldOrders)) appData.fieldOrders = j.fieldOrders; } catch (e) { } }
-        renderFieldAll();
-        if (okN) showToast('success', `ส่งรายการที่ค้างสำเร็จ ${okN} รายการ`);
-        else if (manual && failN) showToast('warning', 'ยังส่งไม่ได้', 'กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่');
+    let flushing = null;
+    function flushPending(manual, quiet) {
+        if (flushing) return flushing;
+        if (!pendingOrders.length || !session) return Promise.resolve();
+        flushing = (async () => {
+            let okN = 0, failN = 0, msg = '';
+            for (const o of pendingOrders.slice()) {
+                if (sendingIds.has(o.id) || !pendingOrders.some(p => p.id === o.id)) continue;
+                try { await sendOrder(o); okN++; }
+                catch (e) { failN++; msg = e.message; if (e.code === 'AUTH' || e.code === 'NETWORK') break; }
+            }
+            renderFieldAll();
+            if (okN && !quiet) showToast('success', `ส่งรายการที่ค้างสำเร็จ ${okN} รายการ`);
+            if (manual && failN) showToast('warning', 'ยังส่งไม่ได้', msg || 'กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่');
+        })().finally(() => { flushing = null; });
+        return flushing;
     }
     async function verifyAllOrders() {
         try {
             setSaving(true, 'กำลังตรวจสอบยอดกับระบบ...');
             const j = await fetchCloudJSON();
-            appData.fieldOrders = Array.isArray(j.fieldOrders) ? j.fieldOrders : [];
+            if (!j.fieldOrders) throw new Error('BAD_DATA');
+            appData.fieldOrders = j.fieldOrders;
             appData.fieldOrders.forEach(o => { verifiedMap[o.id] = o.revision; });
             renderFieldAll();
             const today = todayISO(), td = appData.fieldOrders.filter(o => o.saleDate === today);
@@ -5445,11 +5762,12 @@
         const ok = await confirmDialog({ title: 'ลบรายการนี้?', msg: 'รายการจะถูกลบออกจากระบบและยอดในตารางของผู้ดูแลจะถูกปรับตามทันที', detailHtml: orderSummaryRows(o), okText: 'ลบรายการ' });
         if (!ok) return;
         const isPending = pendingOrders.some(p => p.id === id) && !appData.fieldOrders.some(p => p.id === id);
-        if (isPending) { pendingOrders = pendingOrders.filter(p => p.id !== id); savePending(); showToast('success', 'ลบรายการแล้ว'); return; }
+        if (isPending) { pendingOrders = pendingOrders.filter(p => p.id !== id); Store.addHistory('del', [{ k: 'fieldOrders', id, b: o, a: null }]); savePending(); showToast('success', 'ลบรายการแล้ว'); return; }
         try {
             setSaving(true, 'กำลังลบรายการ...');
             await api('deleteOrder', { id });
-            appData.fieldOrders = appData.fieldOrders.filter(p => p.id !== id); pendingOrders = pendingOrders.filter(p => p.id !== id); lsSet(PENDING_KEY, pendingOrders);
+            deletedOrders.add(id); Store.addHistory('del', [{ k: 'fieldOrders', id, b: o, a: null }]);
+            appData.fieldOrders = appData.fieldOrders.filter(p => p.id !== id); pendingOrders = pendingOrders.filter(p => p.id !== id); storePending();
             if (fieldState.id === id) resetFieldForm(true);
             showToast('success', 'ลบรายการสำเร็จ'); renderFieldAll();
         } catch (e) { if (e.code !== 'AUTH') showToast('error', 'ลบไม่สำเร็จ', e.message); } finally { setSaving(false); }
@@ -5554,8 +5872,8 @@
         list.forEach(o => {
             const A = o.ammo || {}, T = o.target || {};
             a.bTr += xnum(A.tr); a.bCash += xnum(A.cash); a.tTr += xnum(T.tr); a.tCash += xnum(T.cash);
-            a.acct += xnum(A.tr) * xnum(A.price) + xnum(T.tr) * xnum(T.price);
-            a.cash += xnum(A.cash) * xnum(A.price) + xnum(T.cash) * xnum(T.price);
+            a.acct = money2(a.acct + xnum(A.tr) * xnum(A.price) + xnum(T.tr) * xnum(T.price));
+            a.cash = money2(a.cash + xnum(A.cash) * xnum(A.price) + xnum(T.cash) * xnum(T.price));
         });
         return a;
     }
@@ -5574,7 +5892,7 @@
                 const ag = aggOrders(orders), ov = e.ov || {};
                 LKEYS.forEach(k => { if (ov[k] !== undefined && ov[k] !== null) { v[k] = xnum(ov[k]); ovKeys.push(k); } else v[k] = ag[k]; });
             } else LKEYS.forEach(k => { v[k] = xnum(e[k]); });
-            const calc = run + v.acct + v.cash;
+            const calc = money2(run + v.acct + v.cash);
             const ot = e.kind === 'field' ? (e.ov && e.ov.total != null ? xnum(e.ov.total) : null) : (e.total != null && e.total !== '' ? xnum(e.total) : null);
             const total = ot !== null ? ot : calc;
             const issues = orders.filter(o => o.issue).map(o => `เหตุขัดข้อง: ${o.issue}`);
@@ -5590,6 +5908,15 @@
         const q = f.q.trim().toLowerCase();
         if (q) { const hay = [r.desc, r.note, thDateCompact(r.entry.date), thDateLong(r.entry.date), ...r.orders.map(o => o.operator)].join(' ').toLowerCase(); if (!hay.includes(q)) return false; }
         return true;
+    }
+    // ยอดรวมสะสม ณ สิ้นช่วงที่กรอง เมื่อช่วงนั้นไม่มีรายการ
+    function ledgerClosing(all) {
+        all = all || (Array.isArray(appData.rangeLedger) ? buildLedgerRows() : []);
+        const f = ledgerState, last = all[all.length - 1] || { total: 0 }; if (!f.years.length && !f.months.length) return { total: last.total };
+        const ys = f.years.length ? f.years.map(Number) : [last && last.entry && ledgerYM(last) ? Number(ledgerYM(last).y) : Number(currentBEYear())];
+        const end = Math.max(...ys) * 100 + (f.months.length ? Math.max(...f.months.map(Number)) : 12); let total = 0;
+        all.forEach(r => { const ym = ledgerYM(r); if (!ym || Number(ym.y) * 100 + Number(ym.m) <= end) total = r.total; });
+        return { total };
     }
     function saveLedgerUi() { lsSet(LEDGER_UI_KEY, { years: ledgerState.years, months: ledgerState.months }); }
     function toggleLedgerFilter(dim, val) {
@@ -5640,7 +5967,7 @@
         });
         $('ledgerTbody').innerHTML = h || `<tr><td colspan="12" class="text-center py-10 text-sm text-slate-400">ไม่พบรายการตามเงื่อนไขที่เลือก</td></tr>`;
         const S = rows.reduce((s, r) => { LKEYS.forEach(k => s[k] += r.v[k]); return s; }, { bTr: 0, bCash: 0, tTr: 0, tCash: 0, acct: 0, cash: 0 });
-        const lastTotal = rows.length ? rows[rows.length - 1].total : 0;
+        const lastTotal = rows.length ? rows[rows.length - 1].total : ledgerClosing(all).total;
         $('ledgerTfoot').innerHTML = `<tr><td colspan="3" class="ctr">รวม (${rows.length.toLocaleString()} รายการ)</td><td class="ctr">${fm(S.bTr)}</td><td class="ctr">${fm(S.bCash)}</td><td class="ctr">${fm(S.tTr)}</td><td class="ctr">${fm(S.tCash)}</td><td class="num">${fm(S.acct)}</td><td class="num">${fm(S.cash)}</td><td class="num">${fm(lastTotal)}</td><td></td><td class="col-act no-print-capture"></td></tr>`;
         renderLedgerSummary(all);
         renderLedgerStatus();
@@ -5648,12 +5975,12 @@
     }
     function renderLedgerSummary(all) {
         const m = getMeta(), a = m.actual;
-        const sAcct = all.reduce((s, r) => s + r.v.acct, 0), sCash = all.reduce((s, r) => s + r.v.cash, 0), tot = all.length ? all[all.length - 1].total : 0;
+        const sAcct = money2(all.reduce((s, r) => s + r.v.acct, 0)), sCash = money2(all.reduce((s, r) => s + r.v.cash, 0)), tot = all.length ? all[all.length - 1].total : 0;
         $('calcAcct').textContent = fm(sAcct); $('calcCash').textContent = fm(sCash); $('calcTotal').textContent = fm(tot);
         const adj = tot - (sAcct + sCash), note = $('calcAdjNote');
         note.classList.toggle('hidden', Math.abs(adj) < 0.005);
         note.textContent = `ยอดรวมรวมการปรับค่าด้วยมือในตาราง ${adj > 0 ? '+' : ''}${fm(adj)} บาท (ผลต่างระหว่างยอดรวมกับผลบวกเงินในบัญชี+เงินสด)`;
-        const actTotal = a.totalManual ? a.total : (a.acct !== null && a.cash !== null ? a.acct + a.cash : a.total);
+        const actTotal = a.totalManual ? a.total : (a.acct !== null && a.cash !== null ? money2(a.acct + a.cash) : a.total);
         const set = (btn, val, calc, diffId) => {
             $(btn).textContent = val === null || val === undefined ? 'กรอกยอดจริง' : fm(val) + ' ฿';
             const d = $(diffId);
@@ -5676,22 +6003,21 @@
     function thStamp(iso) { const d = new Date(iso); if (isNaN(d)) return '-'; return `${d.getDate()} ${thMonths[d.getMonth()]}${pad2((d.getFullYear() + 543) % 100)} ${pad2(d.getHours())}:${pad2(d.getMinutes())} น.`; }
     function renderLedgerStatus() {
         const el = $('ledgerSaveStatus'); if (!el) return;
-        if (ledgerState.saving) el.innerHTML = '<i class="fas fa-circle-notch fa-spin text-indigo-500"></i> กำลังบันทึกขึ้นคลาวด์...';
-        else if (ledgerState.error) el.innerHTML = `<span class="text-rose-500"><i class="fas fa-triangle-exclamation"></i> ยังไม่ได้บันทึก: ${escapeHtml(ledgerState.error)}</span> <button type="button" class="underline font-bold" onclick="saveRange()">ลองอีกครั้ง</button>`;
+        const S = Store.status;
+        if (S.saving && S.pending) el.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> กำลังบันทึกขึ้นคลาวด์...';
+        else if (S.pending) el.innerHTML = `<span class="text-amber-600 dark:text-amber-400"><i class="fas fa-clock"></i> บันทึกในเครื่องแล้ว · รอส่งขึ้นคลาวด์ ${S.pending} รายการ${S.error ? ' (' + escapeHtml(S.error) + ')' : ''}</span> <button type="button" class="underline font-bold" onclick="Store.flush()">ส่งเดี๋ยวนี้</button>`;
         else if (ledgerState.lastSaved) el.innerHTML = `<i class="fas fa-circle-check text-emerald-500"></i> บันทึกล่าสุด ${escapeHtml(ledgerState.lastSaved)}`;
         else el.innerHTML = '<i class="fas fa-circle-check text-emerald-500"></i> ซิงก์กับ Google Sheet แล้ว';
     }
 
     /* ---- บันทึก / ข้อมูลตั้งต้น ---- */
-    let rangeChain = Promise.resolve();
+    let rangeChain = Promise.resolve(true);
+    // บันทึกตาราง: ส่งเฉพาะแถวที่เปลี่ยน รวมกับข้อมูลล่าสุดบนคลาวด์ (ไม่ทับงานของเครื่องอื่น)
     function saveRange() {
-        ledgerState.dirty = true; ledgerState.error = ''; ledgerState.saving = true; renderLedgerStatus();
-        rangeChain = rangeChain.then(async () => {
-            try {
-                await api('setKeys', { keys: { rangeLedger: JSON.parse(JSON.stringify(appData.rangeLedger)), rangeMeta: JSON.parse(JSON.stringify(getMeta())) } });
-                ledgerState.lastSaved = nowThai(); ledgerState.dirty = false; ledgerState.error = ''; updateLastSyncTime();
-            } catch (e) { ledgerState.error = e.message; if (e.code !== 'AUTH') showToast('error', 'บันทึกตารางไม่สำเร็จ', e.message, { duration: 6000 }); }
-            ledgerState.saving = false; renderLedgerStatus();
+        rangeChain = Store.save().then(r => {
+            if (r.ok) { ledgerState.lastSaved = nowThai(); if (window.V4 && V4.afterSync) setTimeout(() => V4.afterSync(), 200); }
+            else if (r.code !== 'AUTH') showToast('warning', 'บันทึกในเครื่องแล้ว — รอส่งขึ้นคลาวด์', `${r.message} · ข้อมูลไม่หาย ระบบจะส่งให้อัตโนมัติเมื่อพร้อม`, { duration: 7000, noPopup: true });
+            renderLedgerStatus(); return r.ok;
         });
         return rangeChain;
     }
@@ -5711,18 +6037,19 @@
     /* ---- แถว: แก้ไข / ลบ / สลับ ---- */
     function materializeVirtuals() {
         if (!Array.isArray(appData.rangeLedger)) return;
-        buildLedgerRows().filter(r => r.virtual).forEach(r => appData.rangeLedger.push({ id: newId('L'), kind: 'field', date: r.entry.date, desc: '', note: '', ov: {} }));
+        const have = new Set(appData.rangeLedger.map(e => String(e.id)));
+        buildLedgerRows().filter(r => r.virtual).forEach(r => appData.rangeLedger.push({ id: have.has('LF-' + r.entry.date) ? newId('L') : 'LF-' + r.entry.date, kind: 'field', date: r.entry.date, desc: '', note: '', ov: {} }));
     }
     function resolveEntry(key) {
         if (String(key).startsWith('virt-')) { const d = key.slice(5); materializeVirtuals(); return appData.rangeLedger.find(e => e.kind === 'field' && e.date === d); }
         return appData.rangeLedger.find(e => e.id === key);
     }
     function rowByKey(key) { return buildLedgerRows().find(r => r.key === key); }
+    // เลื่อนเทียบกับแถวที่มองเห็นอยู่ (ถูกต้องแม้กำลังกรองหรือค้นหา)
     function moveEntry(key, delta) {
-        const e = resolveEntry(key); if (!e) return;
-        const arr = appData.rangeLedger, i = arr.indexOf(e), j = i + delta;
-        if (j < 0 || j >= arr.length) return;
-        arr.splice(i, 1); arr.splice(j, 0, e); saveRange(); renderLedger();
+        const vis = buildLedgerRows().filter(ledgerPass), i = vis.findIndex(r => r.key === key), t = vis[i + delta];
+        if (i < 0 || !t) return;
+        moveEntryTo(key, t.key, delta > 0);
     }
     function moveEntryTo(srcKey, dstKey, after) {
         if (srcKey === dstKey) return;
@@ -5744,7 +6071,7 @@
     function openLedgerEdit(key) {
         const isNew = key === null, r = isNew ? null : rowByKey(key);
         if (!isNew && !r) return;
-        ledEdit = { key, date: isNew ? todayISO() : (r.entry.date || ''), field: !isNew && r.entry.kind === 'field' };
+        ledEdit = { key, date: isNew ? todayISO() : (r.entry.date || ''), field: !isNew && r.entry.kind === 'field', orig: isNew ? null : Store.copy(r.entry) };
         $('leTitle').innerHTML = isNew ? '<i class="fas fa-plus text-indigo-500 mr-1.5"></i> เพิ่มรายการใหม่' : '<i class="fas fa-pen text-indigo-500 mr-1.5"></i> แก้ไขรายการ';
         const fn = $('leFieldNote'); fn.classList.toggle('hidden', !ledEdit.field);
         if (ledEdit.field) fn.textContent = `แถวนี้รวมยอดอัตโนมัติจากเจ้าหน้าที่สนาม (${r.orders.length} รายการ) — ค่าที่แก้ไขจะแทนค่าที่ระบบคำนวณ และวันที่แก้ไขไม่ได้`;
@@ -5775,15 +6102,17 @@
         else { const row = rowByKey(ledEdit.key); prev = row ? row.prev : 0; e = resolveEntry(ledEdit.key); }
         if (!e) return;
         const calc = prev + vals.acct + vals.cash, ovTotal = (totalStr !== '' && Math.abs(xnum(totalStr) - calc) > 0.004) ? xnum(totalStr) : null;
-        e.desc = desc; e.note = note;
+        const base = Object.assign({}, ledEdit.orig && !String(ledEdit.key).startsWith('virt-') ? ledEdit.orig : e), next = Object.assign({}, base, { desc, note });
         if (e.kind === 'field') {
-            const ag = aggOrders(ordersByDate()[e.date] || []); e.ov = {};
-            LKEYS.forEach(k => { if (Math.abs(vals[k] - ag[k]) > 1e-9) e.ov[k] = vals[k]; });
-            if (ovTotal !== null) e.ov.total = ovTotal;
-        } else { e.date = ledEdit.date || ''; LKEYS.forEach(k => { e[k] = vals[k]; }); e.total = ovTotal; }
+            const ag = aggOrders(ordersByDate()[e.date] || []); next.ov = {};
+            LKEYS.forEach(k => { if (Math.abs(vals[k] - ag[k]) > 1e-9) next.ov[k] = vals[k]; });
+            if (ovTotal !== null) next.ov.total = ovTotal;
+        } else { next.date = ledEdit.date || ''; LKEYS.forEach(k => { next[k] = vals[k]; }); next.total = ovTotal; }
+        // รวมกับการแก้ไขจากเครื่องอื่นที่เข้ามาระหว่างเปิดหน้าต่างนี้
+        Object.assign(e, Store.mergeEdit('rangeLedger', base, next, Store.copy(e)));
         if (ledEdit.key === null) appData.rangeLedger.push(e);
-        closeLedgerEdit(); saveRange(); renderLedger(); updateRangeMenuInfo();
-        showToast('success', 'บันทึกรายการแล้ว');
+        closeLedgerEdit(); const p = saveRange(); renderLedger(); updateRangeMenuInfo();
+        p.then(ok => { if (ok) showToast('success', 'บันทึกรายการแล้ว', `${e.date ? thDateCompact(e.date) : ''} ${e.desc || ''}`.trim()); });
     }
     async function deleteLedgerRow(key) {
         const r = rowByKey(key); if (!r) return;
@@ -5793,11 +6122,21 @@
             detailHtml: detailRows([['วันที่', r.entry.date ? thDateCompact(r.entry.date) : '-'], ['รายการ', r.desc || '-'], ['เงินในบัญชี', fm(r.v.acct)], ['เงินที่สนาม', fm(r.v.cash)]]), okText: 'ลบรายการ'
         });
         if (!ok) return;
+        const entry = r.virtual ? null : r.entry, at = entry ? appData.rangeLedger.indexOf(entry) : -1, orders = auto ? r.orders.slice() : [];
         try {
-            if (auto) { setSaving(true, 'กำลังลบรายการสั่งซื้อของวันนั้น...'); for (const o of r.orders) await api('deleteOrder', { id: o.id }); appData.fieldOrders = appData.fieldOrders.filter(o => !r.orders.some(x => x.id === o.id)); }
-            if (!r.virtual) appData.rangeLedger = appData.rangeLedger.filter(e => e.id !== r.entry.id);
-            saveRange(); renderLedger(); updateRangeMenuInfo(); showToast('success', 'ลบรายการสำเร็จ');
-        } catch (e) { if (e.code !== 'AUTH') showToast('error', 'ลบไม่สำเร็จ', e.message); } finally { setSaving(false); }
+            if (auto) {
+                setSaving(true, 'กำลังลบรายการสั่งซื้อของวันนั้น...');
+                for (const o of orders) { await api('deleteOrder', { id: o.id }); deletedOrders.add(o.id); Store.addHistory('del', [{ k: 'fieldOrders', id: o.id, b: o, a: null }]); appData.fieldOrders = appData.fieldOrders.filter(x => x.id !== o.id); }
+            }
+            if (entry) appData.rangeLedger = appData.rangeLedger.filter(e => e.id !== entry.id);
+            saveRange(); renderLedger(); updateRangeMenuInfo();
+            showToast('success', 'ลบรายการแล้ว', `${r.entry.date ? thDateCompact(r.entry.date) : ''} ${r.desc || ''}`.trim(), { duration: 9000, action: { label: 'เรียกคืนรายการ', fn: async () => {
+                if (entry && !appData.rangeLedger.some(e => e.id === entry.id)) { appData.rangeLedger.splice(Math.min(at < 0 ? 1e9 : at, appData.rangeLedger.length), 0, entry); saveRange(); }
+                for (const o of orders) { deletedOrders.delete(o.id); await queueOrder(o); }
+                if (orders.length) await flushPending(true, true);
+                renderLedger(); updateRangeMenuInfo();
+            } } });
+        } catch (e) { renderLedger(); if (e.code !== 'AUTH') showToast('error', 'ลบไม่สำเร็จ', e.message); } finally { setSaving(false); }
     }
     function showRowOrders(key) {
         const r = rowByKey(key); if (!r) return;
@@ -5836,7 +6175,7 @@
     }
     async function editActual(kind) {
         const a = getMeta().actual, names = { acct: 'เงินในบัญชี (ยอดจริง)', cash: 'เงินสดที่สนาม (ยอดจริง)', total: 'รวมทั้งหมด (ยอดจริง)' };
-        const cur = kind === 'total' ? (a.totalManual ? a.total : (a.acct !== null && a.cash !== null ? a.acct + a.cash : a.total)) : a[kind];
+        const cur = kind === 'total' ? (a.totalManual ? a.total : (a.acct !== null && a.cash !== null ? money2(a.acct + a.cash) : a.total)) : a[kind];
         const v = await promptNumber({ title: names[kind], value: cur || 0, unit: '฿', allowDecimal: true, allowNegative: true, presets: [100, 500, 1000, 10000] });
         if (v === null) return;
         a[kind] = v;
@@ -5889,7 +6228,7 @@
             const aoa = [];
             aoa[0] = ['รายการสนามยิงปืน']; aoa[1] = [`ส่งออกเมื่อ ${nowThai()} · ข้อมูลทั้งหมด ${rows.length} แถว (แก้ไขได้ — ช่อง "รวม" เป็นสูตรคำนวณต่อเนื่อง)`]; aoa[2] = [];
             aoa[3] = ['', '', 'รวม (ตามบัญชี)', '', '', '', '', sAcct, sCash, tot];
-            aoa[4] = ['', '', 'ยอดจริง (กรอกเอง)', '', '', '', '', a.acct, a.cash, a.totalManual ? a.total : (a.acct !== null && a.cash !== null ? a.acct + a.cash : a.total)];
+            aoa[4] = ['', '', 'ยอดจริง (กรอกเอง)', '', '', '', '', a.acct, a.cash, a.totalManual ? a.total : (a.acct !== null && a.cash !== null ? money2(a.acct + a.cash) : a.total)];
             aoa[5] = ['', '', 'ผลต่าง', '', '', '', '', null, null, null]; aoa[6] = [];
             aoa[7] = ['ลำดับ', 'วันที่ขาย', 'รายการจ่าย', 'รายการขาย', '', '', '', 'เงินในบัญชี', 'เงินที่สนาม', 'รวม', 'หมายเหตุ'];
             aoa[8] = ['', '', '', 'กระสุน', '', 'เป้า', '', '', '', '', ''];
@@ -5944,9 +6283,7 @@
     const V4 = window.V4 = { version: "5.2.2", sec: null };
     const q = (sel, root) => (root || document).querySelector(sel);
     const esc = v => escapeHtml(v);
-    const money = n => (Number(n) || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const moneyS = n => { const v = Number(n) || 0; return (v > 0 ? '+' : '') + money(v); };
-    const int0 = n => (Number(n) || 0).toLocaleString('th-TH', { maximumFractionDigits: 2 });
+    const money = fmt, moneyS = n => (money2(n) > 0 ? '+' : '') + fmt(n), int0 = fmtQty;
     V4.money = money; V4.moneyS = moneyS; V4.int0 = int0;
 
     function lsJ(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v === null || v === undefined ? d : v; } catch (e) { return d; } }
@@ -6046,11 +6383,6 @@
     let lastErrAt = 0;
     window.showToast = function (type, title, msg, opts) {
         opts = opts || {};
-        const quiet = /รีเฟรช|ซิงก์/.test(String(title || ''));
-        if (type === 'success' && !opts.action && !opts.noPopup && !quiet) {
-            V4.popup({ type: 'ok', title, msg, confetti: /นำเข้า|ส่งออก|สำเร็จ/.test(String(title)) && /นำเข้า|ส่งออก/.test(String(title)) });
-            return;
-        }
         if (type === 'error' && !opts.noPopup && Date.now() - lastErrAt > 1200 && String(msg || '').length) {
             lastErrAt = Date.now(); V4.popup({ type: 'bad', title, msg, block: true });
             return;
@@ -6276,7 +6608,7 @@
     R.generalDetail = () => {
         const rows = getFilteredGeneralData(); let a = 0, b = 0, c = 0, d = 0;
         rows.forEach(r => { a += r.inC; b += r.inA; c += r.outC; d += r.outA; });
-        const last = rows[rows.length - 1];
+        const last = rows[rows.length - 1] || closingRow('general');
         return { title: 'รายงานบัญชีกองกลาง — รายละเอียด', file: 'บัญชีกองกลาง_รายละเอียด', scope: getScopeParts('general').full,
             kpis: [{ l: 'รับรวม', v: money(a + b) }, { l: 'จ่ายรวม', v: money(c + d) }, { l: 'สุทธิในช่วง', v: moneyS(a + b - c - d) }, { l: 'คงเหลือสุทธิ', v: money(last ? last.totalNet : 0) }, { l: 'เงินสด / บัญชี', v: `${int0(last ? last.runCash : 0)} / ${int0(last ? last.runAcc : 0)}` }],
             sections: [{ cols: [{ h: 'ลำดับ', a: 'c' }, { h: 'วันที่', a: 'c' }, { h: 'รายการ', a: 'l' }, { h: 'รับ (สด)', n: 1 }, { h: 'รับ (โอน)', n: 1 }, { h: 'จ่าย (สด)', n: 1 }, { h: 'จ่าย (โอน)', n: 1 }, { h: 'คงเหลือ (สด)', n: 1, nz: 1 }, { h: 'คงเหลือ (บัญชี)', n: 1, nz: 1 }, { h: 'รวมสุทธิ', n: 1, nz: 1 }, { h: 'หมายเหตุ', a: 'l' }],
@@ -6286,7 +6618,7 @@
     R.generalMonthly = () => {
         const rows = getFilteredGeneralData(), gs = groupGeneralByMonth(rows); let tin = 0, tout = 0;
         gs.forEach(g => { tin += g.inV; tout += g.outV; });
-        const last = rows[rows.length - 1];
+        const last = rows[rows.length - 1] || closingRow('general');
         return { title: 'รายงานบัญชีกองกลาง — สรุปรายเดือน', file: 'บัญชีกองกลาง_สรุปรายเดือน', scope: getScopeParts('general').full,
             kpis: [{ l: 'รับรวม', v: money(tin) }, { l: 'จ่ายรวม', v: money(tout) }, { l: 'สุทธิในช่วง', v: moneyS(tin - tout) }, { l: 'คงเหลือสุทธิ', v: money(last ? last.totalNet : 0) }],
             sections: [{ cols: [{ h: 'เดือน', a: 'l' }, { h: 'รายการ', n: 1 }, { h: 'รับ (สด)', n: 1 }, { h: 'รับ (โอน)', n: 1 }, { h: 'จ่าย (สด)', n: 1 }, { h: 'จ่าย (โอน)', n: 1 }, { h: 'รวมรับ', n: 1 }, { h: 'รวมจ่าย', n: 1 }, { h: 'สุทธิ', n: 1, nz: 1, sg: 1 }, { h: 'คงเหลือปลายเดือน', n: 1, nz: 1 }],
@@ -6296,7 +6628,7 @@
     R.shootingDetail = () => {
         const rows = getFilteredShootingData(); let sb = 0, st = 0, si = 0, so = 0;
         rows.forEach(r => { sb += r.totB; st += r.totT; si += r.specialIn; so += r.specialOut; });
-        const last = rows[rows.length - 1];
+        const last = rows[rows.length - 1] || closingRow('shooting');
         return { title: 'รายงานสรุปสนามยิงปืน — รายละเอียด', file: 'สนามยิงปืน_รายละเอียด', scope: getScopeParts('shooting').full,
             kpis: [{ l: 'ขายกระสุน', v: money(sb) }, { l: 'ขายเป้า', v: money(st) }, { l: 'รายรับพิเศษ/ยกยอด', v: money(si) }, { l: 'รายจ่าย', v: money(so) }, { l: 'คงเหลือสุทธิ', v: money(last ? last.runBal : 0) }],
             sections: [{ cols: [{ h: 'เดือน/ปี', a: 'c' }, { h: 'รายการ', a: 'l' }, { h: 'กระสุนโอน (นัด)', n: 1 }, { h: 'กระสุนสด (นัด)', n: 1 }, { h: 'รวมกระสุน (บาท)', n: 1 }, { h: 'เป้าโอน (ใบ)', n: 1 }, { h: 'เป้าสด (ใบ)', n: 1 }, { h: 'รวมเป้า (บาท)', n: 1 }, { h: 'รายรับพิเศษ', n: 1 }, { h: 'รายจ่าย', n: 1 }, { h: 'คงเหลือสุทธิ', n: 1, nz: 1 }],
@@ -6306,7 +6638,7 @@
     R.shootingMonthly = () => {
         const rows = getFilteredShootingData(), gs = groupShootingByMonth(rows); let ti = 0, to = 0;
         gs.forEach(g => { ti += g.inV; to += g.outV; });
-        const last = rows[rows.length - 1];
+        const last = rows[rows.length - 1] || closingRow('shooting');
         return { title: 'รายงานสรุปสนามยิงปืน — สรุปรายเดือน', file: 'สนามยิงปืน_สรุปรายเดือน', scope: getScopeParts('shooting').full,
             kpis: [{ l: 'รายรับรวม', v: money(ti) }, { l: 'รายจ่ายรวม', v: money(to) }, { l: 'สุทธิในช่วง', v: moneyS(ti - to) }, { l: 'คงเหลือสุทธิ', v: money(last ? last.runBal : 0) }],
             sections: [{ cols: [{ h: 'เดือน/ปี', a: 'l' }, { h: 'สรุปรายการ', a: 'l' }, { h: 'กระสุน (นัด)', n: 1 }, { h: 'ขายกระสุน (บาท)', n: 1 }, { h: 'เป้า (ใบ)', n: 1 }, { h: 'ขายเป้า (บาท)', n: 1 }, { h: 'รายรับพิเศษ/ยกยอด', n: 1 }, { h: 'รายจ่าย', n: 1 }, { h: 'สุทธิประจำงวด', n: 1, nz: 1, sg: 1 }, { h: 'คงเหลือสุทธิ', n: 1, nz: 1 }],
@@ -6314,7 +6646,7 @@
                 foot: ['รวม', '', gs.reduce((s, g) => s + g.bQ, 0), gs.reduce((s, g) => s + g.totB, 0), gs.reduce((s, g) => s + g.tQ, 0), gs.reduce((s, g) => s + g.totT, 0), gs.reduce((s, g) => s + g.specIn, 0), to, ti - to, last ? last.runBal : 0] }] };
     };
     R.ledgerDetail = () => {
-        const rows = ledgerRowsFiltered(), last = rows[rows.length - 1];
+        const rows = ledgerRowsFiltered(), last = rows[rows.length - 1] || ledgerClosing();
         const sum = k => rows.reduce((s, r) => s + r.v[k], 0);
         return { title: 'รายการสนามยิงปืน — รายละเอียด', file: 'รายการสนามยิงปืน_รายละเอียด', scope: ledgerScopeText(),
             kpis: [{ l: 'เงินในบัญชี (รวมช่วง)', v: money(sum('acct')) }, { l: 'เงินที่สนาม (รวมช่วง)', v: money(sum('cash')) }, { l: 'ยอดรวมสะสม', v: money(last ? last.total : 0) }, { l: 'จำนวนแถว', v: rows.length.toLocaleString() }],
@@ -6323,7 +6655,7 @@
                 foot: ['', '', 'รวม', sum('bTr'), sum('bCash'), sum('tTr'), sum('tCash'), sum('acct'), sum('cash'), last ? last.total : 0, ''] }] };
     };
     R.ledgerMonthly = () => {
-        const rows = ledgerRowsFiltered(), ms = ledgerMonthly(rows), last = rows[rows.length - 1];
+        const rows = ledgerRowsFiltered(), ms = ledgerMonthly(rows), last = rows[rows.length - 1] || ledgerClosing();
         const s = k => ms.reduce((a, m) => a + m[k], 0);
         return { title: 'รายการสนามยิงปืน — สรุปรายเดือน', file: 'รายการสนามยิงปืน_สรุปรายเดือน', scope: ledgerScopeText(),
             kpis: [{ l: 'ยอดรวมสะสม', v: money(last ? last.total : 0) }, { l: 'จำนวนเดือน', v: String(ms.length) }, { l: 'แถวข้อมูล', v: rows.length.toLocaleString() }],
@@ -6540,8 +6872,7 @@
     const BASELINE_END = '2026-11-06';   // ไฟล์สรุปปี 2569 ครอบคลุมรายการถึงวันที่นี้ (ตรงกับรายการล่าสุดในตารางสนามยิงปืนที่ยอดเท่ากับเดือน พ.ย.)
     const LD_CUT_KEY = 'execpro_v4_ldcut';
     const MON = thMonths;
-    const R2 = n => Math.round((Number(n) || 0) * 100) / 100;
-    const nz = v => (Number(v) || 0);
+    const R2 = money2, nz = toNum;
 
     /* ---------- คำนวณซ้ำด้วยกติกาเดียวกับหน้าจอ (ใช้โชว์ยอดก่อน-หลังนำเข้า) ---------- */
     function sortShoot(arr) {
@@ -6558,14 +6889,14 @@
             const sales = (nz(r.bTrQ) + nz(r.bBCQ)) * 1000 + (nz(r.tTrQ) + nz(r.tBCQ)) * 15, e = nz(r.expAmt);
             const adj = r.adjType || (r.month === 'ยกยอดมา' ? 'income_carry' : 'expense');
             if (e > 0) bal += adj === 'income_carry' ? e : -e;
-            bal += sales; return { r, sales, bal };
+            bal = R2(bal + sales); return { r, sales, bal };
         });
         return { bal, rows };
     }
     function replayGeneral(recs) {
         const s = recs.slice().sort((a, b) => { const da = parseLocalYMD(a.date) || '0000', db = parseLocalYMD(b.date) || '0000'; if (da !== db) return da < db ? -1 : 1; return String(a.id).localeCompare(String(b.id), undefined, { numeric: true }); });
-        let c = 0, ac = 0; const rows = s.map(r => { c += nz(r.inCash) - nz(r.outCash); ac += nz(r.inAcc) - nz(r.outAcc); return { r, c, a: ac, t: c + ac }; });
-        return { c, a: ac, t: c + ac, rows };
+        let c = 0, ac = 0; const rows = s.map(r => { c = R2(c + nz(r.inCash) - nz(r.outCash)); ac = R2(ac + nz(r.inAcc) - nz(r.outAcc)); return { r, c, a: ac, t: R2(c + ac) }; });
+        return { c, a: ac, t: R2(c + ac), rows };
     }
     V4.sortShoot = sortShoot; V4.replayShoot = replayShoot;
 
@@ -6697,7 +7028,7 @@
     /* ---------- จัดการสรุปรายเดือน (แก้ไข / เลื่อนลำดับ / เพิ่ม / ลบ ในหน้าต่างเดียว) ---------- */
     V4.openMonthManager = function (key) {
         const year = key.slice(0, 4), month = key.slice(5);
-        const base = sortShoot(appData.shootingRecords.filter(r => String(r.year || '2569') === year && r.month === month));
+        const base = sortShoot(appData.shootingRecords.filter(r => String(r.year || '2569') === year && r.month === month)).map(r => Store.copy(r));
         let draft = base.map(r => Object.assign({}, r));
         const label = month === 'ยกยอดมา' ? `ยอดยกมา ${year}` : `${thFullMonths[monthOrderMap[month]] || month} ${year}`;
         const sh = V4.sheet({
@@ -6744,9 +7075,13 @@
             if (!(await ensureCloudReady())) return;
             const removedN = base.filter(b => !draft.some(d => d.id === b.id)).length;
             if (removedN && !(await confirmDialog({ title: `ลบ ${removedN} รายการในเดือนนี้?`, msg: 'ยอดคงเหลือสะสมจะคำนวณใหม่ทันที', okText: 'บันทึกและลบ' }))) return;
-            const ids = new Set(base.map(b => String(b.id)));
-            appData.shootingRecords = appData.shootingRecords.filter(r => !ids.has(String(r.id)));
-            draft.forEach((d, i) => { d.seq = i + 1; d.expAmt = R2(d.expAmt); appData.shootingRecords.push(d); });
+            const orig = new Map(base.map(b => [String(b.id), b])), keep = new Set(draft.map(d => String(d.id))), idx = new Map(appData.shootingRecords.map((r, i) => [String(r.id), i]));
+            draft.forEach((d, i) => {
+                d.seq = i + 1; d.expAmt = R2(d.expAmt); if (!(d.expAmt > 0)) d.expMethod = '';
+                const at = idx.get(String(d.id));
+                if (at === undefined) appData.shootingRecords.push(d); else appData.shootingRecords[at] = Store.mergeEdit('shootingRecords', orig.get(String(d.id)) || d, d, appData.shootingRecords[at]);
+            });
+            appData.shootingRecords = appData.shootingRecords.filter(r => !orig.has(String(r.id)) || keep.has(String(r.id)));
             const ok = await saveToCloud('กำลังบันทึกสรุปรายเดือน...');
             await afterDataChange(); sh.close();
             if (ok) showToast('success', 'บันทึกสรุปรายเดือนสำเร็จ', `${label} · ${draft.length} รายการ`);
@@ -6755,6 +7090,9 @@
     };
 
     /* ---------- ดึงสรุปต่อจาก "รายการสนามยิงปืน" ---------- */
+    // วันที่ตัดยอดเก็บบนคลาวด์ร่วมกันทุกเครื่อง (เดิมเก็บแยกเครื่อง ทำให้แต่ละเครื่องสรุปไม่ตรงกัน)
+    function getCut() { const c = appData.rangeMeta && appData.rangeMeta.ldCut; return (c && /^\d{4}-\d{2}-\d{2}$/.test(c.date || '')) ? c.date : V4.lsJ(LD_CUT_KEY, BASELINE_END); }
+    function setCut(date) { V4.lsS(LD_CUT_KEY, date); getMeta().ldCut = { date, updatedAt: new Date().toISOString() }; }
     function ldSnap(r) { return [nz(r.bTrQ), nz(r.bBCQ), nz(r.tTrQ), nz(r.tBCQ), R2(r.expAmt), r.adjType || ''].join('|'); }
     function deriveLedger(cut) {
         const rows = Array.isArray(appData.rangeLedger) ? buildLedgerRows() : [];
@@ -6765,35 +7103,62 @@
             const key = `${p.y}${pad2(p.m)}`;
             const m = months[key] || (months[key] = { key, y: String(p.y + 543), mi: p.m - 1, bTr: 0, bCash: 0, tTr: 0, tCash: 0, items: [], n: 0 });
             m.n++; m.bTr += r.v.bTr; m.bCash += r.v.bCash; m.tTr += r.v.tTr; m.tCash += r.v.tCash;
-            const other = R2(r.v.acct + r.v.cash - (r.v.bTr + r.v.bCash) * 1000 - (r.v.tTr + r.v.tCash) * 15);
-            if (Math.abs(other) >= 0.01 && !String(r.key).startsWith('virt-')) m.items.push({ id: 'ld-' + r.entry.id, other, desc: r.desc || r.note || 'รายการจากตารางสนามยิงปืน', date: d });
+            // เงินที่ไม่ใช่ยอดขายราคามาตรฐาน (รายรับ / รายจ่าย / ส่วนต่างราคาพิเศษ) — รวมแถวที่มาจากเจ้าหน้าที่สนามด้วย
+            const oa = R2(r.v.acct - r.v.bTr * 1000 - r.v.tTr * 15), oc = R2(r.v.cash - r.v.bCash * 1000 - r.v.tCash * 15), other = R2(oa + oc);
+            if (Math.abs(other) < 0.01) return;
+            const sold = r.v.bTr + r.v.bCash + r.v.tTr + r.v.tCash, rid = r.virtual ? 'LF-' + d : r.entry.id;
+            m.items.push({ id: 'ld-' + rid, other, method: !oc ? 'acc' : !oa ? 'cash' : '', desc: r.desc || (sold ? 'ส่วนต่างราคาขาย (ราคาพิเศษ)' : r.note) || 'รายการจากตารางสนามยิงปืน', date: d });
         });
-        return Object.values(months).sort((a, b) => a.key.localeCompare(b.key)).map(m => {
+        // เดือนที่เคยดึงไว้แต่แถวต้นทางถูกลบหมดแล้ว
+        if (rows.length) appData.shootingRecords.forEach(r => {
+            const mi = MON.indexOf(r.month), y = parseInt(r.year, 10); if (r.src !== 'ledger' || mi < 0 || !y) return;
+            const key = `${y - 543}${pad2(mi + 1)}`; if (key <= cut.slice(0, 7).replace('-', '') || months[key]) return;
+            months[key] = { key, y: String(y), mi, bTr: 0, bCash: 0, tTr: 0, tCash: 0, items: [], n: 0 };
+        });
+        const ids = new Set(), list = Object.values(months).sort((a, b) => a.key.localeCompare(b.key)).map(m => {
             const recs = [], mon = MON[m.mi];
             if (m.bTr || m.bCash || m.tTr || m.tCash) recs.push({ id: `ld-${m.key}-s`, month: mon, year: m.y, adjType: 'expense', expDesc: 'ยอดขายจากรายการสนามยิงปืน', expAmt: 0, bTrQ: m.bTr, bBCQ: m.bCash, tTrQ: m.tTr, tBCQ: m.tCash, seq: 1, src: 'ledger', attachment: '' });
-            m.items.forEach((it, i) => recs.push({ id: it.id, month: mon, year: m.y, adjType: it.other > 0 ? 'income_carry' : 'expense', expDesc: it.desc, expAmt: Math.abs(it.other), bTrQ: 0, bBCQ: 0, tTrQ: 0, tBCQ: 0, seq: 2 + i, src: 'ledger', attachment: '' }));
-            recs.forEach(r => { r.ldSnap = ldSnap(r); });
+            m.items.forEach((it, i) => recs.push({ id: it.id, month: mon, year: m.y, adjType: it.other > 0 ? 'income_carry' : 'expense', expMethod: it.method, expDesc: it.desc, expAmt: Math.abs(it.other), bTrQ: 0, bBCQ: 0, tTrQ: 0, tBCQ: 0, seq: 2 + i, src: 'ledger', attachment: '' }));
+            recs.forEach(r => { r.ldSnap = ldSnap(r); r.ldDesc = r.expDesc; ids.add(r.id); });
             return Object.assign(m, { mon, recs });
         });
+        list.forEach(m => { m.ids = ids; });
+        return list;
     }
     function ldStatus(m) {
         const exist = appData.shootingRecords.filter(r => r.src === 'ledger' && String(r.year) === m.y && r.month === m.mon);
-        const byId = new Map(exist.map(r => [String(r.id), r]));
+        const byId = new Map(exist.map(r => [String(r.id), r])), all = new Set(appData.shootingRecords.map(r => String(r.id)));
         let edited = 0, changed = 0, same = 0, fresh = 0;
-        m.recs.forEach(r => { const e = byId.get(String(r.id)); if (!e) fresh++; else if (e.ldSnap && e.ldSnap !== ldSnap(e)) edited++; else if (e.ldSnap === r.ldSnap) same++; else changed++; byId.delete(String(r.id)); });
-        const gone = Array.from(byId.values()); gone.forEach(e => { if (e.ldSnap && e.ldSnap !== ldSnap(e)) edited++; });
+        m.recs.forEach(r => { const e = byId.get(String(r.id)); if (!e) { if (all.has(String(r.id))) edited++; else fresh++; }   // ถูกย้ายไปเดือนอื่นเอง = แก้ไขเองแล้ว
+            else if  (e.ldSnap && e.ldSnap !== ldSnap(e)) edited++; else if (e.ldSnap === r.ldSnap) same++; else changed++; byId.delete(String(r.id)); });
+        const gone = Array.from(byId.values()).filter(e => !m.ids.has(String(e.id))); gone.forEach(e => { if (e.ldSnap && e.ldSnap !== ldSnap(e)) edited++; });
         const tag = edited ? ['warn', 'มีที่แก้ไขเองแล้ว'] : (fresh || changed || gone.length) ? [fresh && !same && !changed ? 'info' : 'warn', fresh && !changed && !gone.length ? 'ใหม่' : 'มีการเปลี่ยนแปลง'] : ['ok', 'ตรงกันแล้ว'];
         return { exist, edited, changed, same, fresh, gone, tag, actionable: fresh + changed + gone.length > 0 };
+    }
+    // นำยอดที่คำนวณได้ไปลงตารางสรุป — คงสลิป ช่องทางเงิน ลำดับ และชื่อที่แก้ไขเองไว้เสมอ
+    function applyDerived(m, over) {
+        const st = ldStatus(m), out = { add: 0, skip: 0 };
+        const isEdited = e => !!e.ldSnap && e.ldSnap !== ldSnap(e), next = new Map(m.recs.map(r => [String(r.id), r]));
+        const inMonth = new Set(st.exist.map(e => String(e.id))), have = new Set(appData.shootingRecords.map(r => String(r.id)));
+        appData.shootingRecords = appData.shootingRecords.reduce((acc, e) => {
+            const id = String(e.id);
+            if (!inMonth.has(id) || (isEdited(e) && !over)) { if (inMonth.has(id) && next.has(id)) out.skip++; acc.push(e); return acc; }
+            const n = next.get(id); if (!n) { if (m.ids.has(id)) acc.push(e); return acc; }
+            const renamed = e.expDesc && e.expDesc !== (e.ldDesc !== undefined ? e.ldDesc : n.expDesc);
+            acc.push(Object.assign({}, e, n, { attachment: e.attachment || '', expMethod: e.expMethod || n.expMethod || '', seq: e.seq === undefined || e.seq === null ? n.seq : e.seq, expDesc: renamed ? e.expDesc : n.expDesc }));
+            if (e.ldSnap !== n.ldSnap) out.add++; return acc;
+        }, []);
+        m.recs.forEach(r => { if (!have.has(String(r.id))) { appData.shootingRecords.push(Store.copy(r)); out.add++; } else if (!inMonth.has(String(r.id))) out.skip++; });
+        return out;
     }
     V4.ledgerPending = function () {
         if (!Array.isArray(appData.rangeLedger)) return 0;
         if (!appData.shootingRecords.some(r => r.src === 'excel69')) return 0;
-        const cut = V4.lsJ(LD_CUT_KEY, BASELINE_END);
-        return deriveLedger(cut).filter(m => ldStatus(m).actionable).length;
+        return deriveLedger(getCut()).filter(m => ldStatus(m).actionable).length;
     };
     V4.openLedgerSync = function () {
         if (!Array.isArray(appData.rangeLedger)) return V4.popup({ type: 'info', title: 'ยังไม่มีข้อมูลรายการสนามยิงปืน', msg: 'เปิดเมนู "รายการสนามยิงปืน" ให้ระบบโหลดข้อมูลก่อน', block: true });
-        let cut = V4.lsJ(LD_CUT_KEY, BASELINE_END), months = [], pick = new Set(), over = false;
+        let cut = getCut(), months = [], pick = new Set(), over = false;
         const sh = V4.sheet({
             title: 'ดึงสรุปรายเดือนจากรายการสนามยิงปืน', sub: 'ต่อจากข้อมูลไฟล์สรุปปี 2569 ที่ลงไว้ก่อน', icon: 'fa-link', size: 'w-xl',
             body: `<div class="space-y-3"><div class="flex flex-wrap items-end gap-3"><div><div class="text-[10.5px] font-bold text-slate-500 mb-1">ไฟล์สรุปครอบคลุมถึงวันที่ (รายการหลังวันนี้จะถูกสรุปต่อ)</div><input type="date" id="ldCut" class="v4-field" style="width:180px"></div>
@@ -6814,21 +7179,16 @@
             sh.q('#ldGo').disabled = !pick.size;
         };
         sh.q('#ldCut').value = cut;
-        sh.q('#ldCut').onchange = e => { if (!/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) return; cut = e.target.value; V4.lsS(LD_CUT_KEY, cut); sh.el.dataset.init = ''; pick.clear(); paint(); };
+        sh.q('#ldCut').onchange = e => { if (!/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) return; cut = e.target.value; setCut(cut); Store.save(); sh.el.dataset.init = ''; pick.clear(); paint(); };
         sh.q('#ldOver').onchange = e => { over = e.target.checked; };
         sh.q('[data-c]').onclick = () => sh.close();
         sh.q('#ldGo').onclick = async () => {
             if (!(await ensureCloudReady())) return;
-            const go = sh.q('#ldGo'); go.disabled = true; let add = 0, del = 0, skip = 0;
-            months.filter(m => pick.has(m.key)).forEach(m => {
-                const st = ldStatus(m), editedIds = new Set(st.exist.filter(e => e.ldSnap && e.ldSnap !== ldSnap(e)).map(e => String(e.id)));
-                const drop = st.exist.filter(e => over || !editedIds.has(String(e.id))); const dropIds = new Set(drop.map(e => String(e.id)));
-                appData.shootingRecords = appData.shootingRecords.filter(r => !dropIds.has(String(r.id))); del += drop.length;
-                m.recs.forEach(r => { if (!over && editedIds.has(String(r.id))) { skip++; return; } appData.shootingRecords.push(r); add++; });
-            });
+            const go = sh.q('#ldGo'); go.disabled = true; let add = 0, skip = 0;
+            months.filter(m => pick.has(m.key)).forEach(m => { const x = applyDerived(m, over); add += x.add; skip += x.skip; });
             const ok = await saveToCloud('กำลังบันทึกสรุปรายเดือน...');
             await afterDataChange(); sh.close();
-            if (ok) V4.popup({ type: 'ok', title: 'ดึงสรุปรายเดือนสำเร็จ', msg: `เพิ่ม/อัปเดต ${add} รายการ${skip ? ' · ข้ามที่แก้ไขเอง ' + skip : ''}`, confetti: true });
+            if (ok) showToast('success', 'ดึงสรุปรายเดือนสำเร็จ', `เพิ่ม/อัปเดต ${add} รายการ${skip ? ' · ข้ามที่แก้ไขเอง ' + skip : ''}`);
         };
         paint();
     };
@@ -6843,12 +7203,12 @@
         const next = { shoot: seeded.shoot ? 1 : 0, central: seeded.central ? 1 : 0 };
         if (cur.shoot === next.shoot && cur.central === next.central) return;
         appData.rangeMeta.seeded = next;
-        try { await api('setKeys', { keys: { rangeMeta: JSON.parse(JSON.stringify(appData.rangeMeta)) } }); } catch (e) { console.warn('persistSeed', e); }
+        await Store.save();
     }
     V4.markSeeded = () => persistSeed({ shoot: 1, central: 1 });
     V4._seedAsked = {};
     async function autoSeed() {
-        if (V4._seeding || !session || session.role !== 'admin' || typeof cloudLoaded === 'undefined' || !cloudLoaded) return;
+        if (V4._seeding || !session || session.role !== 'admin' || !cloudLoaded || !Store.explicit) return;
         V4._seeding = true;
         try {
             const cloudSeed = (appData.rangeMeta && appData.rangeMeta.seeded && typeof appData.rangeMeta.seeded === 'object') ? appData.rangeMeta.seeded : {};
@@ -6870,15 +7230,10 @@
             }
             // 3) สรุปต่อจากรายการสนามยิงปืน (เดือนที่แก้ไขเองแล้วจะไม่ถูกเขียนทับ)
             if (Array.isArray(appData.rangeLedger) && appData.shootingRecords.some(r => r.src === 'excel69')) {
-                const months = deriveLedger(V4.lsJ(LD_CUT_KEY, BASELINE_END)), todo = months.filter(m => ldStatus(m).actionable);
+                const months = deriveLedger(getCut()), todo = months.filter(m => ldStatus(m).actionable);
                 const sig = todo.map(m => m.key + ':' + m.recs.map(r => r.ldSnap).join(',')).join(';');
                 if (todo.length && sig !== V4._ldSig) {
-                    todo.forEach(m => {
-                        const st = ldStatus(m), editedIds = new Set(st.exist.filter(e => e.ldSnap && e.ldSnap !== ldSnap(e)).map(e => String(e.id)));
-                        const dropIds = new Set(st.exist.filter(e => !editedIds.has(String(e.id))).map(e => String(e.id)));
-                        appData.shootingRecords = appData.shootingRecords.filter(r => !dropIds.has(String(r.id)));
-                        m.recs.forEach(r => { if (!editedIds.has(String(r.id))) appData.shootingRecords.push(clone(r)); });
-                    });
+                    todo.forEach(m => applyDerived(m, false));
                     V4._ldSig = sig; changed = true;
                     lines.push(`สรุปต่อจากรายการสนามยิงปืน ${todo.map(m => thFullMonths[m.mi] + ' ' + m.y).join(', ')}`);
                 }
@@ -6889,7 +7244,7 @@
                 if (ok) {
                     await persistSeed(seeded);
                     await afterDataChange();
-                    V4.popup({ type: 'ok', title: 'ลงข้อมูลให้เรียบร้อยแล้ว', msg: lines.join(' · ') + ' · ยอดคงเหลือสนามยิงปืน ' + int0(replayShoot(appData.shootingRecords).bal), confetti: true, duration: 4200 });
+                    showToast('success', 'อัปเดตข้อมูลให้อัตโนมัติแล้ว', lines.join(' · ') + ' · ยอดคงเหลือสนามยิงปืน ' + money(replayShoot(appData.shootingRecords).bal) + ' บาท', { duration: 6000 });
                 }
             }
             if (ask) { V4._seedAsked[ask] = 1; previewImport(ask); }
@@ -7157,9 +7512,10 @@
                 if (!(await ensureCloudReady())) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-floppy-disk"></i> บันทึก'; return; }
                 if (!appData.rangeMeta || typeof appData.rangeMeta !== 'object') appData.rangeMeta = {};
                 appData.rangeMeta.payment = payment;
-                await api('setKeys', { keys: { rangeMeta: JSON.parse(JSON.stringify(appData.rangeMeta)) } });
+                const r = await Store.save();
                 V4.lsS(KEY, payment); paint(); sh.close();
-                V4.popup({ type: 'ok', title: 'บันทึกข้อมูลรับชำระเงินแล้ว', msg: bank + ' ' + fmtAcc(accNo), confetti: true });
+                if (r.ok) showToast('success', 'บันทึกข้อมูลรับชำระเงินแล้ว', bank + ' ' + fmtAcc(accNo));
+                else if (r.code !== 'AUTH') showToast('warning', 'บันทึกในเครื่องแล้ว — รอส่งขึ้นคลาวด์', r.message, { noPopup: true });
             } catch (e) {
                 if (had === undefined) delete appData.rangeMeta.payment; else appData.rangeMeta.payment = had;
                 btn.disabled = false; btn.innerHTML = '<i class="fas fa-floppy-disk"></i> บันทึก';
@@ -7229,9 +7585,7 @@
        ========================================================================== */
     const V4 = window.V4, V5 = window.V5 = window.V5 || {};
     const esc = v => escapeHtml(v);
-    const nz = v => Number(v) || 0;
-    const m2 = n => (Number(n) || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const q0 = n => (Number(n) || 0).toLocaleString('th-TH', { maximumFractionDigits: 2 });
+    const nz = toNum, m2 = fmt, q0 = fmtQty;
     V5.m2 = m2; V5.q0 = q0;
     const LIB = {
         xlsx: 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
@@ -7245,9 +7599,9 @@
         let cash = 0, acc = 0, inC = 0, inA = 0, outC = 0, outA = 0;
         (rows || appData.generalRecords).forEach(r => {
             const a = nz(r.inCash), b = nz(r.inAcc), c = nz(r.outCash), d = nz(r.outAcc);
-            inC += a; inA += b; outC += c; outA += d; cash += a - c; acc += b - d;
+            inC = money2(inC + a); inA = money2(inA + b); outC = money2(outC + c); outA = money2(outA + d); cash = money2(cash + a - c); acc = money2(acc + b - d);
         });
-        return { cash, acc, other: 0, total: cash + acc, inC, inA, outC, outA, n: (rows || appData.generalRecords).length };
+        return { cash, acc, other: 0, total: money2(cash + acc), inC, inA, outC, outA, n: (rows || appData.generalRecords).length };
     };
     /* สรุปสนามยิงปืน — คำนวณจาก "รายการสนามยิงปืน" (แหล่งข้อมูลจริงของเงินในบัญชี / เงินสด)
        ทุกแถวในตารางรายการสนามยิงปืนถูกแยกเป็นส่วน ๆ ที่อธิบายได้:
@@ -7256,7 +7610,7 @@
          พิเศษ   = เงินที่เหลือในแถวซึ่งไม่ใช่ยอดขาย (+ รายรับ / − รายจ่าย)
          ปรับยอด = ส่วนที่ยอด "รวม" ถูกกำหนดเองด้วยมือ ต่างจากยอดที่คำนวณได้
        ยอดยกมา = ผลรวมทุกแถวก่อนปีแรกของตารางสรุป → ผลรวมทุกส่วน = ยอด "รวม" แถวสุดท้ายของรายการสนามยิงปืนพอดี */
-    const P_AMMO = 1000, P_TGT = 15, R2 = n => Math.round((Number(n) || 0) * 100) / 100;
+    const P_AMMO = 1000, P_TGT = 15, R2 = money2;
     const sumYearStart = () => {
         const ys = appData.shootingRecords.filter(r => r.month !== 'ยกยอดมา').map(r => parseInt(r.year, 10)).filter(n => n > 2400);
         return ys.length ? Math.min.apply(null, ys) : new Date().getFullYear() + 543;
@@ -7332,7 +7686,8 @@
     };
     V5.shootingSplitFor = function (filtered) {
         const active = (filterState.shooting.years.length + filterState.shooting.months.length) > 0;
-        const rc = V5.shootingRecon(active ? V5.shootAsOf(filtered[filtered.length - 1]) || '0000-00-00' : null);
+        const k = scopeEndKey('shooting'), endMonth = { year: Math.floor(k / 100), month: k % 100 ? thMonths[k % 100 - 1] : 'ยกยอดมา' };
+        const rc = V5.shootingRecon(active ? V5.shootAsOf(filtered[filtered.length - 1] || endMonth) : null);
         return rc ? { runAcc: rc.end.acc, runCash: rc.end.cash, runOther: rc.end.adj, otherLabel: 'ปรับยอดด้วยมือ' } : null;
     };
     // สรุปสนามยิงปืน: ยอดแยก บัญชี / เงินสด — อ้างอิงรายการสนามยิงปืนเมื่อมีข้อมูล (ไม่ส่ง rows)
@@ -7352,15 +7707,16 @@
             if (v > 0) spIn += v; else spOut -= v;
             if (r.expMethod === 'acc') acc += v; else if (r.expMethod === 'cash') cash += v; else { other += v; unk++; }
         });
-        return { acc, cash, other, total: acc + cash + other, otherLabel: 'ไม่ระบุ', salesAcc, salesCash, spIn, spOut, unknownCount: unk };
+        acc = R2(acc); cash = R2(cash); other = R2(other);
+        return { acc, cash, other, total: R2(acc + cash + other), otherLabel: 'ไม่ระบุ', salesAcc, salesCash, spIn, spOut, unknownCount: unk };
     };
     // รายการสนามยิงปืน: เงินในบัญชี / เงินที่สนาม (+ ส่วนปรับยอดรวมด้วยมือ)
     V5.ledgerBalance = function () {
         if (!Array.isArray(appData.rangeLedger)) return null;
         const rows = buildLedgerRows();
-        const acc = rows.reduce((s, r) => s + r.v.acct, 0), cash = rows.reduce((s, r) => s + r.v.cash, 0);
+        const acc = R2(rows.reduce((s, r) => s + r.v.acct, 0)), cash = R2(rows.reduce((s, r) => s + r.v.cash, 0));
         const total = rows.length ? rows[rows.length - 1].total : 0;
-        return { acc, cash, other: total - acc - cash, total, n: rows.length };
+        return { acc, cash, other: R2(total - acc - cash), total, n: rows.length };
     };
 
     /* ---------------------------- โมเดลรายงานเพิ่มเติม ---------------------------- */
@@ -7810,16 +8166,15 @@
        ========================================================================== */
     const V4 = window.V4, V5 = window.V5, esc = v => escapeHtml(v), m2 = V5.m2;
     const pct = (a, t) => t > 0 ? Math.max(0, Math.min(100, a / t * 100)) : 0;
-    const R2x = n => Math.round((Number(n) || 0) * 100) / 100;
+    const R2x = money2;
 
     function filteredEnd(type) {
         const active = (filterState[type].years.length + filterState[type].months.length) > 0;
         if (!active) return null;
-        if (type === 'general') { const r = getFilteredGeneralData(); const l = r[r.length - 1]; return l ? { acc: l.runAcc, cash: l.runCash, other: 0, total: l.totalNet } : { acc: 0, cash: 0, other: 0, total: 0 }; }
-        const r = getFilteredShootingData(); const l = r[r.length - 1];
-        const rc = V5.shootingRecon(V5.shootAsOf(l) || '0000-00-00');
-        if (rc) return { acc: rc.end.acc, cash: rc.end.cash, other: rc.end.adj, total: rc.end.total, summaryTotal: l ? l.runBal : 0, asOf: rc.asOf };
-        return l ? { acc: l.runAcc, cash: l.runCash, other: l.runOther, total: l.runBal } : { acc: 0, cash: 0, other: 0, total: 0 };
+        if (type === 'general') { const r = getFilteredGeneralData(), l = r[r.length - 1] || closingRow('general'); return { acc: l.runAcc, cash: l.runCash, other: 0, total: l.totalNet }; }
+        const r = getFilteredShootingData(), l = r[r.length - 1] || closingRow('shooting'), k = V5.shootingSplitFor(r);
+        if (k) return { acc: k.runAcc, cash: k.runCash, other: k.runOther, total: money2(k.runAcc + k.runCash + k.runOther), summaryTotal: l.runBal };
+        return { acc: l.runAcc, cash: l.runCash, other: l.runOther, total: l.runBal };
     }
 
     V5.openBalance = function (type) {
@@ -8164,7 +8519,7 @@
        ========================================================================== */
     const V4 = window.V4, V5 = window.V5, esc = v => escapeHtml(v), m2 = V5.m2, q0 = V5.q0;
     const nz = v => Number(v) || 0;
-    const R2 = n => Math.round((Number(n) || 0) * 100) / 100;
+    const R2 = money2;
 
     /* ---------------------------- แปลงค่า ---------------------------- */
     function parseNum(v) {
@@ -8622,7 +8977,7 @@
                     recs.forEach(r => { delete r._fileTotal; delete r.src; });
                     appData.rangeLedger = (st.mode === 'replace' || !Array.isArray(appData.rangeLedger) ? [] : appData.rangeLedger).concat(recs);
                     Prog.mark(2, 'ok'); Prog.mark(3, 'run');
-                    await saveRange(); ok = !ledgerState.error;
+                    ok = await saveRange();
                 }
                 Prog.mark(3, ok ? 'ok' : 'warn');
                 const after = st.t === 'general' ? V5.generalBalance() : st.t === 'shooting' ? V5.shootingBalance(appData.shootingRecords) : V5.ledgerBalance() || { total: 0, acc: 0, cash: 0 };
@@ -8752,26 +9107,19 @@
     };
     async function saveEdited(order) {
         Prog.open('กำลังบันทึกการแก้ไข', ['ตรวจสอบข้อมูล', 'ส่งการแก้ไขขึ้นระบบ', 'ตรวจยืนยันยอดในระบบ']);
-        Prog.mark(0, 'run'); await sleep(200); Prog.mark(0, 'ok'); Prog.mark(1, 'run');
+        Prog.mark(0, 'run'); await queueOrder(order); Prog.mark(0, 'ok'); Prog.mark(1, 'run');
         let saved;
-        try { saved = (await api('upsertOrder', { order })).order; }
+        try { saved = await sendOrder(order); }
         catch (e) {
-            Prog.mark(1, 'err');
+            Prog.mark(1, 'err'); renderFieldAll();
             if (e.code === 'AUTH') { Prog.close(); return; }
-            const i = pendingOrders.findIndex(p => p.id === order.id); if (i >= 0) pendingOrders[i] = order; else pendingOrders.push(order);
-            savePending();
             Prog.result('wait', 'บันทึกไว้ในเครื่องแล้ว — รอส่ง', `<div class="text-center text-slate-600 dark:text-slate-300 leading-relaxed">${esc(e.message)}<br>ระบบจะส่งให้อัตโนมัติเมื่อกลับมาออนไลน์</div>`, [{ label: 'ตกลง', primary: true }]);
             return;
         }
-        Prog.mark(1, 'ok'); Prog.mark(2, 'run');
-        pendingOrders = pendingOrders.filter(p => p.id !== order.id); lsSet(PENDING_KEY, pendingOrders);
-        let verified = false;
-        try { const j = await fetchCloudJSON(); if (Array.isArray(j.fieldOrders)) appData.fieldOrders = j.fieldOrders; const f = appData.fieldOrders.find(x => x.id === saved.id); verified = !!f && String(f.revision) === String(saved.revision); if (verified) verifiedMap[f.id] = f.revision; } catch (e) { }
-        if (!verified) { const i = appData.fieldOrders.findIndex(x => x.id === saved.id); if (i >= 0) appData.fieldOrders[i] = saved; else appData.fieldOrders.push(saved); }
-        Prog.mark(2, verified ? 'ok' : 'warn');
+        Prog.mark(1, 'ok'); Prog.mark(2, 'ok');
         const t = orderTotals(saved);
-        renderFieldAll(); updateLastSyncTime();
-        Prog.result(verified ? 'ok' : 'wait', verified ? 'แก้ไขยอดสำเร็จ' : 'ส่งแล้ว — รอยืนยัน',
+        renderFieldAll();
+        Prog.result('ok', 'แก้ไขยอดสำเร็จ',
             `<div class="rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 px-3.5 py-2">${detailRows([['วันที่ขาย', thDateLong(saved.saleDate)], ['ยอดโอน', fmB(t.tr)], ['ยอดเงินสด', fmB(t.cash)], ['รวมทั้งหมด', fmB(t.total)]])}</div>`,
             [{ label: 'ตกลง', primary: true }]);
         if (V5._rvPaint) try { V5._rvPaint(); } catch (e) { }
@@ -8895,7 +9243,7 @@
        v5 — ส่วน N: สำรองข้อมูลอัตโนมัติทุกเดือน + คลังสำรองข้อมูล (เก็บในเครื่องด้วย IndexedDB)
        ========================================================================== */
     const V4 = window.V4, V5 = window.V5, esc = v => escapeHtml(v);
-    const DB = 'execpro_v5_vault', ST = 'snaps', KEEP_MONTHLY = 12, KEEP_OTHER = 10;
+    const DB = 'execpro_v5_vault', ST = 'snaps', KEEP = { monthly: 12, daily: 7, other: 12 };
     const ymNow = () => { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`; };
     const ymLabel = ym => { const [y, m] = ym.split('-'); return `${thFullMonths[+m - 1]} ${+y + 543}`; };
     function openDb() {
@@ -8910,7 +9258,11 @@
         const db = await openDb();
         return new Promise((res, rej) => { const t = db.transaction(ST, mode); const s = t.objectStore(ST); let out; Promise.resolve(fn(s, v => { out = v; })).catch(rej); t.oncomplete = () => { db.close(); res(out); }; t.onerror = () => { db.close(); rej(t.error); }; });
     }
-    const listAll = () => tx('readonly', (s, set) => { const r = s.getAll(); r.onsuccess = () => set((r.result || []).sort((a, b) => b.at - a.at)); });
+    // อ่านเฉพาะรายการ (ไม่โหลดไฟล์สำรองทุกชุดเข้าหน่วยความจำพร้อมกัน)
+    const listAll = () => tx('readonly', (s, set) => { const out = [], r = s.openCursor(); set(out); r.onsuccess = () => { const c = r.result; if (!c) { out.sort((a, b) => b.at - a.at); return; } const v = c.value; delete v.json; out.push(v); c.continue(); }; });
+    const getOne = id => tx('readonly', (s, set) => { const r = s.get(id); r.onsuccess = () => set(r.result); });
+    const keysAll = () => tx('readonly', (s, set) => { const r = s.getAllKeys(); r.onsuccess = () => set(r.result || []); });
+    const ymdNow = () => todayISO();
     const put = rec => tx('readwrite', s => { s.put(rec); });
     const del = id => tx('readwrite', s => { s.delete(id); });
 
@@ -8922,13 +9274,13 @@
     V5.snapshot = async function (label, kind) {
         kind = kind || 'auto';
         const p = V5.payload(label), json = JSON.stringify(p);
-        const rec = { id: kind === 'monthly' ? 'm-' + ymNow() : `${kind}-${Date.now()}`, kind, ym: ymNow(), at: Date.now(), label: label || '', size: json.length,
+        const rec = { id: kind === 'monthly' ? 'm-' + ymNow() : kind === 'daily' ? 'd-' + ymdNow() : `${kind}-${Date.now()}`, kind, ym: ymNow(), at: Date.now(), label: label || '', size: json.length,
             counts: { g: (p.generalRecords || []).length, s: (p.shootingRecords || []).length, l: Array.isArray(p.rangeLedger) ? p.rangeLedger.length : 0, f: (p.fieldOrders || []).length }, json };
         await put(rec);
         // เก็บเฉพาะล่าสุด
-        const all = await listAll();
-        const monthly = all.filter(x => x.kind === 'monthly'), other = all.filter(x => x.kind !== 'monthly');
-        for (const x of monthly.slice(KEEP_MONTHLY).concat(other.slice(KEEP_OTHER))) await del(x.id);
+        const ks = (await keysAll()).map(String), num = k => k.replace(/^\w+-/, '');
+        const cut = (f, n) => ks.filter(f).sort((a, b) => num(a) < num(b) ? 1 : -1).slice(n);
+        for (const k of [...cut(k => k.startsWith('m-'), KEEP.monthly), ...cut(k => k.startsWith('d-'), KEEP.daily), ...cut(k => !/^[md]-/.test(k), KEEP.other)]) await del(k);
         V4.lsS('execpro_v4_lastBackup', Date.now());
         return rec;
     };
@@ -8937,48 +9289,79 @@
     // สำรองประจำเดือนอัตโนมัติ (ครั้งแรกของเดือนเมื่อผู้ดูแลเปิดแอปและโหลดข้อมูลสำเร็จ)
     let checking = false;
     const MONTHLY_DONE_KEY = 'execpro_v5_monthlyDone';
+    const DAILY_DONE_KEY = 'execpro_v6_dailyDone';
     V5.monthlyBackupCheck = async function () {
         if (checking || !session || session.role !== 'admin' || !cloudLoaded) return;
         if (!(appData.generalRecords.length || appData.shootingRecords.length)) return;
-        if (V4.lsJ(MONTHLY_DONE_KEY, '') === ymNow()) return;
         checking = true;
         try {
-            const has = await tx('readonly', (s, set) => { const r = s.getKey('m-' + ymNow()); r.onsuccess = () => set(r.result !== undefined); });
-            if (has) { V4.lsS(MONTHLY_DONE_KEY, ymNow()); return; }
+            if (V4.lsJ(DAILY_DONE_KEY, '') !== ymdNow()) { await V5.snapshot('สำรองอัตโนมัติประจำวัน', 'daily'); V4.lsS(DAILY_DONE_KEY, ymdNow()); }
+            if (V4.lsJ(MONTHLY_DONE_KEY, '') === ymNow()) return;
+            if ((await keysAll()).includes('m-' + ymNow())) { V4.lsS(MONTHLY_DONE_KEY, ymNow()); return; }
             const rec = await V5.snapshot('สำรองอัตโนมัติประจำเดือน ' + ymLabel(ymNow()), 'monthly');
             V4.lsS(MONTHLY_DONE_KEY, ymNow());
             showToast('info', 'สำรองข้อมูลประจำเดือนเรียบร้อย', `${ymLabel(ymNow())} · เก็บไว้ในคลังสำรองของเครื่องนี้`, {
-                duration: 9000, action: { label: 'ดาวน์โหลดไฟล์เก็บไว้', fn: () => { V5.download(fileOf(rec), fileOf(rec).name); V4.popup({ type: 'ok', title: 'ดาวน์โหลดไฟล์สำรองแล้ว', msg: fileOf(rec).name }); } }
+                duration: 9000, action: { label: 'ดาวน์โหลดไฟล์เก็บไว้', fn: () => { const f = fileOf(rec); V5.download(f, f.name); } }
             });
-        } catch (e) { console.warn('monthly backup', e); }
+        } catch (e) { console.warn('auto backup', e); }
         finally { checking = false; }
     };
 
     // คลังสำรองข้อมูล
     V5.openVault = async function () {
         const sh = V4.sheet({
-            title: 'คลังสำรองข้อมูล', sub: 'สำรองอัตโนมัติทุกเดือน และก่อนนำเข้าข้อมูล · เก็บในเครื่องนี้', icon: 'fa-vault', size: 'w-lg',
-            body: `<div class="v5-vault-note"><i class="fas fa-shield-halved"></i><div><b>ระบบสำรองข้อมูลให้อัตโนมัติทุกเดือน</b><small>เมื่อผู้ดูแลเปิดแอปครั้งแรกของแต่ละเดือน (เก็บ ${KEEP_MONTHLY} เดือนล่าสุด) · แนะนำให้ดาวน์โหลดไฟล์เก็บไว้อีกชุดใน Google Drive / iCloud</small></div></div><div id="vaList" class="space-y-2 mt-3"><div class="text-center py-8 text-slate-400 text-xs"><i class="fas fa-circle-notch fa-spin"></i></div></div>`,
-            foot: `<button type="button" class="v4-btn ghost" data-imp><i class="fas fa-file-import"></i> กู้คืนจากไฟล์</button><button type="button" class="v4-btn ok" data-now><i class="fas fa-floppy-disk"></i> สำรองตอนนี้</button>`
+            title: 'คลังสำรองข้อมูล', sub: 'สำรองอัตโนมัติทุกวัน ทุกเดือน และก่อนนำเข้าข้อมูล · เก็บในเครื่องนี้', icon: 'fa-vault', size: 'w-lg',
+            body: `<div class="v5-vault-note"><i class="fas fa-shield-halved"></i><div><b>ระบบสำรองข้อมูลให้อัตโนมัติทุกวันและทุกเดือน</b><small>เมื่อผู้ดูแลเปิดแอปครั้งแรกของวัน (เก็บรายวัน ${KEEP.daily} วัน และรายเดือน ${KEEP.monthly} เดือนล่าสุด) · แนะนำให้ดาวน์โหลดไฟล์เก็บไว้อีกชุดใน Google Drive / iCloud</small></div></div><div id="vaList" class="space-y-2 mt-3"><div class="text-center py-8 text-slate-400 text-xs"><i class="fas fa-circle-notch fa-spin"></i></div></div>`,
+            foot: `<button type="button" class="v4-btn ghost" data-hist><i class="fas fa-clock-rotate-left"></i> ประวัติการแก้ไข</button><button type="button" class="v4-btn ghost" data-imp><i class="fas fa-file-import"></i> กู้คืนจากไฟล์</button><button type="button" class="v4-btn ok" data-now><i class="fas fa-floppy-disk"></i> สำรองตอนนี้</button>`
         });
         const paint = async () => {
             let all = [];
             try { all = await listAll(); } catch (e) { sh.q('#vaList').innerHTML = `<div class="v5-imp-warn">${esc(e.message)}</div>`; return; }
-            const tag = k => k === 'monthly' ? '<span class="v4-tag ok">ประจำเดือน</span>' : k === 'manual' ? '<span class="v4-tag info">สำรองเอง</span>' : '<span class="v4-tag warn">อัตโนมัติ</span>';
+            const tag = k => k === 'daily' ? '<span class="v4-tag ok">ประจำวัน</span>' : k === 'monthly' ? '<span class="v4-tag ok">ประจำเดือน</span>' : k === 'manual' ? '<span class="v4-tag info">สำรองเอง</span>' : '<span class="v4-tag warn">อัตโนมัติ</span>';
             sh.q('#vaList').innerHTML = all.length ? all.map(x => `<div class="v5-vault-it"><div class="min-w-0"><div class="t">${tag(x.kind)} <b>${esc(x.kind === 'monthly' ? ymLabel(x.ym) : thStamp(new Date(x.at).toISOString()))}</b></div>
                 <div class="s">${esc(x.label || '')}</div><div class="s">กองกลาง ${x.counts.g} · สรุปสนาม ${x.counts.s} · ตารางสนาม ${x.counts.l} · ออเดอร์ ${x.counts.f} · ${(x.size / 1024).toFixed(0)} KB · ${esc(thStamp(new Date(x.at).toISOString()))}</div></div>
                 <div class="flex gap-1.5 shrink-0"><button type="button" class="v4-btn ghost" data-dl="${esc(x.id)}" title="ดาวน์โหลด"><i class="fas fa-download"></i></button><button type="button" class="v4-btn primary" data-rs="${esc(x.id)}"><i class="fas fa-clock-rotate-left"></i> กู้คืน</button></div></div>`).join('')
                 : '<div class="v5-rv-empty"><i class="fas fa-box-open"></i><div>ยังไม่มีข้อมูลสำรองในเครื่องนี้ — กด "สำรองตอนนี้"</div></div>';
-            sh.qa('[data-dl]').forEach(b => b.onclick = () => { const x = all.find(y => y.id === b.dataset.dl); if (x) { const f = fileOf(x); V5.download(f, f.name); V4.popup({ type: 'ok', title: 'ดาวน์โหลดไฟล์สำรองแล้ว', msg: f.name }); } });
-            sh.qa('[data-rs]').forEach(b => b.onclick = () => { const x = all.find(y => y.id === b.dataset.rs); if (x) { sh.close(); importBackupFile({ files: [fileOf(x)] }); } });
+            sh.qa('[data-dl]').forEach(b => b.onclick = async () => { const x = await getOne(b.dataset.dl); if (x) { const f = fileOf(x); V5.download(f, f.name); showToast('success', 'ดาวน์โหลดไฟล์สำรองแล้ว', f.name); } });
+            sh.qa('[data-rs]').forEach(b => b.onclick = async () => { const x = await getOne(b.dataset.rs); if (x) { sh.close(); importBackupFile({ files: [fileOf(x)] }); } });
         };
         sh.q('[data-now]').onclick = async () => {
             if (!cloudLoaded) return V4.popup({ type: 'warn', title: 'ยังไม่ได้โหลดข้อมูลจากคลาวด์', msg: 'กรุณารีเฟรชก่อนสำรองข้อมูล' });
-            try { setSaving(true, 'กำลังสำรองข้อมูล...'); const rec = await V5.snapshot('สำรองด้วยตนเอง', 'manual'); setSaving(false); await paint(); const f = fileOf(rec); V5.download(f, f.name); V4.popup({ type: 'ok', title: 'สำรองข้อมูลเรียบร้อย', msg: 'เก็บในคลังของเครื่องนี้ และดาวน์โหลดไฟล์ ' + f.name }); }
+            try { setSaving(true, 'กำลังสำรองข้อมูล...'); const rec = await V5.snapshot('สำรองด้วยตนเอง', 'manual'); setSaving(false); await paint(); const f = fileOf(rec); V5.download(f, f.name); showToast('success', 'สำรองข้อมูลเรียบร้อย', 'เก็บในคลังของเครื่องนี้ และดาวน์โหลดไฟล์ ' + f.name); }
             catch (e) { setSaving(false); V4.popup({ type: 'bad', title: 'สำรองข้อมูลไม่สำเร็จ', msg: e.message, block: true }); }
         };
         sh.q('[data-imp]').onclick = () => { sh.close(); openImportBackup(); };
+        sh.q('[data-hist]').onclick = () => { sh.close(); V5.openHistory(); };
         paint();
+    };
+
+    // ประวัติการเพิ่ม / แก้ไข / ลบ ที่ทำบนเครื่องนี้ พร้อมเรียกคืน
+    const KN = { generalRecords: 'บัญชีกองกลาง', shootingRecords: 'สรุปสนามยิงปืน', rangeLedger: 'ตารางสนาม', fieldOrders: 'รายการขายหน้าสนาม' };
+    const recText = (k, r) => {
+        if (!r) return '-';
+        if (k === 'generalRecords') return `${formatDateThaiShort(r.date)} · ${r.desc || '-'} · ${[['รับสด', r.inCash], ['รับโอน', r.inAcc], ['จ่ายสด', r.outCash], ['จ่ายโอน', r.outAcc]].filter(x => toNum(x[1])).map(x => x[0] + ' ' + fmt(x[1])).join(' / ') || '0.00'}`;
+        if (k === 'shootingRecords') return `${r.month} ${r.year} · ${r.expDesc || 'ยอดขาย'} · ${toNum(r.expAmt) ? fmt(r.expAmt) + ' บาท' : `กระสุน ${fmtQty(toNum(r.bTrQ) + toNum(r.bBCQ))} · เป้า ${fmtQty(toNum(r.tTrQ) + toNum(r.tBCQ))}`}`;
+        if (k === 'rangeLedger') return `${r.date ? thDateCompact(r.date) : 'ไม่ระบุวันที่'} · ${r.desc || (r.kind === 'field' ? 'แถวจากเจ้าหน้าที่สนาม' : '-')}${r.kind === 'field' ? '' : ` · บัญชี ${fmt(r.acct)} / สด ${fmt(r.cash)}`}`;
+        return `${thDateCompact(r.saleDate)} · ${r.operator || '-'} · ${fmt(orderTotals(r).total)} บาท`;
+    };
+    V5.openHistory = async function () {
+        const sh = V4.sheet({ title: 'ประวัติการแก้ไข', sub: 'การเพิ่ม แก้ไข และลบที่ทำบนเครื่องนี้ · เก็บ 200 รายการล่าสุด', icon: 'fa-clock-rotate-left', size: 'w-lg', body: '<div id="hiList" class="v5-vault"><div class="text-center text-xs text-slate-400 py-6">กำลังโหลด...</div></div>', foot: '<button type="button" class="v4-btn ghost" data-c>ปิด</button>' });
+        sh.q('[data-c]').onclick = () => sh.close();
+        const list = await Store.history(), T = { add: ['ok', 'เพิ่ม'], edit: ['info', 'แก้ไข'], del: ['bad', 'ลบ'], conflict: ['warn', 'แก้พร้อมกัน'] };
+        sh.q('#hiList').innerHTML = list.length ? list.map((h, i) => { const t = T[h.kind] || T.edit; return `<div class="v5-vault-it"><div class="min-w-0"><div class="t"><span class="v4-tag ${t[0]}">${t[1]}</span> <b>${esc(KN[h.k] || h.k)}</b></div>
+            ${h.kind === 'edit' || h.kind === 'conflict' ? `<div class="s">${h.kind === 'conflict' ? 'อีกเครื่อง' : 'เดิม'}: ${esc(recText(h.k, h.b))}</div><div class="s">${h.kind === 'conflict' ? 'เครื่องนี้' : 'ใหม่'}: ${esc(recText(h.k, h.a))}</div>` : `<div class="s">${esc(recText(h.k, h.b || h.a))}</div>`}<div class="s">${esc(thStamp(new Date(h.at).toISOString()))}</div></div>
+            ${h.b ? `<button type="button" class="v4-btn ghost shrink-0" data-hr="${i}"><i class="fas fa-rotate-left"></i> ${h.kind === 'del' ? 'เรียกคืน' : 'ใช้ค่านี้'}</button>` : ''}</div>`; }).join('') : '<div class="v5-rv-empty"><i class="fas fa-clock-rotate-left"></i><div>ยังไม่มีประวัติในเครื่องนี้</div></div>';
+        sh.qa('[data-hr]').forEach(b => b.onclick = async () => {
+            const h = list[+b.dataset.hr], ok = await confirmDialog({ title: h.kind === 'del' ? 'เรียกคืนรายการนี้?' : 'เปลี่ยนกลับเป็นค่านี้?', msg: recText(h.k, h.b), variant: 'info', okText: 'ยืนยัน' });
+            if (!ok) return;
+            if (h.k === 'fieldOrders') { sh.close(); await queueOrder(Object.assign({}, h.b, { updatedAt: new Date().toISOString() })); await flushPending(true); return; }
+            if (!(await ensureCloudReady())) return;
+            const arr = appData[h.k] || (appData[h.k] = []), i = arr.findIndex(r => String(r.id) === String(h.id)), rec = Store.copy(h.b);
+            if (h.keepAtt && i > -1) rec.attachment = arr[i].attachment;
+            if (i > -1) arr[i] = rec; else arr.push(rec);
+            sh.close(); const p = h.k === 'rangeLedger' ? saveRange() : saveToCloud('กำลังเรียกคืนรายการ...'); refreshCurrentView(); updateRangeMenuInfo();
+            if (await p) showToast('success', 'เรียกคืนรายการแล้ว', recText(h.k, h.b));
+        });
     };
     window.exportBackupJSON = () => V5.openVault();
 
